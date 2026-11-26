@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+example.env.txt
+*firebase-adminsdk*.json
+*.pem
+
+# Firebase local artifacts
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

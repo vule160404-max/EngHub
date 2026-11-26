@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --brand-navy: #0d3166;
+  --brand-gold: #bca061;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+
+  /* Emil Kowalski / UI Motion tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-ui: 200ms;
+  --dur-panel: 260ms;
+}
+
+body {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Smooth scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Purposeful GPU-composited motion primitives (transform + opacity only) */
+@keyframes eh-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes eh-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes eh-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.eh-animate-in {
+  animation: eh-enter-up var(--dur-panel) var(--ease-out) both;
+}
+
+.eh-pop-in {
+  animation: eh-pop-in 180ms var(--ease-out) both;
+}
+
+.eh-press {
+  transition: transform var(--dur-press) var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 180ms ease;
+}
+
+.eh-press:active {
+  transform: scale(0.97);
+}
+
+.eh-card {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+  }
+}
+
+/* Accordion smooth height via grid rows */
+.eh-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out), opacity 180ms ease;
+  opacity: 0;
+}
+
+.eh-accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.eh-accordion-inner {
+  overflow: hidden;
+}
+
+/* Toast transition (interruptible, no keyframes) */
+.eh-toast {
+  transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-animate-in,
+  .eh-pop-in {
+    animation-name: eh-fade-only;
+    animation-duration: 160ms;
+  }
+  .eh-card:hover,
+  .eh-press:active {
+    transform: none;
+  }
+  .eh-accordion-content,
+  .eh-toast {
+    transition-duration: 120ms;
+  }
+}

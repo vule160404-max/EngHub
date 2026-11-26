@@ -1,0 +1,47 @@
+export function getServerEnv() {
+  return {
+    appOrigin: (process.env.APP_ORIGIN || "").trim(),
+    r2AccountId: (process.env.R2_ACCOUNT_ID || "").trim(),
+    r2AccessKeyId: (process.env.R2_ACCESS_KEY_ID || "").trim(),
+    r2SecretAccessKey: (process.env.R2_SECRET_ACCESS_KEY || "").trim(),
+    r2Bucket: (process.env.R2_BUCKET || "mvklass-exam-files").trim(),
+    firebaseProjectId: (
+      process.env.FIREBASE_PROJECT_ID ||
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+      ""
+    ).trim(),
+    firebaseClientEmail: (process.env.FIREBASE_CLIENT_EMAIL || "").trim(),
+    firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim(),
+    adminEmails: (process.env.ADMIN_EMAILS || "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+    sepayQrBank: normalizeBankCode(process.env.SEPAY_QR_BANK || "MB"),
+    sepayQrAcc: (process.env.SEPAY_QR_ACC || "").replace(/\s+/g, "").trim(),
+    sepayAccountName: (process.env.SEPAY_ACCOUNT_NAME || "").trim(),
+    bankWebhookSecret: (process.env.BANK_WEBHOOK_SECRET || "").trim(),
+  };
+}
+
+export function normalizeBankCode(raw: string): string {
+  const code = String(raw || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  if (code === "MBB" || code === "MBBANK") return "MB";
+  return code || "MB";
+}
+
+export function getCorsOrigin(requestOrigin: string | null): string | null {
+  const configured = (process.env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
+  if (!requestOrigin) return configured || null;
+  const cleanOrigin = requestOrigin.trim().replace(/\/+$/, "");
+  if (configured && cleanOrigin === configured) return cleanOrigin;
+  if (
+    process.env.NODE_ENV !== "production" &&
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin)
+  ) {
+    return cleanOrigin;
+  }
+  return null;
+}

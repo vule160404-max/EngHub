@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import {
+  computeSubscriptionActivation,
+  evaluateExamAccess,
+  getEffectivePermissions,
+  UserEntitlementProfile,
+} from "./entitlements";
+
+function baseProfile(overrides: Partial<UserEntitlementProfile> = {}): UserEntitlementProfile {
+  return {
+    uid: "user-1",
+    role: "user",
+    freeQuotaLimit: 10,
+    freeDownloadsUsed: 0,
+    subscription: null,
+    dailyDownloadTracker: null,
+    ...overrides,
+  };
+}
+
+describe("Free 10-document quota & tier entitlements", () => {
+  it("allows re-downloading an already unlocked exam even when 10 free credits are exhausted", () => {
+    const profile = baseProfile({ freeDownloadsUsed: 10 });
+
+    const newExam = evaluateExamAccess({
+      profile,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "exam",
+      disposition: "attachment",
+    });
+    expect(newExam.canDownloadExam).toBe(false);
+    expect(newExam.reasonIfBlocked).toBe("FREE_QUOTA_EXHAUSTED");
+
+    const unlockedExam = evaluateExamAccess({
+      profile,
+      isUnlockedByUser: true,
+      examAccessGroup: "standard",
+      kind: "exam",
+      disposition: "attachment",
+    });
+    expect(unlockedExam.canDownloadExam).toBe(true);
+    expect(unlockedExam.canViewFullExam).toBe(true);
+    expect(unlockedExam.canViewAnswerInline).toBe(true);
+  });
+
+  it("enforces strictly distinct answer & audio download rules between Starter (49k) and Focus (79k)", () => {
+    const now = 1_700_000_000_000;
+    const starter = baseProfile({
+      subscription: {
+        planId: "starter_1m",
+        status: "active",
+        startedAtMs: now - 1000,
+        expiresAtMs: now + 86_400_000,
+      },
+    });
+    const focus = baseProfile({
+      subscription: {
+        planId: "focus_3m",
+        status: "active",
+        startedAtMs: now - 1000,
+        expiresAtMs: now + 86_400_000,
+      },
+    });
+
+    const starterInlineAnswer = evaluateExamAccess({
+      profile: starter,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "answer",
+      disposition: "inline",
+      nowMs: now,
+    });
+    expect(starterInlineAnswer.reasonIfBlocked).toBeNull();
+
+    const starterDownloadAnswer = evaluateExamAccess({
+      profile: starter,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "answer",
+      disposition: "attachment",
+      nowMs: now,
+    });
+    expect(starterDownloadAnswer.reasonIfBlocked).toBe("ANSWER_DOWNLOAD_REQUIRES_FOCUS");
+
+    const starterDownloadAudio = evaluateExamAccess({
+      profile: starter,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "audio",
+      disposition: "attachment",
+      nowMs: now,
+    });
+    expect(starterDownloadAudio.reasonIfBlocked).toBe("AUDIO_DOWNLOAD_REQUIRES_FOCUS");
+
+    const focusDownloadAnswer = evaluateExamAccess({
+      profile: focus,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "answer",
+      disposition: "attachment",
+      nowMs: now,
+    });
+    expect(focusDownloadAnswer.reasonIfBlocked).toBeNull();
+
+    const focusDownloadAudio = evaluateExamAccess({
+      profile: focus,
+      isUnlockedByUser: false,
+      examAccessGroup: "standard",
+      kind: "audio",
+      disposition: "attachment",
+      nowMs: now,
+    });
+    expect(focusDownloadAudio.reasonIfBlocked).toBeNull();
+  });
+
+  it("falls back to free tier automatically when subscription is expired", () => {
+    const now = 1_700_000_000_000;
+    const expired = baseProfile({
+      freeDownloadsUsed: 3,
+      subscription: {
+        planId: "pro_6m",
+        status: "active",
+        startedAtMs: now - 100_000,
+        expiresAtMs: now - 1,
+      },
+    });
+    const perms = getEffectivePermissions(expired, now);
+    expect(perms.effectivePlanId).toBe("free");
+    expect(perms.isPaidActive).toBe(false);
+    expect(perms.freeDownloadsRemaining).toBe(7);
+  });
+
+  it("stacks remaining days when renewing or upgrading and blocks active downgrades", () => {
+    const now = 1_700_000_000_000;
+    const remainingMs = 15 * 86_400_000;
+    const current = {
+      planId: "focus_3m" as const,
+      status: "active" as const,
+      startedAtMs: now - 75 * 86_400_000,
+      expiresAtMs: now + remainingMs,
+    };
+
+    const downgrade = computeSubscriptionActivation({
+      currentSubscription: current,
+      newPlanId: "starter_1m",
+      nowMs: now,
+    });
+    expect(downgrade.ok).toBe(false);
+
+    const upgrade = computeSubscriptionActivation({
+      currentSubscription: current,
+      newPlanId: "pro_6m",
+      nowMs: now,
+    });
+    expect(upgrade.ok).toBe(true);
+    if (upgrade.ok) {
+      expect(upgrade.nextSubscription.planId).toBe("pro_6m");
+      expect(upgrade.nextSubscription.expiresAtMs).toBe(now + remainingMs + 180 * 86_400_000);
+    }
+  });
+});
