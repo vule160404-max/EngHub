@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -116,6 +117,18 @@ export default function LoginPage() {
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span>Đăng nhập an toàn qua Google · Không cần tạo mật khẩu mới.</span>
               </div>
+
+              <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+                Bằng việc tiếp tục, bạn đồng ý với{" "}
+                <Link href="/legal?tab=terms" className="font-semibold text-blue-600 hover:underline">
+                  Điều khoản sử dụng
+                </Link>{" "}
+                và{" "}
+                <Link href="/legal?tab=privacy" className="font-semibold text-blue-600 hover:underline">
+                  Chính sách bảo mật
+                </Link>{" "}
+                của EngHub.
+              </p>
             </div>
           </div>
         </div>

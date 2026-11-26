@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
@@ -48,8 +48,19 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-slate-600">
               <li className="flex items-center gap-2">
+                <MessageCircle className="h-3.5 w-3.5 text-[#0068FF]" />
+                <a
+                  href="https://zalo.me/0916045202"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0068FF] hover:underline"
+                >
+                  Zalo hỗ trợ nhanh: 0916 045 202
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-blue-600" />
-                <span>Hỗ trợ thanh toán &amp; tài khoản: vule160404@gmail.com</span>
+                <span>Email hỗ trợ &amp; bản quyền: vule160404@gmail.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
@@ -59,11 +70,21 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5 text-[11px] text-slate-400">
-          <span>© {new Date().getFullYear()} EngHub. Phục vụ học tập & ôn thi Tiếng Anh.</span>
-          <div className="flex items-center gap-4">
-            <span>Điều khoản sử dụng</span>
-            <span>Chính sách bảo mật</span>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 text-[11px] text-slate-500">
+          <span>© {new Date().getFullYear()} EngHub. Tổng hợp &amp; lưu trữ tài liệu ôn thi Tiếng Anh.</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <Link href="/legal?tab=terms" className="hover:text-blue-600 transition-colors">
+              Điều khoản sử dụng
+            </Link>
+            <Link href="/legal?tab=privacy" className="hover:text-blue-600 transition-colors">
+              Chính sách bảo mật
+            </Link>
+            <Link href="/legal?tab=refund" className="hover:text-blue-600 transition-colors">
+              Thanh toán &amp; Hoàn tiền
+            </Link>
+            <Link href="/legal?tab=copyright" className="hover:text-blue-600 transition-colors">
+              Bản quyền &amp; Nguồn tài liệu
+            </Link>
           </div>
         </div>
       </div>

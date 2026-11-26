@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
@@ -113,7 +114,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Nếu chuyển khoản nhầm nội dung hoặc cần hỗ trợ thì liên hệ ở đâu?",
-    a: "Hệ thống tự động lưu lại mọi giao dịch cần rà soát. Bạn chỉ cần gửi ảnh biên lai kèm email đăng nhập về vule160404@gmail.com để được hỗ trợ kích hoạt ngay.",
+    a: "Hệ thống tự động lưu lại mọi giao dịch cần rà soát. Bạn chỉ cần nhắn Zalo hỗ trợ nhanh 0916 045 202 (nút Zalo ở góc dưới màn hình) hoặc gửi biên lai về vule160404@gmail.com để được kích hoạt ngay.",
   },
 ];
 
@@ -127,6 +128,7 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
   const [rechecking, setRechecking] = useState<boolean>(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [agreedTerms, setAgreedTerms] = useState<boolean>(true);
 
   useEffect(() => {
     if (!authLoading && !profile) {
@@ -165,6 +167,10 @@ export default function PricingPage() {
   }, [activeOrder, checkOrderStatus]);
 
   async function handleCheckout(planId: PaidPlanId) {
+    if (!agreedTerms) {
+      showToast("Vui lòng tích đồng ý với Điều khoản sử dụng & Chính sách hoàn tiền trước khi đăng ký.", "warning");
+      return;
+    }
     setCreating(planId);
     setError(null);
     try {
@@ -228,6 +234,33 @@ export default function PricingPage() {
             {error}
           </div>
         )}
+
+        {/* Mandatory legal agreement checkbox before checkout */}
+        <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-2xs">
+            <input
+              type="checkbox"
+              checked={agreedTerms}
+              onChange={(e) => setAgreedTerms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600"
+            />
+            <span>
+              Tôi đã đọc và đồng ý với{" "}
+              <Link href="/legal?tab=refund" className="font-semibold text-blue-600 hover:underline">
+                Chính sách thanh toán &amp; hoàn tiền
+              </Link>
+              ,{" "}
+              <Link href="/legal?tab=terms" className="font-semibold text-blue-600 hover:underline">
+                Điều khoản sử dụng
+              </Link>{" "}
+              và{" "}
+              <Link href="/legal?tab=copyright" className="font-semibold text-blue-600 hover:underline">
+                Nguồn tài liệu
+              </Link>{" "}
+              của EngHub.
+            </span>
+          </label>
+        </div>
 
         {/* Fixed horizontal alignment: floating top badges + uniform header rows */}
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch pt-2">
@@ -492,8 +525,16 @@ export default function PricingPage() {
                       className="h-56 w-56 rounded-lg border border-slate-200 bg-white object-contain"
                     />
                   ) : (
-                    <div className="flex h-40 w-full items-center justify-center rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-xs leading-relaxed text-amber-800">
-                      Cổng thanh toán QR tự động đang tạm bảo trì. Vui lòng liên hệ <strong>vule160404@gmail.com</strong> để được hỗ trợ kích hoạt gói nhanh.
+                    <div className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-xs leading-relaxed text-amber-800">
+                      <span>Cổng thanh toán QR tự động đang tạm bảo trì. Vui lòng nhắn Zalo hỗ trợ để được kích hoạt nhanh.</span>
+                      <a
+                        href="https://zalo.me/0916045202"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#0068FF] px-3 py-1.5 font-semibold text-white hover:bg-[#0057d9]"
+                      >
+                        Nhắn Zalo: 0916 045 202
+                      </a>
                     </div>
                   )}
                 </div>
