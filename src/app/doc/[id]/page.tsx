@@ -350,7 +350,7 @@ export default function DocumentPage() {
           }`}
         >
           <Columns2 className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Split-View</span>
+          <span className="hidden sm:inline">Song song</span>
           {!canSplitView && <Lock className="h-3 w-3 text-amber-600" />}
         </button>
       )}
@@ -431,7 +431,7 @@ export default function DocumentPage() {
                       className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                     >
                       <FileArchive className="h-3.5 w-3.5" />
-                      ZIP
+                      Tải trọn bộ
                     </button>
                   )}
 
@@ -480,7 +480,7 @@ export default function DocumentPage() {
                       onChange={(e) => setProgressStatus(e.target.value)}
                       className="h-8 rounded-lg border border-slate-200 bg-[#f8fafc] px-2 text-xs text-slate-700"
                     >
-                      <option value="">Tiến độ: Chưa gắn</option>
+                      <option value="">Trạng thái: Chưa đánh dấu</option>
                       <option value="todo">Chưa làm</option>
                       <option value="done">Đã làm xong</option>
                       <option value="review">Cần ôn lại</option>
@@ -639,10 +639,10 @@ export default function DocumentPage() {
               <Columns2 className="h-6 w-6" />
             </div>
             <h3 className="mt-3 text-lg font-bold text-slate-900">
-              Split-View song song (Đề | Đáp án)
+              Xem song song Đề thi &amp; Đáp án
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Đọc Đề thi ở cột bên trái và đối chiếu Đáp án chi tiết ở cột bên phải cùng lúc mà không cần chuyển tab. Tính năng dành cho gói <strong>Pro (129k)</strong> và <strong>Master (229k)</strong>.
+              Mở Đề thi ở cột bên trái và đối chiếu Đáp án chi tiết ở cột bên phải cùng lúc mà không cần chuyển qua lại. Tính năng dành cho gói <strong>Pro (129k)</strong> và <strong>Master (229k)</strong>.
             </p>
             <div className="mt-5 flex justify-center gap-2.5">
               <button

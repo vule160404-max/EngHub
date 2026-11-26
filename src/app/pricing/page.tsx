@@ -54,7 +54,7 @@ interface MatrixRow {
 const FEATURE_MATRIX: MatrixRow[] = [
   {
     label: "Tải Đề thi PDF",
-    tooltip: "Giới hạn tải mỗi ngày (Fair-use) chỉ nhằm chống bot cào dữ liệu tự động; học sinh ôn thi bình thường gần như không bao giờ chạm ngưỡng.",
+    tooltip: "Hạn mức tải mỗi ngày rất rộng rãi, chỉ nhằm chống tải tự động; học sinh ôn thi bình thường thoải mái sử dụng.",
     vals: ["10 đề đầu", "30 đề/ngày", "60 đề/ngày", "120 đề/ngày", "300 đề/ngày"],
   },
   {
@@ -67,7 +67,7 @@ const FEATURE_MATRIX: MatrixRow[] = [
     vals: ["Xem đề đã mở", "Xem trực tuyến", "Xem + Tải PDF", "Xem + Tải PDF", "Xem + Tải PDF"],
   },
   {
-    label: "Audio luyện nghe (.mp3)",
+    label: "File nghe luyện tập (MP3)",
     vals: ["Nghe thử 30s", "Nghe trọn bài", "Nghe + Tải MP3", "Nghe + Tải MP3", "Nghe + Tải MP3"],
   },
   {
@@ -75,29 +75,29 @@ const FEATURE_MATRIX: MatrixRow[] = [
     vals: ["Tối đa 5 mục", "30 tài liệu", "10 thư mục", "Không giới hạn + Ghi chú", "Không giới hạn + Tiến độ"],
   },
   {
-    label: "Chế độ đọc ban đêm (Dark Reader)",
-    tooltip: "Đảo nền tối dịu mắt khi học buổi tối trực tiếp trên trình đọc PDF.",
+    label: "Chế độ đọc ban đêm (nền tối)",
+    tooltip: "Chuyển giao diện đọc sang nền tối dịu mắt khi học buổi tối.",
     vals: [false, false, true, true, true],
   },
   {
-    label: "Split-View song song (Đề | Đáp án)",
+    label: "Xem song song (Đề | Đáp án)",
     tooltip: "Chia đôi màn hình đặt Đề thi bên trái và Đáp án bên phải để tự chấm bài cực nhanh.",
     vals: [false, false, false, true, true],
   },
   {
-    label: "Tải gộp Combo ZIP nhiều đề",
+    label: "Tải trọn bộ nhiều đề cùng lúc (ZIP)",
     vals: [false, false, false, "Tối đa 10 đề/lần", "Tối đa 30 đề/lần"],
   },
   {
-    label: "Truy cập sớm & Yêu cầu bổ sung đề",
-    vals: [false, false, false, "Truy cập sớm", "Truy cập sớm + Yêu cầu"],
+    label: "Xem sớm đề mới & Yêu cầu bổ sung đề",
+    vals: [false, false, false, "Xem sớm đề mới", "Xem sớm + Yêu cầu"],
   },
 ];
 
 const FAQ_ITEMS = [
   {
     q: "Thanh toán xong bao lâu thì tài khoản được nâng cấp?",
-    a: "Hệ thống đối soát tự động qua SePay VietQR 24/7. Ngay khi chuyển khoản đúng số tiền và nội dung, gói cước sẽ tự kích hoạt sau 5–30 giây mà không cần chờ duyệt tay.",
+    a: "Hệ thống tự động kiểm tra giao dịch chuyển khoản QR 24/7. Ngay khi bạn chuyển khoản đúng số tiền và nội dung, gói cước sẽ tự kích hoạt sau 5–30 giây mà không cần chờ duyệt tay.",
   },
   {
     q: "Hết hạn gói cước thì các đề đã lưu và thư mục có bị mất không?",
@@ -113,7 +113,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Nếu chuyển khoản nhầm nội dung hoặc cần hỗ trợ thì liên hệ ở đâu?",
-    a: "Hệ thống tự động lưu lại mọi giao dịch cần rà soát. Bạn chỉ cần gửi ảnh biên lai kèm email đăng nhập về cycloneielts@gmail.com để Admin kích hoạt ngay.",
+    a: "Hệ thống tự động lưu lại mọi giao dịch cần rà soát. Bạn chỉ cần gửi ảnh biên lai kèm email đăng nhập về vule160404@gmail.com để được hỗ trợ kích hoạt ngay.",
   },
 ];
 
@@ -219,7 +219,7 @@ export default function PricingPage() {
             Chọn gói học tập phù hợp mục tiêu của bạn
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
-            Mỗi bậc gói mở khóa thêm công cụ luyện đề thực tế: xem đáp án trực tuyến, tải PDF & Audio MP3 về máy, Split-View song song và tải trọn bộ ZIP.
+            Mỗi bậc gói mở khóa thêm công cụ luyện đề thực tế: xem đáp án trực tuyến, tải PDF &amp; file nghe về máy, xem song song Đề – Đáp án và tải trọn bộ nhiều đề cùng lúc.
           </p>
         </div>
 
@@ -492,8 +492,8 @@ export default function PricingPage() {
                       className="h-56 w-56 rounded-lg border border-slate-200 bg-white object-contain"
                     />
                   ) : (
-                    <div className="flex h-40 w-full items-center justify-center rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-xs text-amber-800">
-                      Chưa cấu hình <code>SEPAY_QR_ACC</code> trong biến môi trường server. Khi deploy và điền tài khoản nhận tiền, mã VietQR động sẽ hiển thị tại đây.
+                    <div className="flex h-40 w-full items-center justify-center rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-xs leading-relaxed text-amber-800">
+                      Cổng thanh toán QR tự động đang tạm bảo trì. Vui lòng liên hệ <strong>vule160404@gmail.com</strong> để được hỗ trợ kích hoạt gói nhanh.
                     </div>
                   )}
                 </div>

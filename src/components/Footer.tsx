@@ -49,11 +49,11 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-xs text-slate-600">
               <li className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-blue-600" />
-                <span>Hỗ trợ thanh toán & tài khoản: cycloneielts@gmail.com</span>
+                <span>Hỗ trợ thanh toán &amp; tài khoản: vule160404@gmail.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Thanh toán VietQR tự động 24/7 · Xác thực Google OAuth</span>
+                <span>Chuyển khoản mã QR tự động 24/7 · Đăng nhập an toàn qua Google</span>
               </li>
             </ul>
           </div>

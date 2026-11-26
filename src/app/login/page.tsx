@@ -34,13 +34,13 @@ export default function LoginPage() {
           <div className="eh-animate-in lg:col-span-7">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
               <Sparkles className="h-3.5 w-3.5" />
-              497+ đề chuẩn sạch · Tặng ngay 10 lượt mở khóa miễn phí
+              497+ đề thi chuẩn · Tặng ngay 10 lượt tải miễn phí
             </div>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0d3166] sm:text-4xl">
-              Thư viện đề thi & tài liệu Tiếng Anh gọn nhẹ, xem và tải ngay.
+              Thư viện đề thi &amp; tài liệu Tiếng Anh gọn nhẹ, xem và tải ngay.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-              Tổng hợp đề thi chính thức, đề sở các tỉnh, nguồn Vũ Mai Phương, Lời Giải Hay và trọn bộ đề giữa kỳ, cuối kỳ, ôn tập theo chương trình Global Success kèm đáp án PDF & Audio luyện nghe.
+              Tổng hợp đề thi chính thức, đề sở các tỉnh, nguồn Vũ Mai Phương, Lời Giải Hay và trọn bộ đề giữa kỳ, cuối kỳ, ôn tập theo chương trình Global Success kèm đáp án PDF &amp; file nghe luyện tập.
             </p>
 
             <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 text-sm text-slate-700">
@@ -50,15 +50,15 @@ export default function LoginPage() {
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-blue-600 shrink-0" />
-                Ghép sẵn Đề + Đáp án + Audio trong 1 trình đọc gọn gàng
+                Đề thi, Đáp án và File nghe đi kèm nhau — xem hoặc tải về dễ dàng
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-blue-600 shrink-0" />
-                Lọc nhanh theo 63 tỉnh thành, khối lớp 6–12, kỳ thi & năm
+                Lọc nhanh theo 63 tỉnh thành, khối lớp 6–12, kỳ thi &amp; năm học
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-blue-600 shrink-0" />
-                Nâng cấp linh hoạt qua VietQR tự động kích hoạt sau 30 giây
+                Nâng cấp linh hoạt qua mã QR ngân hàng, tự kích hoạt sau 30 giây
               </li>
             </ul>
           </div>
@@ -75,8 +75,7 @@ export default function LoginPage() {
 
               {!firebaseReady && (
                 <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-                  <strong>Chế độ chờ cấu hình Firebase:</strong> Các biến{" "}
-                  <code>NEXT_PUBLIC_FIREBASE_*</code> trong <code>.env.local</code> hiện đang để trống.
+                  Hệ thống đăng nhập Google đang được cấu hình. Vui lòng thử lại sau ít phút.
                 </div>
               )}
 
@@ -110,12 +109,12 @@ export default function LoginPage() {
                     d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                   />
                 </svg>
-                <span>{loading ? "Đang kiểm tra phiên..." : "Tiếp tục với Google"}</span>
+                <span>{loading ? "Đang kiểm tra đăng nhập..." : "Tiếp tục với Google"}</span>
               </button>
 
               <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>Xác thực an toàn qua Google OAuth · Không lưu mật khẩu.</span>
+                <span>Đăng nhập an toàn qua Google · Không cần tạo mật khẩu mới.</span>
               </div>
             </div>
           </div>

@@ -135,7 +135,10 @@ export default function LibraryPage() {
     <div className="min-h-screen bg-[#f7f8fa]">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-gray-900">Thư viện học tập của tôi</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Thư viện học tập của tôi</h1>
+        <p className="mt-1 text-xs text-slate-500">
+          Quản lý tất cả đề bạn đã mở khóa, đề đã lưu vào thư mục ôn tập và các yêu cầu bổ sung đề mới.
+        </p>
 
         <div className="mt-4 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
           {[
@@ -352,7 +355,11 @@ export default function LibraryPage() {
                       {r.level} {r.provinceOrSource ? `· ${r.provinceOrSource}` : ""}
                     </span>
                     <span className="rounded bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">
-                      {r.status}
+                      {r.status === "done"
+                        ? "Đã bổ sung"
+                        : r.status === "in_progress"
+                          ? "Đang xử lý"
+                          : "Đã tiếp nhận"}
                     </span>
                   </div>
                   <p className="mt-1 text-gray-600">{r.note}</p>

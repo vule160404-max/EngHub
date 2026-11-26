@@ -387,19 +387,19 @@ export default function AdminPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Cổng Quản trị &amp; Upload Kho R2
+              Trang Quản trị &amp; Đăng tải Tài liệu
             </h1>
             <p className="mt-0.5 text-xs text-slate-500">
-              Đăng nhập quản trị: <strong className="text-slate-700">{profile.email}</strong>
+              Quản trị viên: <strong className="text-slate-700">{profile.email}</strong>
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {[
-              { id: "upload", label: "Cổng Upload & Sync R2" },
-              { id: "prompt", label: "Prompt AI Đổi tên" },
-              { id: "orders", label: `Đơn hàng & SePay (${orders.length})` },
-              { id: "users", label: `Người dùng (${users.length})` },
+              { id: "upload", label: "Đăng tải tài liệu" },
+              { id: "prompt", label: "Prompt AI đổi tên" },
+              { id: "orders", label: `Đơn nâng cấp (${orders.length})` },
+              { id: "users", label: `Học viên (${users.length})` },
             ].map((t) => (
               <button
                 key={t.id}
@@ -430,10 +430,10 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Upload tài liệu trực tiếp lên Cloudflare R2
+                    Đăng tải tài liệu mới lên kho EngHub
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Hỗ trợ PDF (Đề thi, Đáp án) và Audio (MP3, M4A, WAV, OGG). Hệ thống tự phân loại theo tên file và ghép cặp Đề + Đáp án + Audio.
+                    Hỗ trợ file PDF (Đề thi, Đáp án) và File nghe (MP3, M4A, WAV, OGG). Hệ thống tự phân loại theo tên file và tự ghép cặp Đề + Đáp án + File nghe.
                   </p>
                 </div>
                 <button
@@ -442,15 +442,31 @@ export default function AdminPage() {
                   className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  Lấy Prompt AI đổi tên chuẩn
+                  Mở Prompt AI đổi tên nhanh
                 </button>
+              </div>
+
+              {/* 3-step quick guide */}
+              <div className="mt-4 grid gap-2.5 rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-xs text-slate-700 sm:grid-cols-3">
+                <div className="flex items-start gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">1</span>
+                  <span><strong>Chọn file:</strong> Kéo thả file Đề, Đáp án hoặc File nghe vào khung bên dưới.</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">2</span>
+                  <span><strong>Kiểm tra phân loại:</strong> Xem hệ thống đã nhận đúng lớp/tỉnh chưa, có thể sửa tên ngay tại chỗ.</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">3</span>
+                  <span><strong>Tải lên:</strong> Bấm nút tải lên — đề sẽ tự động hiển thị trên trang chủ sau vài giây.</span>
+                </div>
               </div>
 
               {/* Destination folder picker */}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Thư mục đích trên R2
+                    Danh mục lưu trữ (Thư mục)
                   </label>
                   <select
                     value={FOLDER_PRESETS.some((p) => p.value === prefix) ? prefix : "__custom__"}
@@ -468,13 +484,13 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Hoặc nhập đường dẫn thư mục tùy chỉnh (tùy chọn)
+                    Hoặc tự nhập tên thư mục riêng (không bắt buộc)
                   </label>
                   <input
                     type="text"
                     value={prefix}
                     onChange={(e) => setPrefix(e.target.value)}
-                    placeholder="Để trống để tự động phân loại theo tên file"
+                    placeholder="Để trống để hệ thống tự sắp xếp theo tên file"
                     className="mt-1.5 h-9.5 w-full rounded-lg border border-slate-200 px-3 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
@@ -683,7 +699,7 @@ export default function AdminPage() {
                         onChange={(e) => setAutoSyncAfterUpload(e.target.checked)}
                         className="h-4 w-4 rounded border-slate-300 text-blue-600"
                       />
-                      Tự động đồng bộ sang Firestore ngay sau khi upload xong
+                      Tự động đăng đề lên trang web ngay sau khi tải lên xong
                     </label>
 
                     <button
@@ -698,8 +714,8 @@ export default function AdminPage() {
                         <UploadCloud className="h-4 w-4" />
                       )}
                       {uploading
-                        ? "Đang tải lên R2..."
-                        : `Upload ${queue.length} file lên R2`}
+                        ? "Đang tải tài liệu lên..."
+                        : `Tải lên ${queue.length} tài liệu`}
                     </button>
                   </div>
                 </div>
@@ -717,10 +733,10 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Đồng bộ thủ công kho R2 sang Firestore
+                    Cập nhật lại toàn bộ kho đề lên trang web
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Dùng khi bạn sửa/xóa trực tiếp trên Cloudflare R2 Dashboard. Tự loại trừ ảnh/previews và tự ghép Đề + Đáp án + Audio.
+                    Chỉ cần bấm khi bạn thêm hoặc xóa file trực tiếp trên kho lưu trữ. Hệ thống sẽ quét lại và tự ghép Đề + Đáp án + File nghe.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -728,8 +744,8 @@ export default function AdminPage() {
                     type="text"
                     value={syncPrefix}
                     onChange={(e) => setSyncPrefix(e.target.value)}
-                    placeholder="Prefix lọc (để trống = toàn bộ)"
-                    className="h-9 w-52 rounded-lg border border-slate-200 px-3 text-xs"
+                    placeholder="Lọc theo thư mục (để trống = tất cả)"
+                    className="h-9 w-56 rounded-lg border border-slate-200 px-3 text-xs"
                   />
                   <button
                     type="button"
@@ -738,7 +754,7 @@ export default function AdminPage() {
                     className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${syncBusy ? "animate-spin" : ""}`} />
-                    Chạy thử (Dry Run)
+                    Kiểm tra thử
                   </button>
                   <button
                     type="button"
@@ -747,7 +763,7 @@ export default function AdminPage() {
                     className="eh-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
-                    Áp dụng đồng bộ
+                    Cập nhật lên web
                   </button>
                 </div>
               </div>
@@ -841,7 +857,11 @@ export default function AdminPage() {
                                   : "bg-slate-100 text-slate-700"
                             }`}
                           >
-                            {String(o.status)}
+                            {o.status === "paid"
+                              ? "Đã thanh toán"
+                              : o.status === "needs_review"
+                                ? "Cần kiểm tra"
+                                : "Chờ chuyển khoản"}
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
@@ -864,13 +884,13 @@ export default function AdminPage() {
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
-                Biến động SePay gần nhất ({txns.length})
+                Lịch sử chuyển khoản gần nhất ({txns.length})
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#f8fafc] text-slate-600">
                     <tr>
-                      <th className="px-4 py-2.5">Txn Key</th>
+                      <th className="px-4 py-2.5">Mã giao dịch</th>
                       <th className="px-4 py-2.5">Số tiền</th>
                       <th className="px-4 py-2.5">Nội dung CK</th>
                       <th className="px-4 py-2.5">Trạng thái</th>
@@ -902,31 +922,39 @@ export default function AdminPage() {
                   <tr>
                     <th className="px-4 py-2.5">Email</th>
                     <th className="px-4 py-2.5">Vai trò</th>
-                    <th className="px-4 py-2.5">Free đã dùng</th>
+                    <th className="px-4 py-2.5">Lượt miễn phí đã dùng</th>
                     <th className="px-4 py-2.5">Gói hiện tại</th>
-                    <th className="px-4 py-2.5">Cấp gói thủ công</th>
+                    <th className="px-4 py-2.5">Cấp gói nhanh</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {users.map((u) => {
                     const sub = (u.subscription as Record<string, unknown> | undefined) || {};
+                    const planNames: Record<string, string> = {
+                      free: "Miễn phí",
+                      starter_1m: "1 tháng",
+                      focus_3m: "3 tháng",
+                      pro_6m: "6 tháng",
+                      master_1y: "1 năm",
+                    };
+                    const curPlan = String(sub.planId || "free");
                     return (
                       <tr key={String(u.id)}>
                         <td className="px-4 py-2.5 font-medium">{String(u.email || u.id)}</td>
-                        <td className="px-4 py-2.5">{String(u.role || "user")}</td>
+                        <td className="px-4 py-2.5">{u.role === "admin" ? "Quản trị viên" : "Học viên"}</td>
                         <td className="px-4 py-2.5">
                           {Number(u.freeDownloadsUsed || 0)}/{Number(u.freeQuotaLimit || 10)}
                         </td>
-                        <td className="px-4 py-2.5 font-semibold">{String(sub.planId || "free")}</td>
+                        <td className="px-4 py-2.5 font-semibold">{planNames[curPlan] || curPlan}</td>
                         <td className="px-4 py-2.5 space-x-1">
-                          {["starter_1m", "focus_3m", "pro_6m", "master_1y", "free"].map((pid) => (
+                          {(["starter_1m", "focus_3m", "pro_6m", "master_1y", "free"] as const).map((pid) => (
                             <button
                               key={pid}
                               type="button"
                               onClick={() => handleGrantUserPlan(String(u.id), pid)}
                               className="rounded border border-slate-200 px-2 py-0.5 text-[11px] hover:bg-slate-100"
                             >
-                              {pid}
+                              {planNames[pid]}
                             </button>
                           ))}
                         </td>
