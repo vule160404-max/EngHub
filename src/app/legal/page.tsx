@@ -256,8 +256,8 @@ function LegalContent() {
           {activeTab === "copyright" && (
             <div className="space-y-6 text-sm leading-relaxed text-slate-700">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">4. Chính sách Bản quyền &amp; Nguồn tài liệu</h2>
-                <p className="mt-1 text-xs text-slate-500">Minh bạch nguồn sưu tầm &amp; Cam kết gỡ bỏ trong 24–48 giờ</p>
+                <h2 className="text-xl font-bold text-slate-900">4. Nguồn tài liệu &amp; Quyền sở hữu hệ thống</h2>
+                <p className="mt-1 text-xs text-slate-500">Minh bạch về nguồn tài liệu sưu tầm và phạm vi dịch vụ</p>
               </div>
 
               <section className="space-y-2">
@@ -281,27 +281,12 @@ function LegalContent() {
                   Mã nguồn trang web, giao diện trình đọc, logo <strong>EngHub</strong> và cấu trúc phân loại thuộc quyền quản lý của đội ngũ vận hành EngHub.
                 </p>
               </section>
-
-              <section className="space-y-2">
-                <h3 className="text-base font-bold text-slate-900">4.3. Quy trình Thông báo &amp; Gỡ bỏ (Notice &amp; Takedown)</h3>
-                <p>
-                  EngHub tôn trọng tuyệt đối quyền sở hữu trí tuệ của các thầy/cô giáo, tác giả và đơn vị xuất bản. Nếu bạn là chủ sở hữu bản quyền hợp pháp (hoặc đại diện được ủy quyền) và không muốn tài liệu của mình xuất hiện trên EngHub, vui lòng liên hệ trực tiếp với chúng tôi kèm thông tin:
-                </p>
-                <ol className="list-decimal space-y-1 pl-5">
-                  <li>Đường dẫn (URL) hoặc tên/mã đề của tài liệu cần gỡ bỏ.</li>
-                  <li>Thông tin liên hệ của bạn (Họ tên, đơn vị, số điện thoại hoặc email).</li>
-                  <li>Xác nhận hoặc bằng chứng bạn là tác giả/chủ sở hữu bản quyền tài liệu đó.</li>
-                </ol>
-                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
-                  <strong>Cam kết xử lý nhanh:</strong> Ngay sau khi nhận được yêu cầu hợp lệ, EngHub sẽ xác minh và <strong>gỡ bỏ hoàn toàn tài liệu khỏi hệ thống trong vòng 24–48 giờ làm việc</strong>, đồng thời phản hồi xác nhận lại cho bạn.
-                </div>
-              </section>
             </div>
           )}
 
           {/* Contact Box at bottom of every policy tab */}
           <div className="mt-8 border-t border-slate-200 pt-6">
-            <h3 className="text-sm font-bold text-slate-900">Thông tin liên hệ hỗ trợ &amp; khiếu nại bản quyền</h3>
+            <h3 className="text-sm font-bold text-slate-900">Thông tin liên hệ hỗ trợ</h3>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-700">
               <a
                 href={ZALO_URL}
