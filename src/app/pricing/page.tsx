@@ -21,7 +21,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useToast } from "@/components/ToastProvider";
-import { PAID_PLAN_LIST, PaidPlanId, SUBSCRIPTION_PLANS } from "@/lib/plans";
+import { FREE_OPEN_ACCESS_MODE, PAID_PLAN_LIST, PaidPlanId, SUBSCRIPTION_PLANS } from "@/lib/plans";
 
 interface OrderPayload {
   refCode: string;
@@ -203,6 +203,34 @@ export default function PricingPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
         Đang tải bảng giá...
+      </div>
+    );
+  }
+
+  if (FREE_OPEN_ACCESS_MODE) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#f8fafc]">
+        <Navbar />
+        <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-16">
+          <div className="w-full rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+              EngHub hiện đang mở miễn phí 100%
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Tất cả học viên đã đăng nhập đều có toàn quyền xem trọn trang PDF, tải Đề thi, Đáp án, File nghe MP3, xem song song Đề – Đáp án, đọc ban đêm và tải trọn bộ ZIP mà không cần đăng ký gói cước.
+            </p>
+            <Link
+              href="/"
+              className="eh-press mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              Vào kho đề ngay
+            </Link>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }

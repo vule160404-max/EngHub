@@ -19,6 +19,27 @@ function baseProfile(overrides: Partial<UserEntitlementProfile> = {}): UserEntit
 }
 
 describe("Free 10-document quota & tier entitlements", () => {
+  it("grants full unrestricted access to every user when FREE_OPEN_ACCESS_MODE is enabled", () => {
+    const profile = baseProfile({ freeDownloadsUsed: 10 });
+    const perms = getEffectivePermissions(profile);
+    expect(perms.isPaidActive).toBe(true);
+    expect(perms.capabilities.downloadAnswerPdf).toBe(true);
+    expect(perms.capabilities.downloadAudioMp3).toBe(true);
+    expect(perms.capabilities.splitView).toBe(true);
+    expect(perms.capabilities.darkReader).toBe(true);
+
+    const decision = evaluateExamAccess({
+      profile,
+      isUnlockedByUser: false,
+      examAccessGroup: "early_access",
+      kind: "answer",
+      disposition: "attachment",
+    });
+    expect(decision.reasonIfBlocked).toBeNull();
+    expect(decision.canDownloadAnswerPdf).toBe(true);
+    expect(decision.canDownloadAudioMp3).toBe(true);
+  });
+
   it("allows re-downloading an already unlocked exam even when 10 free credits are exhausted", () => {
     const profile = baseProfile({ freeDownloadsUsed: 10 });
 
@@ -28,6 +49,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       examAccessGroup: "standard",
       kind: "exam",
       disposition: "attachment",
+      ignoreOpenAccess: true,
     });
     expect(newExam.canDownloadExam).toBe(false);
     expect(newExam.reasonIfBlocked).toBe("FREE_QUOTA_EXHAUSTED");
@@ -38,6 +60,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       examAccessGroup: "standard",
       kind: "exam",
       disposition: "attachment",
+      ignoreOpenAccess: true,
     });
     expect(unlockedExam.canDownloadExam).toBe(true);
     expect(unlockedExam.canViewFullExam).toBe(true);
@@ -70,6 +93,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       kind: "answer",
       disposition: "inline",
       nowMs: now,
+      ignoreOpenAccess: true,
     });
     expect(starterInlineAnswer.reasonIfBlocked).toBeNull();
 
@@ -80,6 +104,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       kind: "answer",
       disposition: "attachment",
       nowMs: now,
+      ignoreOpenAccess: true,
     });
     expect(starterDownloadAnswer.reasonIfBlocked).toBe("ANSWER_DOWNLOAD_REQUIRES_FOCUS");
 
@@ -90,6 +115,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       kind: "audio",
       disposition: "attachment",
       nowMs: now,
+      ignoreOpenAccess: true,
     });
     expect(starterDownloadAudio.reasonIfBlocked).toBe("AUDIO_DOWNLOAD_REQUIRES_FOCUS");
 
@@ -100,6 +126,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       kind: "answer",
       disposition: "attachment",
       nowMs: now,
+      ignoreOpenAccess: true,
     });
     expect(focusDownloadAnswer.reasonIfBlocked).toBeNull();
 
@@ -110,6 +137,7 @@ describe("Free 10-document quota & tier entitlements", () => {
       kind: "audio",
       disposition: "attachment",
       nowMs: now,
+      ignoreOpenAccess: true,
     });
     expect(focusDownloadAudio.reasonIfBlocked).toBeNull();
   });
@@ -125,7 +153,7 @@ describe("Free 10-document quota & tier entitlements", () => {
         expiresAtMs: now - 1,
       },
     });
-    const perms = getEffectivePermissions(expired, now);
+    const perms = getEffectivePermissions(expired, now, { ignoreOpenAccess: true });
     expect(perms.effectivePlanId).toBe("free");
     expect(perms.isPaidActive).toBe(false);
     expect(perms.freeDownloadsRemaining).toBe(7);

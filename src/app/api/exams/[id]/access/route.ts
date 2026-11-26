@@ -3,7 +3,7 @@ import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/ser
 import { evaluateExamAccess, getVietnamDateKey, UserEntitlementProfile } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { createR2SignedGetUrl, resolveR2ObjectKey } from "@/lib/r2/client";
-import { FREE_QUOTA_LIMIT } from "@/lib/plans";
+import { FREE_OPEN_ACCESS_MODE, FREE_QUOTA_LIMIT } from "@/lib/plans";
 
 export async function OPTIONS(req: NextRequest) {
   return handleOptions(req);
@@ -89,6 +89,7 @@ export async function POST(
 
     // Mutate quota atomically inside transaction
     const isPaidOrAdmin =
+      FREE_OPEN_ACCESS_MODE ||
       profile.role === "admin" ||
       (profile.subscription &&
         profile.subscription.planId !== "free" &&
@@ -105,7 +106,7 @@ export async function POST(
       tx.update(userRef, {
         freeDownloadsUsed: profile.freeDownloadsUsed + 1,
       });
-    } else if (isPaidOrAdmin && profile.role !== "admin" && disposition === "attachment") {
+    } else if (isPaidOrAdmin && !FREE_OPEN_ACCESS_MODE && profile.role !== "admin" && disposition === "attachment") {
       const prevCount =
         profile.dailyDownloadTracker?.date === today ? profile.dailyDownloadTracker.count : 0;
       tx.update(userRef, {
@@ -122,6 +123,13 @@ export async function POST(
           unlockedAtMs: nowMs,
         });
       }
+    } else if (FREE_OPEN_ACCESS_MODE && !isUnlockedByUser) {
+      tx.set(unlockRef, {
+        examId,
+        titleSnapshot: String(exam.title || ""),
+        source: "open_access",
+        unlockedAtMs: nowMs,
+      });
     }
 
     if (disposition === "attachment") {

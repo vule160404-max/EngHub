@@ -144,7 +144,7 @@ export default function LibraryPage() {
           {[
             { id: "unlocked", label: `Đã mở / Đã tải (${unlocked.length})` },
             { id: "saved", label: `Đã lưu & Thư mục (${saved.length})` },
-            { id: "requests", label: "Yêu cầu bổ sung đề (Master)" },
+            { id: "requests", label: "Yêu cầu bổ sung đề" },
           ].map((t) => (
             <button
               key={t.id}

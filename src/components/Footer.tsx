@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { FREE_OPEN_ACCESS_MODE } from "@/lib/plans";
 
 export function Footer() {
   return (
@@ -34,11 +35,13 @@ export function Footer() {
                   Thư viện của tôi
                 </Link>
               </li>
-              <li>
-                <Link href="/pricing" className="hover:text-blue-600 transition-colors">
-                  Bảng giá nâng cấp
-                </Link>
-              </li>
+              {!FREE_OPEN_ACCESS_MODE && (
+                <li>
+                  <Link href="/pricing" className="hover:text-blue-600 transition-colors">
+                    Bảng giá nâng cấp
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -64,7 +67,11 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Chuyển khoản mã QR tự động 24/7 · Đăng nhập an toàn qua Google</span>
+                <span>
+                  {FREE_OPEN_ACCESS_MODE
+                    ? "Mở miễn phí toàn bộ tính năng · Đăng nhập an toàn qua Google"
+                    : "Chuyển khoản mã QR tự động 24/7 · Đăng nhập an toàn qua Google"}
+                </span>
               </li>
             </ul>
           </div>

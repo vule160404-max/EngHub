@@ -37,6 +37,10 @@ export interface SubscriptionPlan {
 
 export const FREE_QUOTA_LIMIT = 10;
 
+// Set to true to grant all logged-in users full unrestricted access to every feature for free.
+// Flip back to false when you want to re-enable paid subscription tiers & checkout.
+export const FREE_OPEN_ACCESS_MODE = true;
+
 export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   free: {
     id: "free",

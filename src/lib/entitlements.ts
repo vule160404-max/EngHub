@@ -1,4 +1,10 @@
-import { FREE_QUOTA_LIMIT, PlanCapabilities, PlanId, SUBSCRIPTION_PLANS } from "./plans";
+import {
+  FREE_OPEN_ACCESS_MODE,
+  FREE_QUOTA_LIMIT,
+  PlanCapabilities,
+  PlanId,
+  SUBSCRIPTION_PLANS,
+} from "./plans";
 
 export interface UserSubscriptionState {
   planId: PlanId;
@@ -54,10 +60,12 @@ export function resolveEffectivePlan(
 export function getEffectivePermissions(
   profile: UserEntitlementProfile,
   nowMs = Date.now(),
+  options?: { ignoreOpenAccess?: boolean },
 ): EffectivePermissions {
+  const isOpenAccess = FREE_OPEN_ACCESS_MODE && !options?.ignoreOpenAccess;
   const isAdmin = profile.role === "admin";
   const resolved = resolveEffectivePlan(profile, nowMs);
-  const effectivePlanId: PlanId = isAdmin ? "master_1y" : resolved.planId;
+  const effectivePlanId: PlanId = isAdmin || isOpenAccess ? "master_1y" : resolved.planId;
   const plan = SUBSCRIPTION_PLANS[effectivePlanId];
 
   const freeLimit = Math.max(0, profile.freeQuotaLimit ?? FREE_QUOTA_LIMIT);
@@ -69,14 +77,14 @@ export function getEffectivePermissions(
     profile.dailyDownloadTracker?.date === today
       ? Math.max(0, profile.dailyDownloadTracker.count)
       : 0;
-  const dailyDownloadLimit = isAdmin ? null : plan.dailyDownloadLimit;
+  const dailyDownloadLimit = isAdmin || isOpenAccess ? null : plan.dailyDownloadLimit;
   const dailyDownloadsRemaining =
     dailyDownloadLimit === null ? null : Math.max(0, dailyDownloadLimit - usedToday);
 
   return {
     effectivePlanId,
-    isPaidActive: isAdmin || resolved.isPaidActive,
-    expiresAtMs: isAdmin ? null : resolved.expiresAtMs,
+    isPaidActive: isAdmin || isOpenAccess || resolved.isPaidActive,
+    expiresAtMs: isAdmin || isOpenAccess ? null : resolved.expiresAtMs,
     freeDownloadsRemaining,
     dailyDownloadLimit,
     dailyDownloadsRemaining,
@@ -108,9 +116,24 @@ export function evaluateExamAccess(params: {
   kind: "exam" | "answer" | "audio";
   disposition: "inline" | "attachment";
   nowMs?: number;
+  ignoreOpenAccess?: boolean;
 }): ExamAccessDecision {
+  if (FREE_OPEN_ACCESS_MODE && !params.ignoreOpenAccess) {
+    return {
+      canViewFullExam: true,
+      canDownloadExam: true,
+      canViewAnswerInline: true,
+      canDownloadAnswerPdf: true,
+      canStreamAudioFull: true,
+      canDownloadAudioMp3: true,
+      reasonIfBlocked: null,
+    };
+  }
+
   const nowMs = params.nowMs ?? Date.now();
-  const perms = getEffectivePermissions(params.profile, nowMs);
+  const perms = getEffectivePermissions(params.profile, nowMs, {
+    ignoreOpenAccess: params.ignoreOpenAccess,
+  });
   const isAdmin = params.profile.role === "admin";
 
   const earlyBlocked =
