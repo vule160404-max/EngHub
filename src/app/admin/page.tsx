@@ -1,28 +1,126 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, RefreshCw, ShieldAlert, UploadCloud } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileAudio,
+  FileText,
+  FolderOpen,
+  KeyRound,
+  Loader2,
+  RefreshCw,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+  XCircle,
+} from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useToast } from "@/components/ToastProvider";
+import { ENGHUB_RENAME_PROMPT } from "@/lib/r2/rename-prompt";
+
+interface PreviewParsedItem {
+  name: string;
+  folder: string;
+  objectKey: string;
+  supported: boolean;
+  kind: "exam" | "answer" | "audio" | "ignored";
+  title: string;
+  level: string;
+  category: string;
+  grade: number | null;
+  examPeriod: string | null;
+  provinceName: string | null;
+  sourceName: string;
+  examCode: string | null;
+  year: number | null;
+  isOfficial: boolean;
+  matchKey: string;
+  warnings: string[];
+}
+
+interface QueuedUploadFile {
+  localId: string;
+  file: File;
+  editedName: string;
+  status: "pending" | "uploading" | "done" | "error";
+  errorMsg?: string;
+  uploadedKey?: string;
+}
+
+const FOLDER_PRESETS = [
+  { value: "", label: "Tự động phân loại theo tên file (Khuyên dùng)" },
+  { value: "vao 10", label: "vao 10 (Đề thi vào lớp 10)" },
+  { value: "thpt", label: "thpt (Đề thi THPT Quốc Gia)" },
+  { value: "global success/lop 6", label: "global success/lop 6" },
+  { value: "global success/lop 7", label: "global success/lop 7" },
+  { value: "global success/lop 8", label: "global success/lop 8" },
+  { value: "global success/lop 9", label: "global success/lop 9" },
+  { value: "global success/lop 10", label: "global success/lop 10" },
+  { value: "global success/lop 11", label: "global success/lop 11" },
+  { value: "global success/lop 12", label: "global success/lop 12" },
+  { value: "ielts", label: "ielts (Tài liệu IELTS)" },
+];
+
+function levelBadgeLabel(level: string, grade: number | null): string {
+  if (level === "university") return "THPT";
+  if (level === "ielts") return "IELTS";
+  if (level === "global_success") return grade ? `Global Success Lớp ${grade}` : "Global Success";
+  return "Vào 10";
+}
+
+function periodBadgeLabel(period: string | null): string | null {
+  switch (period) {
+    case "midterm_1":
+      return "Giữa kỳ 1";
+    case "final_1":
+      return "Cuối kỳ 1";
+    case "midterm_2":
+      return "Giữa kỳ 2";
+    case "final_2":
+      return "Cuối kỳ 2";
+    case "review":
+      return "Ôn tập";
+    default:
+      return null;
+  }
+}
 
 export default function AdminPage() {
   const { loading: authLoading, profile, authFetch } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
 
-  const [tab, setTab] = useState<"r2" | "orders" | "users">("r2");
+  const [tab, setTab] = useState<"upload" | "prompt" | "orders" | "users">("upload");
+
+  // Upload portal state
   const [prefix, setPrefix] = useState("");
+  const [queue, setQueue] = useState<QueuedUploadFile[]>([]);
+  const [previews, setPreviews] = useState<Record<string, PreviewParsedItem>>({});
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const [autoSyncAfterUpload, setAutoSyncAfterUpload] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [uploadSummary, setUploadSummary] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync state
+  const [syncPrefix, setSyncPrefix] = useState("");
   const [syncResult, setSyncResult] = useState<Record<string, unknown> | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
 
-  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
-  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-
+  // Orders & users state
   const [orders, setOrders] = useState<Array<Record<string, unknown>>>([]);
   const [txns, setTxns] = useState<Array<Record<string, unknown>>>([]);
   const [users, setUsers] = useState<Array<Record<string, unknown>>>([]);
   const [adminMsg, setAdminMsg] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !profile) router.replace("/login");
@@ -47,52 +145,179 @@ export default function AdminPage() {
     loadAdminData();
   }, [loadAdminData]);
 
-  async function handleRunSync(dryRun: boolean) {
+  // Live preview classification whenever queue or prefix changes
+  useEffect(() => {
+    if (!profile || profile.role !== "admin" || queue.length === 0) {
+      setPreviews({});
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setPreviewLoading(true);
+      try {
+        const res = await authFetch("/api/admin/r2/preview-parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: queue.map((q) => ({
+              name: q.editedName,
+              prefix,
+              size: q.file.size,
+              contentType: q.file.type,
+            })),
+          }),
+        });
+        const data = await res.json();
+        if (!cancelled && res.ok && data.ok && Array.isArray(data.results)) {
+          const map: Record<string, PreviewParsedItem> = {};
+          queue.forEach((item, idx) => {
+            if (data.results[idx]) map[item.localId] = data.results[idx];
+          });
+          setPreviews(map);
+        }
+      } finally {
+        if (!cancelled) setPreviewLoading(false);
+      }
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [queue, prefix, profile, authFetch]);
+
+  function addFilesToQueue(fileList: FileList | File[]) {
+    const incoming = Array.from(fileList);
+    if (!incoming.length) return;
+    setUploadSummary(null);
+    setQueue((prev) => {
+      const next = [...prev];
+      for (const file of incoming) {
+        if (next.length >= 50) break;
+        next.push({
+          localId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          file,
+          editedName: file.name,
+          status: "pending",
+        });
+      }
+      return next;
+    });
+  }
+
+  function updateQueuedName(localId: string, editedName: string) {
+    setQueue((prev) =>
+      prev.map((q) => (q.localId === localId ? { ...q, editedName, status: "pending", errorMsg: undefined } : q)),
+    );
+  }
+
+  function removeQueuedFile(localId: string) {
+    setQueue((prev) => prev.filter((q) => q.localId !== localId));
+  }
+
+  async function handleRunSync(dryRun: boolean, targetPrefix = syncPrefix) {
     setSyncBusy(true);
     setAdminMsg(null);
     try {
       const res = await authFetch("/api/admin/r2/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prefix, dryRun, pruneMissing: true }),
+        body: JSON.stringify({ prefix: targetPrefix, dryRun, pruneMissing: true }),
       });
       const data = await res.json();
       setSyncResult(data);
+      if (res.ok && data.ok) {
+        showToast(
+          dryRun
+            ? `Chạy thử xong: ${data.totalExams ?? 0} đề hợp lệ.`
+            : `Đã đồng bộ ${data.totalExams ?? 0} đề từ R2 lên EngHub!`,
+          "success",
+        );
+      } else {
+        showToast(`Lỗi đồng bộ: ${data.error || "Không xác định"}`, "error");
+      }
     } finally {
       setSyncBusy(false);
     }
   }
 
-  async function handleUploadFiles() {
-    if (!uploadFiles.length) return;
-    setUploadStatus("Đang xin Presigned PUT URL...");
-    const res = await authFetch("/api/admin/r2/upload-url", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prefix,
-        files: uploadFiles.map((f) => ({ name: f.name, size: f.size, contentType: f.type })),
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      setUploadStatus(`Lỗi: ${data.error}`);
-      return;
+  async function handleUploadAll() {
+    if (!queue.length || uploading) return;
+    setUploading(true);
+    setUploadSummary(null);
+
+    let successCount = 0;
+    let failCount = 0;
+
+    for (const item of queue) {
+      if (item.status === "done") {
+        successCount += 1;
+        continue;
+      }
+
+      setQueue((prev) =>
+        prev.map((q) => (q.localId === item.localId ? { ...q, status: "uploading", errorMsg: undefined } : q)),
+      );
+
+      try {
+        const formData = new FormData();
+        formData.append("file", item.file);
+        formData.append("fileName", item.editedName.trim() || item.file.name);
+        if (prefix.trim()) formData.append("prefix", prefix.trim());
+
+        const res = await authFetch("/api/admin/r2/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        successCount += 1;
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === item.localId
+              ? { ...q, status: "done", uploadedKey: data.objectKey }
+              : q,
+          ),
+        );
+      } catch (err) {
+        failCount += 1;
+        const msg = err instanceof Error ? err.message : "Upload thất bại";
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === item.localId ? { ...q, status: "error", errorMsg: msg } : q,
+          ),
+        );
+      }
     }
 
-    let okCount = 0;
-    for (let i = 0; i < data.uploads.length; i += 1) {
-      const u = data.uploads[i];
-      const file = uploadFiles[i];
-      const putRes = await fetch(u.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": u.contentType },
-        body: file,
-      });
-      if (putRes.ok) okCount += 1;
+    setUploading(false);
+
+    if (successCount > 0 && autoSyncAfterUpload) {
+      setUploadSummary(`Đã tải lên R2 ${successCount}/${queue.length} file. Đang tự động đồng bộ lên web...`);
+      await handleRunSync(false, "");
+      setUploadSummary(
+        `Hoàn tất! Đã tải lên R2 ${successCount}/${queue.length} file${failCount ? ` (${failCount} lỗi)` : ""} và đồng bộ lên EngHub.`,
+      );
+    } else {
+      setUploadSummary(
+        `Đã tải lên R2 ${successCount}/${queue.length} file${failCount ? ` (${failCount} lỗi)` : ""}.`,
+      );
+      if (successCount > 0) showToast(`Đã tải lên R2 ${successCount} file`, "success");
     }
-    setUploadStatus(`Đã tải lên R2 ${okCount}/${data.uploads.length} file. Bấm "Đồng bộ R2" để đưa lên web.`);
-    setUploadFiles([]);
+  }
+
+  async function handleCopyText(text: string, key: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      showToast(`Đã sao chép ${label}!`, "success");
+      window.setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 2000);
+    } catch {
+      showToast("Không thể sao chép tự động, hãy bôi đen và Ctrl+C.", "error");
+    }
   }
 
   async function handleApproveOrder(refCode: string) {
@@ -123,7 +348,7 @@ export default function AdminPage() {
 
   if (authLoading || !profile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f8fa] text-sm text-gray-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
         Đang kiểm tra quyền quản trị...
       </div>
     );
@@ -131,28 +356,48 @@ export default function AdminPage() {
 
   if (profile.role !== "admin") {
     return (
-      <div className="min-h-screen bg-[#f7f8fa]">
+      <div className="flex min-h-screen flex-col bg-[#f8fafc]">
         <Navbar />
-        <div className="mx-auto mt-16 max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-red-600" />
-          <h1 className="mt-3 text-lg font-bold text-gray-900">Không có quyền truy cập</h1>
-          <p className="mt-1 text-xs text-gray-600">
-            Trang này chỉ dành cho tài khoản quản trị viên được cấu hình trong <code>ADMIN_EMAILS</code>.
-          </p>
-        </div>
+        <main className="mx-auto mt-16 max-w-md flex-1 px-4">
+          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
+            <ShieldAlert className="mx-auto h-10 w-10 text-red-600" />
+            <h1 className="mt-3 text-lg font-bold text-slate-900">Không có quyền truy cập</h1>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Trang này chỉ dành cho tài khoản quản trị viên được cấu hình trong <code>ADMIN_EMAILS</code>.
+              Tài khoản hiện tại: <strong>{profile.email}</strong>.
+            </p>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
+  const promptWithCurrentFiles = queue.length
+    ? ENGHUB_RENAME_PROMPT.replace(
+        "[DÁN DANH SÁCH TÊN FILE CỦA BẠN VÀO ĐÂY]",
+        queue.map((q) => q.editedName).join("\n"),
+      )
+    : ENGHUB_RENAME_PROMPT;
+
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">Bảng điều khiển Quản trị</h1>
-          <div className="flex gap-2">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              Cổng Quản trị &amp; Upload Kho R2
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Đăng nhập quản trị: <strong className="text-slate-700">{profile.email}</strong>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
             {[
-              { id: "r2", label: "Kho R2 & Sync" },
+              { id: "upload", label: "Cổng Upload & Sync R2" },
+              { id: "prompt", label: "Prompt AI Đổi tên" },
               { id: "orders", label: `Đơn hàng & SePay (${orders.length})` },
               { id: "users", label: `Người dùng (${users.length})` },
             ].map((t) => (
@@ -160,8 +405,10 @@ export default function AdminPage() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id as typeof tab)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
-                  tab === t.id ? "bg-gray-900 text-white" : "border border-gray-200 bg-white text-gray-700"
+                className={`eh-press rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  tab === t.id
+                    ? "bg-slate-900 text-white shadow-sm"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 {t.label}
@@ -176,82 +423,398 @@ export default function AdminPage() {
           </div>
         )}
 
-        {tab === "r2" && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <h2 className="text-base font-bold text-gray-900">Upload file lên R2 (PDF & MP3)</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Đặt tên đúng quy chuẩn (VD: <code>De GK1 001 Lop 9 Global Success Ha Noi 2026.pdf</code>).
-              </p>
-              <input
-                type="text"
-                value={prefix}
-                onChange={(e) => setPrefix(e.target.value)}
-                placeholder="Prefix thư mục (để trống để tự phân loại: vao 10 / thpt / global success)"
-                className="mt-3 h-9 w-full rounded-lg border border-gray-200 px-3 text-xs"
-              />
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.mp3,.m4a"
-                onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
-                className="mt-3 block w-full text-xs text-gray-600"
-              />
-              <button
-                type="button"
-                disabled={!uploadFiles.length}
-                onClick={handleUploadFiles}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
-              >
-                <UploadCloud className="h-4 w-4" />
-                Upload {uploadFiles.length} file lên R2
-              </button>
-              {uploadStatus && <p className="mt-2 text-xs text-gray-700">{uploadStatus}</p>}
-            </div>
-
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <h2 className="text-base font-bold text-gray-900">Đồng bộ kho R2 sang Firestore</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Tự loại trừ <code>/online/&lt;id&gt;/images/</code>, <code>previews/</code> và file ảnh; ghép Đề + Đáp án + Audio.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+        {tab === "upload" && (
+          <div className="mt-6 space-y-6">
+            {/* Smart Upload Portal */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Upload tài liệu trực tiếp lên Cloudflare R2
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Hỗ trợ PDF (Đề thi, Đáp án) và Audio (MP3, M4A, WAV, OGG). Hệ thống tự phân loại theo tên file và ghép cặp Đề + Đáp án + Audio.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  disabled={syncBusy}
-                  onClick={() => handleRunSync(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                  onClick={() => setTab("prompt")}
+                  className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${syncBusy ? "animate-spin" : ""}`} />
-                  Chạy thử (Dry Run)
-                </button>
-                <button
-                  type="button"
-                  disabled={syncBusy}
-                  onClick={() => handleRunSync(false)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  Áp dụng đồng bộ
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Lấy Prompt AI đổi tên chuẩn
                 </button>
               </div>
+
+              {/* Destination folder picker */}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Thư mục đích trên R2
+                  </label>
+                  <select
+                    value={FOLDER_PRESETS.some((p) => p.value === prefix) ? prefix : "__custom__"}
+                    onChange={(e) => {
+                      if (e.target.value !== "__custom__") setPrefix(e.target.value);
+                    }}
+                    className="mt-1.5 h-9.5 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
+                  >
+                    {FOLDER_PRESETS.map((opt) => (
+                      <option key={opt.value || "auto"} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Hoặc nhập đường dẫn thư mục tùy chỉnh (tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    value={prefix}
+                    onChange={(e) => setPrefix(e.target.value)}
+                    placeholder="Để trống để tự động phân loại theo tên file"
+                    className="mt-1.5 h-9.5 w-full rounded-lg border border-slate-200 px-3 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Drag and drop zone */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragActive(false);
+                  if (e.dataTransfer.files?.length) addFilesToQueue(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
+                  dragActive
+                    ? "border-blue-500 bg-blue-50/70"
+                    : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/30"
+                }`}
+              >
+                <UploadCloud className="h-9 w-9 text-blue-600" />
+                <p className="mt-2 text-sm font-bold text-slate-800">
+                  Kéo thả nhiều file tài liệu vào đây hoặc bấm để chọn file
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  PDF tối đa 50MB · Audio (MP3/M4A/WAV/OGG) tối đa 100MB · Tối đa 50 file/lần
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".pdf,.mp3,.m4a,.wav,.ogg"
+                  onChange={(e) => {
+                    if (e.target.files?.length) addFilesToQueue(e.target.files);
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                />
+              </div>
+
+              {/* Live Classification Preview Queue */}
+              {queue.length > 0 && (
+                <div className="mt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                      <span>Xem trước phân loại ({queue.length} file)</span>
+                      {previewLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyText(
+                            promptWithCurrentFiles,
+                            "prompt_files",
+                            "Prompt AI kèm danh sách file",
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copy Prompt + tên {queue.length} file này
+                      </button>
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => setQueue([])}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Xóa danh sách
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 space-y-2.5">
+                    {queue.map((item) => {
+                      const pv = previews[item.localId];
+                      const pLabel = pv ? periodBadgeLabel(pv.examPeriod) : null;
+                      return (
+                        <div
+                          key={item.localId}
+                          className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            {pv?.kind === "audio" ? (
+                              <FileAudio className="h-4 w-4 shrink-0 text-violet-600" />
+                            ) : pv?.kind === "answer" ? (
+                              <KeyRound className="h-4 w-4 shrink-0 text-emerald-600" />
+                            ) : (
+                              <FileText className="h-4 w-4 shrink-0 text-blue-600" />
+                            )}
+
+                            <input
+                              type="text"
+                              value={item.editedName}
+                              disabled={uploading || item.status === "done"}
+                              onChange={(e) => updateQueuedName(item.localId, e.target.value)}
+                              className="h-8 min-w-[240px] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none disabled:bg-slate-100"
+                            />
+
+                            <span className="text-[11px] text-slate-500">
+                              {(item.file.size / 1024 / 1024).toFixed(2)} MB
+                            </span>
+
+                            {item.status === "uploading" && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                Đang tải lên...
+                              </span>
+                            )}
+                            {item.status === "done" && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Đã lên R2
+                              </span>
+                            )}
+                            {item.status === "error" && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                                <XCircle className="h-3 w-3" />
+                                {item.errorMsg || "Lỗi"}
+                              </span>
+                            )}
+
+                            <button
+                              type="button"
+                              disabled={uploading}
+                              onClick={() => removeQueuedFile(item.localId)}
+                              title="Bỏ file này"
+                              className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          {pv && (
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <span
+                                className={`rounded-md px-2 py-0.5 font-semibold ${
+                                  pv.kind === "answer"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : pv.kind === "audio"
+                                      ? "bg-violet-100 text-violet-800"
+                                      : pv.kind === "exam"
+                                        ? "bg-blue-100 text-blue-800"
+                                        : "bg-red-100 text-red-700"
+                                }`}
+                              >
+                                {pv.kind === "answer"
+                                  ? "Đáp án"
+                                  : pv.kind === "audio"
+                                    ? "Audio"
+                                    : pv.kind === "exam"
+                                      ? "Đề thi"
+                                      : "Không hợp lệ"}
+                              </span>
+                              <span className="rounded-md bg-slate-200/80 px-2 py-0.5 font-semibold text-slate-700">
+                                {levelBadgeLabel(pv.level, pv.grade)}
+                              </span>
+                              {pLabel && (
+                                <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                                  {pLabel}
+                                </span>
+                              )}
+                              <span className="rounded-md bg-white px-2 py-0.5 font-medium text-slate-600 ring-1 ring-slate-200">
+                                Nguồn: {pv.sourceName}
+                              </span>
+                              {pv.year && (
+                                <span className="rounded-md bg-white px-2 py-0.5 font-medium text-slate-600 ring-1 ring-slate-200">
+                                  Năm {pv.year}
+                                </span>
+                              )}
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500">
+                                <FolderOpen className="h-3 w-3" />
+                                {pv.objectKey}
+                              </span>
+                            </div>
+                          )}
+
+                          {pv && pv.warnings.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {pv.warnings.map((w, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200"
+                                >
+                                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                                  {w}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={autoSyncAfterUpload}
+                        onChange={(e) => setAutoSyncAfterUpload(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                      />
+                      Tự động đồng bộ sang Firestore ngay sau khi upload xong
+                    </label>
+
+                    <button
+                      type="button"
+                      disabled={uploading || queue.length === 0}
+                      onClick={handleUploadAll}
+                      className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {uploading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <UploadCloud className="h-4 w-4" />
+                      )}
+                      {uploading
+                        ? "Đang tải lên R2..."
+                        : `Upload ${queue.length} file lên R2`}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {uploadSummary && (
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+                  {uploadSummary}
+                </div>
+              )}
+            </section>
+
+            {/* Manual R2 Sync card */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Đồng bộ thủ công kho R2 sang Firestore
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Dùng khi bạn sửa/xóa trực tiếp trên Cloudflare R2 Dashboard. Tự loại trừ ảnh/previews và tự ghép Đề + Đáp án + Audio.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={syncPrefix}
+                    onChange={(e) => setSyncPrefix(e.target.value)}
+                    placeholder="Prefix lọc (để trống = toàn bộ)"
+                    className="h-9 w-52 rounded-lg border border-slate-200 px-3 text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={syncBusy}
+                    onClick={() => handleRunSync(true)}
+                    className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${syncBusy ? "animate-spin" : ""}`} />
+                    Chạy thử (Dry Run)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={syncBusy}
+                    onClick={() => handleRunSync(false)}
+                    className="eh-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    Áp dụng đồng bộ
+                  </button>
+                </div>
+              </div>
+
               {syncResult && (
-                <pre className="mt-4 max-h-72 overflow-auto rounded-lg bg-gray-900 p-3 text-[11px] text-gray-100">
+                <pre className="mt-4 max-h-72 overflow-auto rounded-xl bg-slate-900 p-3.5 text-[11px] text-slate-100">
                   {JSON.stringify(syncResult, null, 2)}
                 </pre>
               )}
-            </div>
+            </section>
           </div>
+        )}
+
+        {tab === "prompt" && (
+          <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Prompt AI Đổi Tên File Chuẩn EngHub (0% lỗi phân loại)
+                </h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Copy prompt bên dưới dán vào ChatGPT / Gemini / Claude kèm danh sách tên file gốc. Bot sẽ trả về bảng tên chuẩn + lệnh PowerShell đổi tên hàng loạt trong 1 giây.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(ENGHUB_RENAME_PROMPT, "prompt_base", "Prompt đổi tên chuẩn")}
+                  className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  {copiedKey === "prompt_base" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedKey === "prompt_base" ? "Đã copy!" : "Copy Prompt chuẩn"}
+                </button>
+                {queue.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(
+                        promptWithCurrentFiles,
+                        "prompt_with_queue",
+                        "Prompt kèm danh sách file đang chọn",
+                      )
+                    }
+                    className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Copy kèm {queue.length} file đang chọn
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <pre className="mt-4 max-h-[540px] overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+              {ENGHUB_RENAME_PROMPT}
+            </pre>
+          </section>
         )}
 
         {tab === "orders" && (
           <div className="mt-6 space-y-6">
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-              <div className="border-b border-gray-200 px-4 py-3 text-sm font-bold text-gray-900">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
                 Đơn nâng cấp gói
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#f7f8fa] text-gray-600">
+                  <thead className="bg-[#f8fafc] text-slate-600">
                     <tr>
                       <th className="px-4 py-2.5">Mã đơn</th>
                       <th className="px-4 py-2.5">Email</th>
@@ -261,7 +824,7 @@ export default function AdminPage() {
                       <th className="px-4 py-2.5">Hành động</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-slate-100">
                     {orders.map((o) => (
                       <tr key={String(o.id)}>
                         <td className="px-4 py-2.5 font-mono font-bold">{String(o.id)}</td>
@@ -275,7 +838,7 @@ export default function AdminPage() {
                                 ? "bg-emerald-50 text-emerald-700"
                                 : o.status === "needs_review"
                                   ? "bg-amber-50 text-amber-800"
-                                  : "bg-gray-100 text-gray-700"
+                                  : "bg-slate-100 text-slate-700"
                             }`}
                           >
                             {String(o.status)}
@@ -299,13 +862,13 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-              <div className="border-b border-gray-200 px-4 py-3 text-sm font-bold text-gray-900">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
                 Biến động SePay gần nhất ({txns.length})
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#f7f8fa] text-gray-600">
+                  <thead className="bg-[#f8fafc] text-slate-600">
                     <tr>
                       <th className="px-4 py-2.5">Txn Key</th>
                       <th className="px-4 py-2.5">Số tiền</th>
@@ -314,7 +877,7 @@ export default function AdminPage() {
                       <th className="px-4 py-2.5">Ghi chú</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-slate-100">
                     {txns.map((t) => (
                       <tr key={String(t.id)}>
                         <td className="px-4 py-2.5 font-mono">{String(t.id)}</td>
@@ -332,10 +895,10 @@ export default function AdminPage() {
         )}
 
         {tab === "users" && (
-          <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#f7f8fa] text-gray-600">
+                <thead className="bg-[#f8fafc] text-slate-600">
                   <tr>
                     <th className="px-4 py-2.5">Email</th>
                     <th className="px-4 py-2.5">Vai trò</th>
@@ -344,7 +907,7 @@ export default function AdminPage() {
                     <th className="px-4 py-2.5">Cấp gói thủ công</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-slate-100">
                   {users.map((u) => {
                     const sub = (u.subscription as Record<string, unknown> | undefined) || {};
                     return (
@@ -361,7 +924,7 @@ export default function AdminPage() {
                               key={pid}
                               type="button"
                               onClick={() => handleGrantUserPlan(String(u.id), pid)}
-                              className="rounded border border-gray-200 px-2 py-0.5 text-[11px] hover:bg-gray-100"
+                              className="rounded border border-slate-200 px-2 py-0.5 text-[11px] hover:bg-slate-100"
                             >
                               {pid}
                             </button>

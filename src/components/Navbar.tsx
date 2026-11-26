@@ -96,6 +96,9 @@ export function Navbar({
               { href: "/", label: "Kho đề", match: (p: string) => p === "/" || p.startsWith("/doc/") },
               { href: "/library", label: "Thư viện", match: (p: string) => p === "/library" },
               { href: "/pricing", label: "Bảng giá", match: (p: string) => p === "/pricing" },
+              ...(profile?.role === "admin"
+                ? [{ href: "/admin", label: "Quản trị & Upload", match: (p: string) => p === "/admin" }]
+                : []),
             ].map((item) => {
               const active = item.match(pathname);
               return (
