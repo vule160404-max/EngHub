@@ -1,7 +1,14 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  User,
+} from "firebase/auth";
 import {
   createGoogleProvider,
   getClientAuth,
@@ -34,6 +41,28 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function formatFirebaseAuthError(err: unknown): string {
+  const code = typeof err === "object" && err !== null && "code" in err
+    ? String((err as { code?: unknown }).code || "")
+    : "";
+
+  switch (code) {
+    case "auth/popup-blocked":
+      return "Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hệ thống đang chuyển sang trang đăng nhập Google...";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng bấm lại để tiếp tục.";
+    case "auth/unauthorized-domain":
+      return "Tên miền trang web này chưa được thêm vào Authorized domains trong Firebase Authentication.";
+    case "auth/network-request-failed":
+      return "Lỗi kết nối mạng khi liên hệ Google. Vui lòng kiểm tra Internet và thử lại.";
+    case "auth/user-disabled":
+      return "Tài khoản này hiện đang bị tạm khóa. Vui lòng liên hệ Zalo 0916 045 202.";
+    default:
+      return err instanceof Error ? err.message : "Đăng nhập Google thất bại. Vui lòng thử lại.";
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const firebaseReady = isFirebaseClientConfigured();
@@ -82,6 +111,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const auth = getClientAuth();
+
+    // Handle redirect return if browser fell back to signInWithRedirect
+    getRedirectResult(auth).catch((err) => {
+      const code = typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code || "")
+        : "";
+      if (code) setAuthError(formatFirebaseAuthError(err));
+    });
+
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (user) {
@@ -90,6 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(null);
         setEntitlements(null);
         setUnlockedIds(new Set());
+        setSavedIds(new Set());
       }
       setLoading(false);
     });
@@ -99,13 +138,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInGoogle = useCallback(async () => {
     if (!firebaseReady) return;
     setAuthError(null);
+    const auth = getClientAuth();
+    const provider = createGoogleProvider();
     try {
-      const auth = getClientAuth();
-      const provider = createGoogleProvider();
       await signInWithPopup(auth, provider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Đăng nhập Google thất bại.";
-      setAuthError(msg);
+      const code = typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code || "")
+        : "";
+
+      // Seamless automatic fallback when popups are blocked (mobile WebViews, strict browsers, etc.)
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirectErr) {
+          setAuthError(formatFirebaseAuthError(redirectErr));
+          return;
+        }
+      }
+
+      setAuthError(formatFirebaseAuthError(err));
     }
   }, [firebaseReady]);
 
