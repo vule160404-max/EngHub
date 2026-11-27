@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { listAllR2Keys } from "./client";
+import { RENDERED_PAGE_KEY_RE } from "./page-urls";
 import { GroupedExamRecord, groupR2KeysToExams } from "./parser";
 
 export interface SyncR2Summary {
@@ -9,6 +10,7 @@ export interface SyncR2Summary {
   ignoredCount: number;
   syncedCount: number;
   unpublishedCount: number;
+  renderedExamsCount: number;
   orphanAnswers: string[];
   orphanAudios: string[];
   byLevel: Record<string, number>;
@@ -32,6 +34,21 @@ export async function runR2Sync(params: {
   const cleanPrefix = String(params.prefix || "").replace(/^\/+/, "").trim();
   const keys = await listAllR2Keys(cleanPrefix);
   const grouped = groupR2KeysToExams(keys);
+
+  // Discover pre-rendered WebP page counts from `pages/{examId}/{exam|answer}/p{N}.webp`
+  const pageKeys = cleanPrefix ? await listAllR2Keys("pages/") : keys;
+  const renderedPagesMap = new Map<string, { examMax: number; answerMax: number }>();
+  for (const k of pageKeys) {
+    const m = k.match(RENDERED_PAGE_KEY_RE);
+    if (!m) continue;
+    const [, examId, kind, pageStr] = m;
+    const pNum = Number(pageStr);
+    if (!Number.isFinite(pNum) || pNum <= 0) continue;
+    const entry = renderedPagesMap.get(examId) ?? { examMax: 0, answerMax: 0 };
+    if (kind.toLowerCase() === "exam" && pNum > entry.examMax) entry.examMax = pNum;
+    if (kind.toLowerCase() === "answer" && pNum > entry.answerMax) entry.answerMax = pNum;
+    renderedPagesMap.set(examId, entry);
+  }
 
   const byLevel: Record<string, number> = {};
   for (const exam of grouped.exams) {
@@ -61,6 +78,19 @@ export async function runR2Sync(params: {
       for (const exam of slice) {
         syncedIds.add(exam.id);
         const prev = existingMap.get(exam.id);
+        const discovered = renderedPagesMap.get(exam.id);
+        const examPageCount =
+          discovered && discovered.examMax > 0
+            ? discovered.examMax
+            : typeof prev?.examPageCount === "number" && prev.examPageCount > 0
+              ? prev.examPageCount
+              : null;
+        const answerPageCount =
+          discovered && discovered.answerMax > 0
+            ? discovered.answerMax
+            : typeof prev?.answerPageCount === "number" && prev.answerPageCount > 0
+              ? prev.answerPageCount
+              : null;
         const docRef = examsCol.doc(exam.id);
         batch.set(
           docRef,
@@ -69,7 +99,10 @@ export async function runR2Sync(params: {
             accessGroup: prev?.accessGroupOverride || "standard",
             viewCount: Number(prev?.viewCount || 0),
             downloadCount: Number(prev?.downloadCount || 0),
-            pageCount: prev?.pageCount ?? null,
+            pageCount: prev?.pageCount ?? examPageCount ?? null,
+            examPageCount,
+            answerPageCount,
+            pagesVersion: prev?.pagesVersion ?? (examPageCount ? 1 : null),
             isPublished: true,
             createdAtMs: prev?.createdAtMs ?? nowMs,
             updatedAtMs: nowMs,
@@ -118,6 +151,7 @@ export async function runR2Sync(params: {
     ignoredCount: grouped.ignoredCount,
     syncedCount: grouped.exams.length,
     unpublishedCount,
+    renderedExamsCount: Array.from(renderedPagesMap.values()).filter((v) => v.examMax > 0).length,
     orphanAnswers: grouped.orphanAnswers.slice(0, 30),
     orphanAudios: grouped.orphanAudios.slice(0, 30),
     byLevel,

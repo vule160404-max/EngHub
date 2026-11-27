@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAdminUser } from "@/lib/auth/server";
 import { parseR2Object } from "@/lib/r2/parser";
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
     return apiJson(req, { ok: true, results: [] });
   }
 
+  const examIdByMatchKey = new Map<string, string>();
   const examMatchKeys = new Set<string>();
   const intermediate = rawItems.map((item) => {
     const name = cleanFileName(item.name);
@@ -39,6 +41,10 @@ export async function POST(req: NextRequest) {
     const parsed = objectKey ? parseR2Object(objectKey) : null;
     if (parsed && parsed.kind === "exam") {
       examMatchKeys.add(parsed.matchKey);
+      examIdByMatchKey.set(
+        parsed.matchKey,
+        crypto.createHash("sha256").update(objectKey).digest("hex").slice(0, 24),
+      );
     }
     return { item, name, folder, objectKey, allowed, parsed };
   });
@@ -68,11 +74,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const targetExamId = parsed
+      ? examIdByMatchKey.get(parsed.matchKey) ||
+        (parsed.kind === "exam"
+          ? crypto.createHash("sha256").update(objectKey).digest("hex").slice(0, 24)
+          : null)
+      : null;
+
     return {
       name,
       folder,
       objectKey,
       supported: allowed.ok,
+      targetExamId,
       kind: parsed?.kind ?? "ignored",
       title: parsed?.title ?? name,
       level: parsed?.level ?? "entrance_10",

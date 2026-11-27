@@ -5,6 +5,13 @@ export function getServerEnv() {
     r2AccessKeyId: (process.env.R2_ACCESS_KEY_ID || "").trim(),
     r2SecretAccessKey: (process.env.R2_SECRET_ACCESS_KEY || "").trim(),
     r2Bucket: (process.env.R2_BUCKET || "mvklass-exam-files").trim(),
+    r2PublicCdnUrl: (
+      process.env.NEXT_PUBLIC_R2_CDN_URL ||
+      process.env.R2_PUBLIC_CDN_URL ||
+      ""
+    )
+      .trim()
+      .replace(/\/+$/, ""),
     firebaseProjectId: (
       process.env.FIREBASE_PROJECT_ID ||
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||

@@ -65,7 +65,17 @@ export async function GET(
       accessGroup: d.accessGroup === "early_access" ? "early_access" : "standard",
       hasAnswer: d.hasAnswer === true,
       hasAudio: d.hasAudio === true,
-      pageCount: typeof d.pageCount === "number" ? d.pageCount : null,
+      pageCount:
+        typeof d.pageCount === "number" && d.pageCount > 0
+          ? d.pageCount
+          : typeof d.examPageCount === "number" && d.examPageCount > 0
+            ? d.examPageCount
+            : null,
+      examPageCount:
+        typeof d.examPageCount === "number" && d.examPageCount > 0 ? d.examPageCount : null,
+      answerPageCount:
+        typeof d.answerPageCount === "number" && d.answerPageCount > 0 ? d.answerPageCount : null,
+      pagesVersion: typeof d.pagesVersion === "number" ? d.pagesVersion : null,
       viewCount: Number(d.viewCount || 0),
       downloadCount: Number(d.downloadCount || 0),
     },

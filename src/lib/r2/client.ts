@@ -145,6 +145,7 @@ export async function putR2ObjectBytes(
   objectKey: string,
   bytes: Uint8Array,
   contentType: string,
+  cacheControl?: string,
 ): Promise<void> {
   const { client, bucket } = getR2Client();
   await client.send(
@@ -153,6 +154,7 @@ export async function putR2ObjectBytes(
       Key: objectKey,
       Body: bytes,
       ContentType: contentType,
+      CacheControl: cacheControl,
     }),
   );
 }

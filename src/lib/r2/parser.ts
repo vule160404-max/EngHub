@@ -110,7 +110,7 @@ export function getExtension(objectKey: string): string {
 export function shouldIgnoreR2Key(objectKey: string): boolean {
   const clean = String(objectKey || "").replace(/^\/+/, "").trim();
   if (!clean || clean.endsWith("/")) return true;
-  if (/^previews\//i.test(clean)) return true;
+  if (/^(previews|pages)\//i.test(clean)) return true;
   if (/(^|\/)online\/[^/]+\/images\//i.test(clean)) return true;
   const ext = getExtension(clean);
   if (IMAGE_EXTENSIONS.has(ext)) return true;

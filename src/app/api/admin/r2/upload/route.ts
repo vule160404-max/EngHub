@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAdminUser } from "@/lib/auth/server";
 import { putR2ObjectBytes } from "@/lib/r2/client";
@@ -64,6 +65,10 @@ export async function POST(req: NextRequest) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     await putR2ObjectBytes(objectKey, bytes, allowed.mime);
     const parsed = parseR2Object(objectKey);
+    const examId =
+      parsed.kind === "exam"
+        ? crypto.createHash("sha256").update(objectKey).digest("hex").slice(0, 24)
+        : null;
 
     return apiJson(req, {
       ok: true,
@@ -72,6 +77,7 @@ export async function POST(req: NextRequest) {
       fileName: name,
       size: file.size,
       contentType: allowed.mime,
+      examId,
       parsed: {
         kind: parsed.kind,
         title: parsed.title,
@@ -85,7 +91,11 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "R2_UPLOAD_FAILED";
-    return apiJson(req, { ok: false, error: message }, 500);
+    const rawMsg = err instanceof Error ? err.message : "R2_UPLOAD_FAILED";
+    const friendly =
+      /AccessDenied|Access Denied/i.test(rawMsg)
+        ? "Token R2 hiện tại chỉ có quyền Đọc (Read-Only). Hãy cấp Token R2 quyền 'Object Read & Write' trong Cloudflare R2 rồi cập nhật lại R2_ACCESS_KEY_ID và R2_SECRET_ACCESS_KEY."
+        : rawMsg;
+    return apiJson(req, { ok: false, error: friendly }, 500);
   }
 }

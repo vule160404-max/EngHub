@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { groupR2KeysToExams, parseR2Object, shouldIgnoreR2Key } from "./parser";
 
 describe("R2 Key Exclusion & Filtering", () => {
-  it("ignores online exam images, preview cache, and non-exam image files", () => {
+  it("ignores online exam images, preview cache, rendered webp pages, and non-exam image files", () => {
     expect(shouldIgnoreR2Key("online/abc123/images/slot1-uuid.jpg")).toBe(true);
     expect(shouldIgnoreR2Key("previews/abc123.pdf")).toBe(true);
+    expect(shouldIgnoreR2Key("pages/abc123/exam/p1.webp")).toBe(true);
     expect(shouldIgnoreR2Key("vao 10/cover.png")).toBe(true);
     expect(shouldIgnoreR2Key("vao 10/De HN 001 Vao 10 Ha Noi 2026.pdf")).toBe(false);
     expect(shouldIgnoreR2Key("global success/Audio De GK1 001 Lop 9.mp3")).toBe(false);

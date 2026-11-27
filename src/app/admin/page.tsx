@@ -23,6 +23,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useToast } from "@/components/ToastProvider";
+import { renderPdfFileToWebpPages } from "@/lib/admin/browser-render";
 import { ENGHUB_RENAME_PROMPT } from "@/lib/r2/rename-prompt";
 
 interface PreviewParsedItem {
@@ -30,6 +31,7 @@ interface PreviewParsedItem {
   folder: string;
   objectKey: string;
   supported: boolean;
+  targetExamId?: string | null;
   kind: "exam" | "answer" | "audio" | "ignored";
   title: string;
   level: string;
@@ -105,6 +107,7 @@ export default function AdminPage() {
   const [previews, setPreviews] = useState<Record<string, PreviewParsedItem>>({});
   const [previewLoading, setPreviewLoading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [autoRenderWebp, setAutoRenderWebp] = useState(true);
   const [autoSyncAfterUpload, setAutoSyncAfterUpload] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadSummary, setUploadSummary] = useState<string | null>(null);
@@ -229,8 +232,8 @@ export default function AdminPage() {
       if (res.ok && data.ok) {
         showToast(
           dryRun
-            ? `Chạy thử xong: ${data.totalExams ?? 0} đề hợp lệ.`
-            : `Đã đồng bộ ${data.totalExams ?? 0} đề từ R2 lên EngHub!`,
+            ? `Kiểm tra xong: ${data.syncedCount ?? 0} đề (${data.renderedExamsCount ?? 0} đề đã có trang ảnh).`
+            : `Đã cập nhật ${data.syncedCount ?? 0} đề (${data.renderedExamsCount ?? 0} đề đọc trực tiếp) lên web!`,
           "success",
         );
       } else {
@@ -248,6 +251,7 @@ export default function AdminPage() {
 
     let successCount = 0;
     let failCount = 0;
+    let renderedPagesTotal = 0;
 
     for (const item of queue) {
       if (item.status === "done") {
@@ -260,9 +264,10 @@ export default function AdminPage() {
       );
 
       try {
+        const finalName = item.editedName.trim() || item.file.name;
         const formData = new FormData();
         formData.append("file", item.file);
-        formData.append("fileName", item.editedName.trim() || item.file.name);
+        formData.append("fileName", finalName);
         if (prefix.trim()) formData.append("prefix", prefix.trim());
 
         const res = await authFetch("/api/admin/r2/upload", {
@@ -272,6 +277,35 @@ export default function AdminPage() {
         const data = await res.json();
         if (!res.ok || !data.ok) {
           throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        const pv = previews[item.localId];
+        const targetExamId = data.examId || pv?.targetExamId || null;
+        const pageKind = data.parsed?.kind === "answer" ? "answer" : "exam";
+
+        // Option B auto-render: convert uploaded PDF pages to trimmed WebP right in browser
+        if (
+          autoRenderWebp &&
+          targetExamId &&
+          finalName.toLowerCase().endsWith(".pdf") &&
+          (data.parsed?.kind === "exam" || data.parsed?.kind === "answer")
+        ) {
+          const pages = await renderPdfFileToWebpPages(item.file);
+          const CHUNK = 8;
+          for (let i = 0; i < pages.length; i += CHUNK) {
+            const slice = pages.slice(i, i + CHUNK);
+            const pageForm = new FormData();
+            pageForm.append("examId", targetExamId);
+            pageForm.append("kind", pageKind);
+            for (const pg of slice) {
+              pageForm.append(`page_${pg.pageNum}`, pg.blob, `p${pg.pageNum}.webp`);
+            }
+            const upRes = await authFetch("/api/admin/r2/upload-pages", {
+              method: "POST",
+              body: pageForm,
+            });
+            if (upRes.ok) renderedPagesTotal += slice.length;
+          }
         }
 
         successCount += 1;
@@ -296,16 +330,18 @@ export default function AdminPage() {
     setUploading(false);
 
     if (successCount > 0 && autoSyncAfterUpload) {
-      setUploadSummary(`Đã tải lên R2 ${successCount}/${queue.length} file. Đang tự động đồng bộ lên web...`);
+      setUploadSummary(
+        `Đã tải ${successCount}/${queue.length} file (${renderedPagesTotal} trang ảnh WebP). Đang cập nhật lên web...`,
+      );
       await handleRunSync(false, "");
       setUploadSummary(
-        `Hoàn tất! Đã tải lên R2 ${successCount}/${queue.length} file${failCount ? ` (${failCount} lỗi)` : ""} và đồng bộ lên EngHub.`,
+        `Hoàn tất! Đã tải ${successCount}/${queue.length} file${failCount ? ` (${failCount} lỗi)` : ""}, tạo ${renderedPagesTotal} trang ảnh đọc trực tiếp và cập nhật lên EngHub.`,
       );
     } else {
       setUploadSummary(
-        `Đã tải lên R2 ${successCount}/${queue.length} file${failCount ? ` (${failCount} lỗi)` : ""}.`,
+        `Đã tải lên ${successCount}/${queue.length} file (${renderedPagesTotal} trang ảnh WebP)${failCount ? `, ${failCount} lỗi` : ""}.`,
       );
-      if (successCount > 0) showToast(`Đã tải lên R2 ${successCount} file`, "success");
+      if (successCount > 0) showToast(`Đã tải lên ${successCount} file`, "success");
     }
   }
 
@@ -692,15 +728,26 @@ export default function AdminPage() {
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={autoSyncAfterUpload}
-                        onChange={(e) => setAutoSyncAfterUpload(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600"
-                      />
-                      Tự động đăng đề lên trang web ngay sau khi tải lên xong
-                    </label>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={autoRenderWebp}
+                          onChange={(e) => setAutoRenderWebp(e.target.checked)}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                        />
+                        Tự xuất ảnh từng trang đọc trực tiếp (WebP)
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={autoSyncAfterUpload}
+                          onChange={(e) => setAutoSyncAfterUpload(e.target.checked)}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                        />
+                        Tự động đăng đề lên trang web ngay sau khi tải lên xong
+                      </label>
+                    </div>
 
                     <button
                       type="button"
@@ -773,6 +820,40 @@ export default function AdminPage() {
                   {JSON.stringify(syncResult, null, 2)}
                 </pre>
               )}
+            </section>
+
+            {/* Option B Custom Domain CDN Setup Status */}
+            <section className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 shadow-2xs">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Cấu hình CDN Phương án B (Không tính lượt mở R2 khi xem)
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Mỗi trang đề được lưu dưới dạng ảnh WebP siêu nhẹ kèm cache 1 năm tại Cloudflare CDN. Hiện tại:{" "}
+                    {process.env.NEXT_PUBLIC_R2_CDN_URL ? (
+                      <strong className="text-emerald-700">
+                        Đang dùng CDN ({process.env.NEXT_PUBLIC_R2_CDN_URL})
+                      </strong>
+                    ) : (
+                      <strong className="text-amber-700">
+                        Chưa gắn Custom Domain — đang dùng chế độ Edge Cache dự phòng (/api/pages)
+                      </strong>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-slate-700">
+                <li>
+                  Tạo API Token R2 quyền <strong>Object Read &amp; Write</strong> cho bucket <code>mvklass-exam-files</code> (để lưu ảnh trang &amp; upload đề mới).
+                </li>
+                <li>
+                  Trên Cloudflare R2 → Bucket <strong>mvklass-exam-files</strong> → Settings → <strong>Custom Domains</strong>: gắn tên miền phụ (VD: <code>cdn.tenmien.vn</code>) và bật Cache Rule <strong>Edge TTL: 1 year</strong> cho đường dẫn <code>/pages/*</code>.
+                </li>
+                <li>
+                  Thêm biến <code>NEXT_PUBLIC_R2_CDN_URL=https://cdn.tenmien.vn</code> (loại Config) vào Vercel rồi Redeploy.
+                </li>
+              </ol>
             </section>
           </div>
         )}

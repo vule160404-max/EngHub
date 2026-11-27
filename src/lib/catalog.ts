@@ -23,6 +23,9 @@ export interface PublicExamItem {
   hasAnswer: boolean;
   hasAudio: boolean;
   pageCount: number | null;
+  examPageCount: number | null;
+  answerPageCount: number | null;
+  pagesVersion: number | null;
   viewCount: number;
   downloadCount: number;
   searchText: string;
@@ -34,6 +37,12 @@ const fetchCatalogFromFirestore = unstable_cache(
     const snap = await db.collection("exams").where("isPublished", "==", true).get();
     const list: PublicExamItem[] = snap.docs.map((doc) => {
       const d = doc.data();
+      const examPageCount =
+        typeof d.examPageCount === "number" && d.examPageCount > 0 ? d.examPageCount : null;
+      const answerPageCount =
+        typeof d.answerPageCount === "number" && d.answerPageCount > 0 ? d.answerPageCount : null;
+      const pageCount =
+        typeof d.pageCount === "number" && d.pageCount > 0 ? d.pageCount : examPageCount;
       return {
         id: doc.id,
         slug: String(d.slug || doc.id),
@@ -55,7 +64,10 @@ const fetchCatalogFromFirestore = unstable_cache(
         // Never include R2 objectKey / answerObjectKey / audioObjectKey in cached public catalog
         hasAnswer: d.hasAnswer === true,
         hasAudio: d.hasAudio === true,
-        pageCount: typeof d.pageCount === "number" ? d.pageCount : null,
+        pageCount,
+        examPageCount,
+        answerPageCount,
+        pagesVersion: typeof d.pagesVersion === "number" ? d.pagesVersion : null,
         viewCount: Number(d.viewCount || 0),
         downloadCount: Number(d.downloadCount || 0),
         searchText: String(d.searchText || ""),

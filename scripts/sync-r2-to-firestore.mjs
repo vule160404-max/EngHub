@@ -57,6 +57,18 @@ do {
 
 const grouped = groupR2KeysToExams(keys);
 
+const renderedPagesMap = new Map();
+for (const k of keys) {
+  const m = k.match(/^pages\/([a-z0-9_-]{8,64})\/(exam|answer)\/p(\d{1,4})\.webp$/i);
+  if (!m) continue;
+  const [, examId, kind, pageStr] = m;
+  const pNum = Number(pageStr);
+  const entry = renderedPagesMap.get(examId) || { examMax: 0, answerMax: 0 };
+  if (kind.toLowerCase() === "exam" && pNum > entry.examMax) entry.examMax = pNum;
+  if (kind.toLowerCase() === "answer" && pNum > entry.answerMax) entry.answerMax = pNum;
+  renderedPagesMap.set(examId, entry);
+}
+
 if (!getApps().length) {
   initializeApp({
     credential: cert({
@@ -76,6 +88,9 @@ const CHUNK = 400;
 for (let i = 0; i < grouped.exams.length; i += CHUNK) {
   const batch = db.batch();
   for (const exam of grouped.exams.slice(i, i + CHUNK)) {
+    const rendered = renderedPagesMap.get(exam.id);
+    const examPageCount = rendered && rendered.examMax > 0 ? rendered.examMax : null;
+    const answerPageCount = rendered && rendered.answerMax > 0 ? rendered.answerMax : null;
     batch.set(
       examsCol.doc(exam.id),
       {
@@ -83,7 +98,10 @@ for (let i = 0; i < grouped.exams.length; i += CHUNK) {
         accessGroup: "standard",
         viewCount: 0,
         downloadCount: 0,
-        pageCount: null,
+        pageCount: examPageCount,
+        examPageCount,
+        answerPageCount,
+        pagesVersion: examPageCount ? 1 : null,
         isPublished: true,
         createdAtMs: nowMs,
         updatedAtMs: nowMs,
