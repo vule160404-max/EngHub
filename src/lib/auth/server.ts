@@ -62,8 +62,26 @@ export async function requireAuthenticatedUser(
     };
   }
 
+  let decoded;
   try {
-    const decoded = await getAdminAuth().verifyIdToken(idToken);
+    decoded = await getAdminAuth().verifyIdToken(idToken);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    const isCertConfigError = /private key|PEM|credential|FIREBASE_ADMIN/i.test(msg);
+    return {
+      ok: false,
+      response: apiJson(
+        req,
+        {
+          ok: false,
+          error: isCertConfigError ? "FIREBASE_ADMIN_CERT_ERROR" : "INVALID_OR_EXPIRED_TOKEN",
+        },
+        isCertConfigError ? 500 : 401,
+      ),
+    };
+  }
+
+  try {
     if (!decoded.uid || decoded.email_verified !== true || !decoded.email) {
       return {
         ok: false,
@@ -149,10 +167,11 @@ export async function requireAuthenticatedUser(
         profile,
       },
     };
-  } catch {
+  } catch (err) {
+    console.error("[auth] Firestore user bootstrap error:", err);
     return {
       ok: false,
-      response: apiJson(req, { ok: false, error: "INVALID_OR_EXPIRED_TOKEN" }, 401),
+      response: apiJson(req, { ok: false, error: "AUTH_PROFILE_SYNC_ERROR" }, 500),
     };
   }
 }

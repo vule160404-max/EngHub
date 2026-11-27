@@ -1,3 +1,11 @@
+function cleanPrivateKey(raw: string): string {
+  let v = (raw || "").trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1);
+  }
+  return v.replace(/\\n/g, "\n").trim();
+}
+
 export function getServerEnv() {
   return {
     appOrigin: (process.env.APP_ORIGIN || "").trim(),
@@ -18,7 +26,7 @@ export function getServerEnv() {
       ""
     ).trim(),
     firebaseClientEmail: (process.env.FIREBASE_CLIENT_EMAIL || "").trim(),
-    firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim(),
+    firebasePrivateKey: cleanPrivateKey(process.env.FIREBASE_PRIVATE_KEY || ""),
     adminEmails: (process.env.ADMIN_EMAILS || "")
       .split(",")
       .map((s) => s.trim().toLowerCase())

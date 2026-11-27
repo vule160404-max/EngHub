@@ -41,15 +41,17 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const REDIRECT_PENDING_KEY = "enghub_google_redirect_ts";
 
 function formatFirebaseAuthError(err: unknown): string {
-  const code = typeof err === "object" && err !== null && "code" in err
-    ? String((err as { code?: unknown }).code || "")
-    : "";
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code?: unknown }).code || "")
+      : "";
 
   switch (code) {
     case "auth/popup-blocked":
-      return "Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hệ thống đang chuyển sang trang đăng nhập Google...";
+      return "Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy bấm cho phép Pop-up trên thanh địa chỉ rồi thử lại.";
     case "auth/popup-closed-by-user":
     case "auth/cancelled-popup-request":
       return "Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng bấm lại để tiếp tục.";
@@ -83,7 +85,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        setAuthError(data.error || "Không thể đồng bộ tài khoản.");
+        const msg =
+          data.error === "FIREBASE_ADMIN_CERT_ERROR"
+            ? "Lỗi cấu hình khóa Firebase Admin trên server (kiểm tra FIREBASE_PRIVATE_KEY trên Vercel)."
+            : data.error || "Không thể đồng bộ tài khoản.";
+        setAuthError(msg);
         return;
       }
       setProfile(data.user);
@@ -110,29 +116,64 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
       return;
     }
+
+    let cancelled = false;
     const auth = getClientAuth();
+    let unsub: (() => void) | undefined;
 
-    // Handle redirect return if browser fell back to signInWithRedirect
-    getRedirectResult(auth).catch((err) => {
-      const code = typeof err === "object" && err !== null && "code" in err
-        ? String((err as { code?: unknown }).code || "")
-        : "";
-      if (code) setAuthError(formatFirebaseAuthError(err));
-    });
-
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      if (user) {
-        await fetchBootstrap(user);
-      } else {
-        setProfile(null);
-        setEntitlements(null);
-        setUnlockedIds(new Set());
-        setSavedIds(new Set());
+    async function initAuth() {
+      // Wait for redirect handshake first so onAuthStateChanged doesn't race and mark loading=false early
+      try {
+        const redirectRes = await getRedirectResult(auth);
+        if (redirectRes?.user && typeof window !== "undefined") {
+          sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          const code =
+            typeof err === "object" && err !== null && "code" in err
+              ? String((err as { code?: unknown }).code || "")
+              : "";
+          if (code) setAuthError(formatFirebaseAuthError(err));
+        }
       }
-      setLoading(false);
-    });
-    return () => unsub();
+
+      if (cancelled) return;
+
+      unsub = onAuthStateChanged(auth, async (user) => {
+        if (cancelled) return;
+        setFirebaseUser(user);
+        if (user) {
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          }
+          await fetchBootstrap(user);
+        } else {
+          setProfile(null);
+          setEntitlements(null);
+          setUnlockedIds(new Set());
+          setSavedIds(new Set());
+
+          // Detect Chrome/Edge third-party storage partitioning silently eating cross-domain redirect
+          if (typeof window !== "undefined") {
+            const pendingTs = Number(sessionStorage.getItem(REDIRECT_PENDING_KEY) || 0);
+            if (pendingTs && Date.now() - pendingTs < 120_000) {
+              sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+              setAuthError(
+                "Trình duyệt đang chặn cả Pop-up lẫn cookie chuyển hướng từ firebaseapp.com. Hãy mở biểu tượng chặn Pop-up trên thanh địa chỉ trình duyệt (hoặc bật 'Cho phép cửa sổ bật lên') rồi bấm lại 'Tiếp tục với Google'.",
+              );
+            }
+          }
+        }
+        if (!cancelled) setLoading(false);
+      });
+    }
+
+    initAuth();
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
   }, [firebaseReady, fetchBootstrap]);
 
   const signInGoogle = useCallback(async () => {
@@ -143,19 +184,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, provider);
     } catch (err) {
-      const code = typeof err === "object" && err !== null && "code" in err
-        ? String((err as { code?: unknown }).code || "")
-        : "";
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code || "")
+          : "";
 
-      // Seamless automatic fallback when popups are blocked (mobile WebViews, strict browsers, etc.)
       if (
         code === "auth/popup-blocked" ||
         code === "auth/operation-not-supported-in-this-environment"
       ) {
         try {
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now()));
+          }
           await signInWithRedirect(auth, provider);
           return;
         } catch (redirectErr) {
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          }
           setAuthError(formatFirebaseAuthError(redirectErr));
           return;
         }
