@@ -314,7 +314,7 @@ export function PdfViewer({
             )}
           </div>
 
-          {/* Dark Reader toggle (contextual upsell if locked) */}
+          {/* Focus Mode toggle (dims surroundings while keeping exam paper bright) */}
           <button
             type="button"
             onClick={() => {
@@ -323,13 +323,13 @@ export function PdfViewer({
             }}
             className={`eh-press inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium ${
               darkReader
-                ? "border-blue-600 bg-blue-600 text-white"
+                ? "border-amber-400 bg-amber-500 text-slate-950 font-bold"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
-            title={darkModeAllowed ? "Bật/tắt chế độ đọc tối" : "Mở khóa từ gói Focus (79k)"}
+            title={darkModeAllowed ? "Chế độ tập trung: làm tối xung quanh để đề thi sáng rõ" : "Mở khóa từ gói Focus (79k)"}
           >
             {darkReader ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            <span className="hidden lg:inline">Đọc tối</span>
+            <span className="hidden lg:inline">{darkReader ? "Tắt tập trung" : "Chế độ tập trung"}</span>
             {!darkModeAllowed && <Lock className="h-3 w-3 text-amber-600" />}
           </button>
 
@@ -381,9 +381,7 @@ export function PdfViewer({
         ) : (
           <div
             ref={containerRef}
-            className={`relative flex w-full max-w-3xl flex-col items-center ${
-              darkReader ? "[&_canvas]:invert [&_canvas]:hue-rotate-180" : ""
-            }`}
+            className="relative flex w-full max-w-3xl flex-col items-center"
           />
         )}
 

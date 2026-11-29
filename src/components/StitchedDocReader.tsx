@@ -142,20 +142,16 @@ function WebpPageSheet({
 
   const badgeTone =
     tone === "emerald"
-      ? darkReader
-        ? "border-emerald-700/70 bg-emerald-950/90 text-emerald-300"
-        : "border-emerald-200/80 bg-white/95 text-emerald-700"
-      : darkReader
-        ? "border-slate-700/80 bg-slate-900/90 text-slate-300"
-        : "border-slate-200/80 bg-white/95 text-slate-500";
+      ? "border-emerald-200/80 bg-white/95 text-emerald-700"
+      : "border-slate-200/80 bg-white/95 text-slate-500";
 
   return (
     <div
       data-page={pageNum}
       ref={sheetRef}
-      className={`eh-paper-sheet relative overflow-hidden rounded-xl border ${
+      className={`eh-paper-sheet relative overflow-hidden rounded-xl border transition-shadow duration-200 ${
         darkReader
-          ? "border-slate-800 bg-slate-950"
+          ? "border-slate-700/80 bg-white shadow-[0_20px_50px_-12px_rgba(0,0,0,0.65)] ring-1 ring-white/90"
           : "border-slate-200/90 bg-white"
       }`}
     >
@@ -167,9 +163,7 @@ function WebpPageSheet({
 
       {!loaded && (
         <div
-          className={`flex aspect-[210/297] w-full flex-col items-center justify-center gap-2 ${
-            darkReader ? "bg-slate-900 text-slate-400" : "eh-skeleton text-slate-400"
-          }`}
+          className="eh-skeleton flex aspect-[210/297] w-full flex-col items-center justify-center gap-2 text-slate-400"
         >
           <FileText className="h-5 w-5 opacity-45" />
           <span className="text-[11px] font-medium">
@@ -189,7 +183,7 @@ function WebpPageSheet({
         onError={() => setLoaded(true)}
         className={`block w-full h-auto select-none transition-opacity duration-150 ${
           loaded ? "opacity-100" : "pointer-events-none absolute inset-0 opacity-0"
-        } ${darkReader ? "invert hue-rotate-180 brightness-95" : ""}`}
+        }`}
       />
     </div>
   );
@@ -575,48 +569,72 @@ export function StitchedDocReader({
   );
 
   return (
-    <div
-      ref={rootRef}
-      className={`min-w-0 ${
-        isFullscreen ? "overflow-y-auto h-screen p-4" : ""
-      } ${darkReader && isFullscreen ? "bg-slate-900" : ""}`}
-    >
-      {/* Document Header Card */}
-      <div className="mb-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:px-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-              {backHref && (
-                <Link
-                  href={backHref}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-blue-300 hover:text-blue-600"
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                  Quay lại danh sách
-                </Link>
-              )}
-              <span className="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/10">
-                {LEVEL_LABEL[exam.level] || "Đề thi"}
-              </span>
-              <span className="text-slate-600">{exam.sourceName}</span>
-              {exam.examCode && (
-                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
-                  {exam.examCode}
+    <>
+      {darkReader && !isFullscreen && (
+        <div
+          className="fixed inset-0 z-20 bg-slate-950/75 backdrop-blur-[1.5px] transition-opacity duration-200"
+          onClick={() => setDarkReader(false)}
+          title="Bấm ra ngoài vùng tối để tắt chế độ Tập trung"
+        />
+      )}
+      <div
+        ref={rootRef}
+        className={`min-w-0 ${
+          darkReader ? "relative z-30" : ""
+        } ${
+          isFullscreen ? "overflow-y-auto h-screen p-4" : ""
+        } ${darkReader && isFullscreen ? "bg-slate-950" : ""}`}
+      >
+        {/* Document Header Card */}
+        <div
+          className={`mb-3 rounded-2xl border px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors sm:px-5 ${
+            darkReader
+              ? "border-slate-800 bg-slate-900/95 text-slate-200"
+              : "border-slate-200/90 bg-white"
+          }`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                {backHref && (
+                  <Link
+                    href={backHref}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
+                      darkReader
+                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:border-blue-400"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:text-blue-600"
+                    }`}
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    Quay lại danh sách
+                  </Link>
+                )}
+                <span className="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/10">
+                  {LEVEL_LABEL[exam.level] || "Đề thi"}
                 </span>
-              )}
-              {exam.year && <span className="tabular-nums">· {exam.year}</span>}
-              {exam.examPageCount ? (
-                <span className="tabular-nums">· {exam.examPageCount} trang</span>
-              ) : null}
-              <span className="inline-flex items-center gap-0.5 tabular-nums">
-                · <Clock className="h-3 w-3" /> {defaultMinutes} phút
-              </span>
-            </div>
+                <span className={darkReader ? "text-slate-300" : "text-slate-600"}>{exam.sourceName}</span>
+                {exam.examCode && (
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
+                    {exam.examCode}
+                  </span>
+                )}
+                {exam.year && <span className="tabular-nums">· {exam.year}</span>}
+                {exam.examPageCount ? (
+                  <span className="tabular-nums">· {exam.examPageCount} trang</span>
+                ) : null}
+                <span className="inline-flex items-center gap-0.5 tabular-nums">
+                  · <Clock className="h-3 w-3" /> {defaultMinutes} phút
+                </span>
+              </div>
 
-            <h1 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-[21px] sm:leading-snug">
-              {exam.title}
-            </h1>
-          </div>
+              <h1
+                className={`mt-2 text-lg font-extrabold tracking-tight sm:text-[21px] sm:leading-snug ${
+                  darkReader ? "text-white" : "text-slate-900"
+                }`}
+              >
+                {exam.title}
+              </h1>
+            </div>
 
           {/* Primary Document Actions */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -1021,13 +1039,13 @@ export function StitchedDocReader({
                 onClick={() => setDarkReader((v) => !v)}
                 className={`eh-press inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium ${
                   darkReader
-                    ? "border-blue-500 bg-blue-600 text-white"
+                    ? "border-amber-400 bg-amber-500 text-slate-950 font-bold"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
-                title="Chế độ đọc ban đêm"
+                title="Chế độ tập trung: làm tối vùng xung quanh để tờ đề thi sáng rõ nổi bật"
               >
                 {darkReader ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                <span className="hidden md:inline">{darkReader ? "Nền sáng" : "Đọc tối"}</span>
+                <span className="hidden md:inline">{darkReader ? "Tắt tập trung" : "Chế độ tập trung"}</span>
               </button>
 
               <button
@@ -1564,5 +1582,6 @@ export function StitchedDocReader({
         </div>
       )}
     </div>
+    </>
   );
 }
