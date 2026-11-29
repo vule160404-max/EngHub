@@ -104,10 +104,10 @@ function renderLineSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string
   if (!labels.length || !series.length) return '';
 
   const w = 520;
-  const h = compact ? 155 : 210;
+  const h = compact ? 165 : 220;
   const padL = 44;
   const padR = 18;
-  const padT = 18;
+  const padT = 26;
   const padB = 34;
   const pw = w - padL - padR;
   const ph = h - padT - padB;
@@ -117,9 +117,10 @@ function renderLineSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string
   let grid = '';
   for (let i = 0; i <= 4; i++) {
     const y = padT + (ph * i) / 4;
-    const val = Math.round(((4 - i) * yMax) / 4);
+    const rawVal = ((4 - i) * yMax) / 4;
+    const valStr = yMax <= 8 && !Number.isInteger(rawVal) ? rawVal.toFixed(1) : String(Math.round(rawVal));
     grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3,3" />`;
-    grid += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escHtml(String(val))}</text>`;
+    grid += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escHtml(valStr)}</text>`;
   }
 
   const stepX = labels.length > 1 ? pw / (labels.length - 1) : 0;
@@ -129,6 +130,8 @@ function renderLineSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string
     xLabels += `<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.8">${escHtml(lb)}</text>`;
   });
 
+  // Track placed label y positions per x column to prevent overlapping text on close lines
+  const placedLabelYByCol: Record<number, number[]> = {};
   let paths = '';
   series.forEach((s, si) => {
     const color = PALETTE[si % PALETTE.length];
@@ -136,13 +139,21 @@ function renderLineSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string
       const x = labels.length > 1 ? padL + i * stepX : padL + pw / 2;
       const v = safeNum(s.values?.[i]);
       const y = padT + ph - (v / yMax) * ph;
-      return { x, y, v };
+      return { x, y, v, col: i };
     });
     const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
     paths += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />`;
     pts.forEach((p) => {
       paths += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${color}" stroke="#fff" stroke-width="1" />`;
-      paths += `<text x="${p.x.toFixed(1)}" y="${(p.y - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--m-fg, #0f172a)">${escHtml(String(p.v))}</text>`;
+      const prevYs = placedLabelYByCol[p.col] || [];
+      let labelY = p.y - 7;
+      for (const py of prevYs) {
+        if (Math.abs(labelY - py) < 16) {
+          labelY = p.y + 14;
+        }
+      }
+      placedLabelYByCol[p.col] = [...prevYs, labelY];
+      paths += `<text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--m-fg, #0f172a)">${escHtml(String(p.v))}</text>`;
     });
   });
 
@@ -190,9 +201,10 @@ function renderBarSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string 
   let grid = '';
   for (let i = 0; i <= 4; i++) {
     const y = padT + (ph * i) / 4;
-    const val = Math.round(((4 - i) * yMax) / 4);
+    const rawVal = ((4 - i) * yMax) / 4;
+    const valStr = yMax <= 8 && !Number.isInteger(rawVal) ? rawVal.toFixed(1) : String(Math.round(rawVal));
     grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3,3" />`;
-    grid += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escHtml(String(val))}</text>`;
+    grid += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${escHtml(valStr)}</text>`;
   }
 
   const groupW = pw / labels.length;
@@ -266,7 +278,7 @@ function renderPieSvg(spec: PieSpec): string {
         const x2 = cx + r * Math.cos(endAngle);
         const y2 = cy + r * Math.sin(endAngle);
         const largeArc = frac > 0.5 ? 1 : 0;
-        arcs += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${color}" stroke="var(--m-bg)" stroke-width="1.5" />`;
+        arcs += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${color}" stroke="#ffffff" stroke-width="1.5" />`;
 
         if (frac >= 0.06) {
           const mid = (startAngle + endAngle) / 2;
@@ -280,9 +292,9 @@ function renderPieSvg(spec: PieSpec): string {
       return `
         <div class="pie-panel">
           <div class="pie-panel-label">${escHtml(panel.label)}</div>
-          <svg width="112" height="112" viewBox="0 0 150 150" role="img" aria-label="${escHtml(panel.label)}">
+          <svg class="pie-svg" width="136" height="136" viewBox="0 0 150 150" role="img" aria-label="${escHtml(panel.label)}">
             ${arcs}
-            <circle cx="${cx}" cy="${cy}" r="22" fill="var(--m-bg)" />
+            <circle cx="${cx}" cy="${cy}" r="22" fill="#ffffff" />
           </svg>
         </div>
       `;
@@ -342,22 +354,22 @@ function renderProcessHtml(spec: ProcessSpec): string {
 
 function renderMapHtml(spec: MapSpec): string {
   const posCoords: Record<MapZone['pos'], [number, number]> = {
-    NW: [52, 42],
-    N: [130, 32],
-    NE: [208, 42],
-    W: [48, 86],
-    C: [130, 86],
-    E: [212, 86],
-    SW: [52, 130],
-    S: [130, 142],
-    SE: [208, 130],
+    NW: [64, 48],
+    N: [140, 42],
+    NE: [216, 48],
+    W: [64, 92],
+    C: [140, 92],
+    E: [216, 92],
+    SW: [64, 136],
+    S: [140, 140],
+    SE: [216, 136],
   };
 
   const panelsHtml = (spec.panels || [])
     .map((panel) => {
       const items = (panel.zones || [])
         .map((z) => {
-          const [x, y] = posCoords[z.pos] || [130, 86];
+          const [x, y] = posCoords[z.pos] || [140, 92];
           const fill =
             z.kind === 'green'
               ? 'rgba(16,185,129,0.22)'
@@ -367,8 +379,8 @@ function renderMapHtml(spec: MapSpec): string {
               ? 'rgba(217,119,6,0.24)'
               : 'rgba(148,163,184,0.22)';
           return `
-            <rect x="${x - 38}" y="${y - 16}" width="76" height="32" rx="6" fill="${fill}" stroke="currentColor" stroke-opacity="0.45" />
-            <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8.8" font-weight="600" fill="currentColor">${escHtml(z.name)}</text>
+            <rect x="${x - 38}" y="${y - 14}" width="76" height="28" rx="6" fill="${fill}" stroke="currentColor" stroke-opacity="0.45" />
+            <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8.5" font-weight="600" fill="currentColor">${escHtml(z.name)}</text>
           `;
         })
         .join('');
@@ -376,12 +388,12 @@ function renderMapHtml(spec: MapSpec): string {
       return `
         <div class="map-panel">
           <div class="pie-panel-label">${escHtml(panel.label)}</div>
-          <svg class="map-svg" viewBox="0 0 260 168" role="img" aria-label="${escHtml(panel.label)}">
-            <rect x="4" y="4" width="252" height="160" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.25" />
-            <text x="130" y="14" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">N</text>
-            <text x="130" y="160" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">S</text>
-            <text x="11" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">W</text>
-            <text x="249" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">E</text>
+          <svg class="map-svg" viewBox="0 0 280 184" role="img" aria-label="${escHtml(panel.label)}">
+            <rect x="4" y="4" width="272" height="176" rx="8" fill="#ffffff" stroke="currentColor" stroke-opacity="0.25" />
+            <text x="140" y="16" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">N</text>
+            <text x="140" y="174" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">S</text>
+            <text x="14" y="95" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">W</text>
+            <text x="266" y="95" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">E</text>
             ${items}
           </svg>
         </div>

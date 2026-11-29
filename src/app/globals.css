@@ -10,6 +10,8 @@
   --brand-gold: #bca061;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
+  --m-bg: #ffffff;
+  --m-fg: #0f172a;
 
   /* Emil Kowalski / UI Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -128,29 +130,136 @@ body {
 }
 
 /* Cambridge IELTS Task 1 SVG Chart styling */
-.ielts-chart-box svg {
+.ielts-chart-box .task1-svg {
   width: 100%;
   height: auto;
   display: block;
 }
+.ielts-chart-box .chart-sub-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
 .ielts-chart-box .chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
   font-size: 11px;
+  font-weight: 600;
   color: #475569;
 }
 .ielts-chart-box .chart-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
+.ielts-chart-box .chart-legend-item i,
 .ielts-chart-box .chart-dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 9999px;
   display: inline-block;
+  flex-shrink: 0;
+}
+.ielts-chart-box .pie-panels-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 16px;
+  padding: 6px 0;
+}
+.ielts-chart-box .pie-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ielts-chart-box .pie-panel svg,
+.ielts-chart-box .pie-svg {
+  width: 136px;
+  height: 136px;
+  max-width: 100%;
+  display: block;
+}
+.ielts-chart-box .pie-panel-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+}
+.ielts-chart-box .map-panels-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.ielts-chart-box .map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ielts-chart-box .map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ielts-chart-box .mixed-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.ielts-chart-box .process-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  padding: 4px 0;
+}
+.ielts-chart-box .process-node {
+  flex: 1 1 135px;
+  min-width: 125px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.ielts-chart-box .process-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.ielts-chart-box .process-step-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.ielts-chart-box .process-step-detail {
+  font-size: 11px;
+  color: #475569;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.ielts-chart-box .process-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #2563eb;
+  padding: 0 2px;
+}
+.ielts-chart-box .chart-table-wrap {
+  overflow-x: auto;
 }
 .ielts-chart-box .chart-table {
   width: 100%;
@@ -170,18 +279,6 @@ body {
   background: #f1f5f9;
   font-weight: 700;
   color: #0f172a;
-}
-.ielts-chart-box .chart-pie-grid,
-.ielts-chart-box .chart-map-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-.ielts-chart-box .chart-panel-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: #334155;
-  margin-bottom: 6px;
 }
 
 /* Accordion smooth height via grid rows */

@@ -232,6 +232,7 @@ export function StitchedDocReader({
 
   // Mobile Answer Comparison Drawer (Bottom Sheet on phones/tablets)
   const [mobileAnswerDrawerOpen, setMobileAnswerDrawerOpen] = useState<boolean>(false);
+  const [guestPromptReason, setGuestPromptReason] = useState<string | null>(null);
 
   // Quick Answer Sheet (Phiếu tô đáp án A/B/C/D)
   const [sheetOpen, setSheetOpen] = useState<boolean>(false);
@@ -445,13 +446,8 @@ export function StitchedDocReader({
 
   async function requireAuthAction(actionLabel: string): Promise<boolean> {
     if (!isGuest) return true;
-    showToast(`Đăng nhập Google miễn phí để ${actionLabel}.`, "info");
-    try {
-      await signInGoogle();
-      return true;
-    } catch {
-      return false;
-    }
+    setGuestPromptReason(actionLabel);
+    return false;
   }
 
   async function handleSelectViewTab(nextTab: ViewTab) {
@@ -1447,7 +1443,7 @@ export function StitchedDocReader({
       {/* Mobile Floating Button + Bottom Sheet for Answer Comparison */}
       {exam.hasAnswer && hasWebpAnswer && !isGuest && viewTab === "exam" && (
         <>
-          <div className="fixed bottom-4 right-4 z-30 lg:hidden">
+          <div className="fixed bottom-4 left-4 z-30 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileAnswerDrawerOpen((v) => !v)}
@@ -1492,6 +1488,52 @@ export function StitchedDocReader({
             </div>
           )}
         </>
+      )}
+
+      {/* Guest Sign-In Confirmation Modal */}
+      {guestPromptReason && isGuest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+          onClick={() => setGuestPromptReason(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Đăng nhập miễn phí để mở khóa"
+            className="eh-pop-in w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+              Đăng nhập miễn phí để {guestPromptReason}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              Tài khoản Google trên EngHub hoàn toàn miễn phí, mở khóa ngay toàn bộ trang đề thi, đáp án chi tiết, file nghe và tải PDF/ZIP.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setGuestPromptReason(null);
+                  void signInGoogle();
+                }}
+                className="eh-press inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+              >
+                <LogIn className="h-4 w-4" />
+                Đăng nhập bằng Google
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuestPromptReason(null)}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Để sau
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

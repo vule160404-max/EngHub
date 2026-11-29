@@ -128,12 +128,6 @@ export default function PricingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [agreedTerms, setAgreedTerms] = useState<boolean>(true);
 
-  useEffect(() => {
-    if (!authLoading && !profile) {
-      router.replace("/login");
-    }
-  }, [authLoading, profile, router]);
-
   const checkOrderStatus = useCallback(
     async (refCode: string) => {
       setRechecking(true);
@@ -165,6 +159,10 @@ export default function PricingPage() {
   }, [activeOrder, checkOrderStatus]);
 
   async function handleCheckout(planId: PaidPlanId) {
+    if (!profile) {
+      router.push("/login");
+      return;
+    }
     if (!agreedTerms) {
       showToast("Vui lòng tích đồng ý với Điều khoản sử dụng & Chính sách hoàn tiền trước khi đăng ký.", "warning");
       return;
@@ -197,7 +195,7 @@ export default function PricingPage() {
     showToast("Đã sao chép nội dung chuyển khoản.", "success");
   }
 
-  if (authLoading || !profile) {
+  if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
         Đang tải bảng giá...

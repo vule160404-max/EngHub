@@ -490,6 +490,9 @@ export function WritingStudio({
           onClick={() => setChartZoomOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activePrompt.title}
             className="eh-pop-in max-h-[90vh] w-full max-w-4xl overflow-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -497,6 +500,7 @@ export function WritingStudio({
               <h3 className="text-sm font-bold text-slate-900">{activePrompt.title}</h3>
               <button
                 type="button"
+                aria-label="Đóng biểu đồ"
                 onClick={() => setChartZoomOpen(false)}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
               >

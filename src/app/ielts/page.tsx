@@ -477,6 +477,9 @@ export default function IeltsStudioPage() {
           onClick={() => setParaphraseOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Bảng Paraphrase Reading (Track ${track})`}
             className="eh-pop-in max-h-[85vh] w-full max-w-3xl overflow-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -491,6 +494,7 @@ export default function IeltsStudioPage() {
               </div>
               <button
                 type="button"
+                aria-label="Đóng bảng từ đồng nghĩa"
                 onClick={() => setParaphraseOpen(false)}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
               >
@@ -525,6 +529,9 @@ export default function IeltsStudioPage() {
           onClick={() => setSettingsOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cài đặt chấm điểm AI và giọng đọc"
             className="eh-pop-in w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -535,6 +542,7 @@ export default function IeltsStudioPage() {
               </h2>
               <button
                 type="button"
+                aria-label="Đóng cài đặt"
                 onClick={() => setSettingsOpen(false)}
                 className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
               >
