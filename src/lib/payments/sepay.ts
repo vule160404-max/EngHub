@@ -200,10 +200,49 @@ export function buildVietQrPayloadForOrder(params: {
   });
 }
 
+function parseRawNotificationAmountAndDirection(text: string): {
+  amountVnd: number;
+  isIncoming: boolean;
+} {
+  const clean = String(text || "");
+  if (!clean.trim()) return { amountVnd: 0, isIncoming: true };
+
+  // Match labeled or signed VND amounts from bank app notifications (MB, VCB, TCB, TPB, ACB, Cake, Timo, BIDV, Agribank...)
+  const m =
+    clean.match(
+      /(?:GD(?:\s+m[oớ]i)?|PS|so tien|s[oố] ti[eề]n|bi[eế]n d[oộ]ng|bien dong|giao d[iị]ch m[oớ]i nh[aấ]t|giao dich moi nhat|ghi c[oó]|v[uừ]a t[aă]ng)[:\s]*([+-]?\s*(?:[0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]{4,12}(?:[.,][0-9]{1,2})?))\s*(?:VND|vnd|đ|Đ|d)?/i,
+    ) ||
+    clean.match(
+      /(?<![A-Za-z0-9_=-])([+-]\s*(?:[0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]{4,12}(?:[.,][0-9]{1,2})?))\s*(?:VND|vnd|đ|Đ|d)?(?![A-Za-z0-9_=-])/i,
+    ) ||
+    clean.match(
+      /(?<![A-Za-z0-9_=-])([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})?)\s*(?:VND|vnd|đ|Đ)(?![A-Za-z0-9_=-])/i,
+    );
+
+  if (!m) return { amountVnd: 0, isIncoming: true };
+  const rawToken = m[1].trim();
+  const isOutgoing =
+    rawToken.startsWith("-") ||
+    (/ghi n[oợ]|gi[aả]m|tr[uừ] ti[eề]n|chuy[eể]n ti[eề]n [đd]i/i.test(clean) &&
+      !rawToken.startsWith("+"));
+
+  // Strip decimal part if present (.00 or ,00) then parse digits
+  let numStr = rawToken.replace(/[^0-9.,]/g, "");
+  const parts = numStr.split(/[.,]/);
+  if (parts.length > 1 && parts[parts.length - 1].length <= 2) {
+    numStr = parts.slice(0, -1).join("");
+  } else {
+    numStr = parts.join("");
+  }
+  const amountVnd = parseInt(numStr.replace(/\D/g, ""), 10) || 0;
+  return { amountVnd, isIncoming: !isOutgoing };
+}
+
 /**
- * Parses both:
+ * Parses:
  * 1) SePay 12-field format (`gateway`, `transferType`, `transferAmount`, `accountNumber`, `code`, `content`, `referenceCode`)
  * 2) ptn1411/pay-personal Standard JSON format (`bank_code`, `bank_name`, `transaction_type`, `amount`, `account_number`, `order_id`, `description`, `reference_code`, `sender_name`, `transaction_date`)
+ * 3) Direct mobile app notification payloads from iPhone Shortcuts or Android MacroDroid (`message`, `body`, `text`, `title`, `sender`, `notification`)
  */
 export function parseSePayWebhookPayload(
   payload: AnyObj,
@@ -220,6 +259,9 @@ export function parseSePayWebhookPayload(
       payload.bank_name,
       payload.provider,
       payload.source,
+      payload.title,
+      payload.sender,
+      payload.appName,
       data.gateway,
       data.bank_code,
       data.bank_name,
@@ -227,6 +269,32 @@ export function parseSePayWebhookPayload(
       "sepay",
     ) || "sepay"
   ).toLowerCase();
+
+  const transferContent = pickString(
+    payload.transactionContent,
+    payload.transaction_content,
+    payload.transfer_content,
+    payload.transferContent,
+    payload.content,
+    payload.description,
+    payload.message,
+    payload.body,
+    payload.text,
+    payload.notification,
+    payload.addInfo,
+    data.transactionContent,
+    data.transaction_content,
+    data.transfer_content,
+    data.transferContent,
+    data.content,
+    data.description,
+    data.message,
+    data.body,
+    data.text,
+    data.addInfo,
+  );
+
+  const rawNotifParsed = parseRawNotificationAmountAndDirection(transferContent);
 
   const direction = pickString(
     payload.transferType,
@@ -240,12 +308,12 @@ export function parseSePayWebhookPayload(
   ).toLowerCase();
 
   const isIncoming = !direction
-    ? true
+    ? rawNotifParsed.isIncoming
     : direction.includes("out") || direction.includes("debit")
       ? false
       : true;
 
-  const amountVnd = pickAmountVnd(
+  const explicitAmountVnd = pickAmountVnd(
     payload.transferAmount,
     payload.amount_in,
     payload.amountIn,
@@ -256,22 +324,7 @@ export function parseSePayWebhookPayload(
     data.amount,
   );
 
-  const transferContent = pickString(
-    payload.transactionContent,
-    payload.transaction_content,
-    payload.transfer_content,
-    payload.transferContent,
-    payload.content,
-    payload.description,
-    payload.addInfo,
-    data.transactionContent,
-    data.transaction_content,
-    data.transfer_content,
-    data.transferContent,
-    data.content,
-    data.description,
-    data.addInfo,
-  );
+  const amountVnd = explicitAmountVnd > 0 ? explicitAmountVnd : rawNotifParsed.amountVnd;
 
   const explicitCode = pickString(
     payload.code,

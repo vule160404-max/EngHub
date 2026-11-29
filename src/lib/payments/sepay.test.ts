@@ -149,6 +149,17 @@ describe("SePay & Pay-Personal Security & Reconciliation Engine", () => {
     expect(imgUrl).toContain("amount=79000");
   });
 
+  it("parses raw mobile push notifications directly from iPhone Shortcuts or Android MacroDroid", () => {
+    const macroDroidPayload = {
+      title: "MBBank",
+      body: "TK 0916xxx202|GD: +79,000VND 29/11/26 23:10|SD: 5,250,000VND|ND: ENGHUB PM1A2B3C4D5E G3M",
+    };
+    const parsed = parseSePayWebhookPayload(macroDroidPayload);
+    expect(parsed.isIncoming).toBe(true);
+    expect(parsed.amountVnd).toBe(79000);
+    expect(parsed.refCode).toBe("PM1A2B3C4D5E");
+  });
+
   it("blocks duplicate txn settlement, amount mismatch, and late arrivals cleanly", () => {
     const now = Date.parse("2026-11-26T21:50:00+07:00");
     const order = {

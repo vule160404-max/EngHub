@@ -76,10 +76,25 @@ export async function POST(req: NextRequest) {
   }
 
   let payload: AnyObj;
-  try {
-    payload = JSON.parse(rawBody) as AnyObj;
-  } catch {
-    return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 });
+  const contentType = (req.headers.get("content-type") || "").toLowerCase();
+  const trimmedBody = rawBody.trim();
+  if (contentType.includes("application/x-www-form-urlencoded")) {
+    payload = Object.fromEntries(new URLSearchParams(rawBody).entries());
+  } else if (trimmedBody.startsWith("{") || contentType.includes("application/json")) {
+    try {
+      payload = JSON.parse(rawBody) as AnyObj;
+    } catch {
+      try {
+        payload = JSON.parse(rawBody.replace(/\r?\n/g, "\\n")) as AnyObj;
+      } catch {
+        return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 });
+      }
+    }
+  } else if (trimmedBody) {
+    // Plain text notification body sent directly from iPhone Shortcuts or Android MacroDroid
+    payload = { title: "MobileNotification", message: rawBody };
+  } else {
+    return NextResponse.json({ ok: false, error: "EMPTY_BODY" }, { status: 400 });
   }
 
   const nowMs = Date.now();
