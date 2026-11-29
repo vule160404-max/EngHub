@@ -17,9 +17,9 @@ const DEFAULT_DEV_WEBHOOK_SECRET = "enghub_pay_personal_secret_2026";
 
 export async function getPaymentGatewayConfig(): Promise<PaymentGatewayConfig> {
   const env = getServerEnv();
-  let bankCode = env.sepayQrBank || "MB";
-  let accountNumber = env.sepayQrAcc || "";
-  let accountName = env.sepayAccountName || "";
+  let bankCode = env.sepayQrBank || "CAKE";
+  let accountNumber = env.sepayQrAcc || "0916045202";
+  let accountName = env.sepayAccountName || "VU LE";
   let webhookSecret = env.bankWebhookSecret || DEFAULT_DEV_WEBHOOK_SECRET;
   let payPersonalUrl = "";
 

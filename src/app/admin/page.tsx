@@ -141,9 +141,9 @@ export default function AdminPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Payment & ptn1411/pay-personal configuration state
-  const [payBankCode, setPayBankCode] = useState("MB");
-  const [payAccountNumber, setPayAccountNumber] = useState("");
-  const [payAccountName, setPayAccountName] = useState("");
+  const [payBankCode, setPayBankCode] = useState("CAKE");
+  const [payAccountNumber, setPayAccountNumber] = useState("0916045202");
+  const [payAccountName, setPayAccountName] = useState("VU LE");
   const [payWebhookSecret, setPayWebhookSecret] = useState("");
   const [payPersonalUrl, setPayPersonalUrl] = useState("");
   const [paySaving, setPaySaving] = useState(false);
@@ -1469,6 +1469,65 @@ export default function AdminPage() {
                       • <strong>Định dạng Payload:</strong> Hỗ trợ cả <code>SePay (12 trường)</code> lẫn <code>Standard JSON</code> của Pay-Personal.{" "}
                       • <strong>Tiền tố mã đơn (Code Prefix):</strong> điền <code>PM</code> (hoặc <code>ENGHUB</code>).
                     </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-blue-100 pt-2">
+                      <span className="text-[11px] font-semibold text-blue-900">
+                        Dùng CAKE + Gmail (<code>vule160404@gmail.com</code>) không cần mua tên miền:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const origin =
+                            typeof window !== "undefined"
+                              ? window.location.origin
+                              : "https://enghub.vercel.app";
+                          const script = [
+                            `// Dán vào https://script.google.com/ (tài khoản vule160404@gmail.com) và hẹn giờ chạy Mỗi phút`,
+                            `const ENGHUB_WEBHOOK_URL = "${origin}/api/webhooks/sepay";`,
+                            `const WEBHOOK_SECRET = "${payWebhookSecret || "enghub_pay_personal_secret_2026"}";`,
+                            ``,
+                            `function checkCakeEmailsAndActivateEngHub() {`,
+                            `  const threads = GmailApp.search('is:unread newer_than:2d (from:no-reply@cake.vn OR "CAKE" OR "PM")', 0, 10);`,
+                            `  for (const thread of threads) {`,
+                            `    for (const msg of thread.getMessages()) {`,
+                            `      if (!msg.isUnread()) continue;`,
+                            `      const text = (msg.getSubject() || "") + "\\n" + (msg.getPlainBody() || msg.getBody() || "");`,
+                            `      const refMatch = text.match(/(PM[0-9A-F]{10})/i);`,
+                            `      if (!refMatch) continue;`,
+                            `      const amtMatch = text.match(/(?:Số tiền|So tien|\\+)[^0-9+]*\\+?\\s*([\\d.,]{5,12})\\s*(?:đ|d|VND)?/i);`,
+                            `      if (!amtMatch) continue;`,
+                            `      const amountVnd = parseInt(amtMatch[1].replace(/\\D/g, ""), 10);`,
+                            `      if (!amountVnd) continue;`,
+                            `      UrlFetchApp.fetch(ENGHUB_WEBHOOK_URL, {`,
+                            `        method: "post",`,
+                            `        contentType: "application/json",`,
+                            `        headers: { "X-Api-Key": WEBHOOK_SECRET },`,
+                            `        payload: JSON.stringify({`,
+                            `          id: "cake_" + msg.getId(),`,
+                            `          bank_code: "CAKE",`,
+                            `          transaction_type: "credit",`,
+                            `          amount: amountVnd,`,
+                            `          order_id: refMatch[1].toUpperCase(),`,
+                            `          description: "ENGHUB " + refMatch[1].toUpperCase()`,
+                            `        }),`,
+                            `        muteHttpExceptions: true`,
+                            `      });`,
+                            `      msg.markRead();`,
+                            `    }`,
+                            `  }`,
+                            `}`,
+                          ].join("\n");
+                          void handleCopyText(
+                            script,
+                            "cake_gas",
+                            "Mã Google Apps Script tự đọc mail CAKE",
+                          );
+                        }}
+                        className="eh-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copy mã Google Apps Script cho CAKE (Đã điền sẵn URL &amp; Secret)
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-end">
