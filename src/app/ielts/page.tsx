@@ -59,6 +59,9 @@ export default function IeltsStudioPage() {
     initTtsVoices();
     const loaded = loadIeltsProgress(uid);
     setProgress(loaded);
+    if (loaded.activeTab) {
+      setTab(loaded.activeTab);
+    }
     try {
       setTipDismissed(localStorage.getItem("enghub_ielts_tip_v1") === "1");
     } catch {
@@ -136,27 +139,35 @@ export default function IeltsStudioPage() {
     [uid, scheduleCloudSave],
   );
 
+  const handleTabChange = useCallback(
+    (nextTab: StudioTab) => {
+      setTab(nextTab);
+      updateProgress((prev) => ({ ...prev, activeTab: nextTab }));
+    },
+    [updateProgress],
+  );
+
   // Alt+1..4 tab switching
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (!e.altKey) return;
       if (e.key === "1") {
         e.preventDefault();
-        setTab("writing");
+        handleTabChange("writing");
       } else if (e.key === "2") {
         e.preventDefault();
-        setTab("vocab");
+        handleTabChange("vocab");
       } else if (e.key === "3") {
         e.preventDefault();
-        setTab("errors");
+        handleTabChange("errors");
       } else if (e.key === "4") {
         e.preventDefault();
-        setTab("dictation");
+        handleTabChange("dictation");
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [handleTabChange]);
 
   const track: IeltsTrack = progress.track;
 
@@ -213,11 +224,20 @@ export default function IeltsStudioPage() {
   );
 
   const handleErrorAttempt = useCallback(
-    (errorKey: string, contextTag: string, correct: boolean): boolean => {
+    (
+      errorKey: string,
+      contextTag: string,
+      correct: boolean,
+      meta?: { drillId: string; answerText: string },
+    ): boolean => {
       let newly = false;
-      const drill = IELTS_DATASET.errorDrills.find((d) => d.errorKey === errorKey);
+      const drill = IELTS_DATASET.errorDrills.find(
+        (d) => (meta?.drillId && d.id === meta.drillId) || d.errorKey === errorKey,
+      );
       updateProgress((prev) => {
         const res = recordErrorDrillAttempt(prev, errorKey, contextTag, correct, {
+          drillId: meta?.drillId,
+          answerText: meta?.answerText,
           category: drill?.category,
           rightText: drill?.rightText,
         });
@@ -230,10 +250,11 @@ export default function IeltsStudioPage() {
   );
 
   const handleDictationScore = useCallback(
-    (dictationId: string, pct: number) => {
+    (dictationId: string, pct: number, inputText: string) => {
       const dt = IELTS_DATASET.dictations.find((d) => d.id === dictationId);
       updateProgress((prev) =>
         recordDictationScore(prev, dictationId, pct, {
+          inputText,
           section: dt?.section,
           sentence: dt?.sentence,
         }),
@@ -248,7 +269,12 @@ export default function IeltsStudioPage() {
       essay: string,
       wordCount: number,
       overallBand?: number,
-      meta?: { title?: string; gradeResult?: WritingGradeResult; gradedModel?: string },
+      meta?: {
+        title?: string;
+        gradeResult?: WritingGradeResult;
+        gradedModel?: string;
+        silentLog?: boolean;
+      },
     ) => {
       const p = IELTS_DATASET.writing.find((w) => w.id === promptId);
       updateProgress((prev) =>
@@ -256,6 +282,7 @@ export default function IeltsStudioPage() {
           title: meta?.title || p?.title,
           gradeResult: meta?.gradeResult,
           gradedModel: meta?.gradedModel,
+          silentLog: meta?.silentLog,
         }),
       );
     },
@@ -338,15 +365,51 @@ export default function IeltsStudioPage() {
             </div>
           </div>
 
-          {/* 4 big skill cards: each says what it does */}
+          {/* 4 big skill cards: each says what it does and shows completed count */}
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
-                { id: "writing", label: "Viết bài", desc: "Làm đề Writing, AI chấm điểm 4 tiêu chí", count: trackWriting.length, unit: "đề", icon: PenTool, keyHint: "Alt+1" },
-                { id: "vocab", label: "Từ vựng", desc: "Học thẻ từ, tự nhắc ôn đúng lúc (SM-2)", count: trackVocab.length, unit: "thẻ", icon: Layers, keyHint: "Alt+2" },
-                { id: "errors", label: "Sửa lỗi sai", desc: "Luyện các lỗi ngữ pháp hay mất điểm", count: trackDrills.length, unit: "bài", icon: ShieldAlert, keyHint: "Alt+3" },
-                { id: "dictation", label: "Nghe chép", desc: "Nghe một câu rồi gõ lại chính xác", count: trackDictations.length, unit: "câu", icon: Headphones, keyHint: "Alt+4" },
-              ] as const
+                {
+                  id: "writing" as const,
+                  label: "Viết bài",
+                  desc: "Làm đề Writing, AI chấm điểm 4 tiêu chí",
+                  done: trackWriting.filter((w) => (progress.writingHistory[w.id]?.wordCount ?? 0) > 0).length,
+                  count: trackWriting.length,
+                  unit: "đề",
+                  icon: PenTool,
+                  keyHint: "Alt+1",
+                },
+                {
+                  id: "vocab" as const,
+                  label: "Từ vựng",
+                  desc: "Học thẻ từ, tự nhắc ôn đúng lúc (SM-2)",
+                  done: trackVocab.filter((v) => (progress.sm2[v.id]?.reps ?? 0) >= 1).length,
+                  count: trackVocab.length,
+                  unit: "thẻ",
+                  icon: Layers,
+                  keyHint: "Alt+2",
+                },
+                {
+                  id: "errors" as const,
+                  label: "Sửa lỗi sai",
+                  desc: "Luyện các lỗi ngữ pháp hay mất điểm",
+                  done: trackDrills.filter((d) => progress.drillResults?.[d.id]?.correct).length,
+                  count: trackDrills.length,
+                  unit: "bài",
+                  icon: ShieldAlert,
+                  keyHint: "Alt+3",
+                },
+                {
+                  id: "dictation" as const,
+                  label: "Nghe chép",
+                  desc: "Nghe một câu rồi gõ lại chính xác",
+                  done: trackDictations.filter((d) => (progress.dictationBestPct[d.id] ?? 0) > 0).length,
+                  count: trackDictations.length,
+                  unit: "câu",
+                  icon: Headphones,
+                  keyHint: "Alt+4",
+                },
+              ]
             ).map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -356,7 +419,7 @@ export default function IeltsStudioPage() {
                   type="button"
                   aria-pressed={active}
                   title={`Phím tắt ${item.keyHint}`}
-                  onClick={() => setTab(item.id)}
+                  onClick={() => handleTabChange(item.id)}
                   className={`eh-press flex items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition-colors ${
                     active
                       ? "border-blue-600 bg-blue-50"
@@ -373,8 +436,10 @@ export default function IeltsStudioPage() {
                   <span className="min-w-0">
                     <span className="block text-base font-extrabold text-slate-950">{item.label}</span>
                     <span className="mt-0.5 block text-sm leading-snug text-slate-600">{item.desc}</span>
-                    <span className="mt-1.5 block text-xs font-semibold text-slate-500 tabular-nums">
-                      {item.count} {item.unit}
+                    <span className="mt-1.5 flex items-center gap-1.5 text-xs font-bold tabular-nums">
+                      <span className={item.done > 0 ? "text-emerald-700" : "text-slate-500"}>
+                        Đã làm {item.done}/{item.count} {item.unit}
+                      </span>
                     </span>
                   </span>
                 </button>
@@ -385,7 +450,7 @@ export default function IeltsStudioPage() {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setTab("history")}
+              onClick={() => handleTabChange("history")}
               className={`eh-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold ${
                 tab === "history"
                   ? "border-blue-600 bg-blue-600 text-white"
@@ -456,6 +521,10 @@ export default function IeltsStudioPage() {
                 track={track}
                 prompts={trackWriting}
                 history={progress.writingHistory}
+                lastPromptId={progress.lastWritingPromptId}
+                onSelectPrompt={(promptId) =>
+                  updateProgress((prev) => ({ ...prev, lastWritingPromptId: promptId }))
+                }
                 onSaveSubmission={handleWritingSave}
               />
             )}
@@ -475,6 +544,11 @@ export default function IeltsStudioPage() {
               <ErrorDrillStudio
                 drills={trackDrills}
                 mastery={progress.errorMastery}
+                drillResults={progress.drillResults}
+                lastDrillId={progress.lastErrorDrillId}
+                onSelectDrill={(drillId) =>
+                  updateProgress((prev) => ({ ...prev, lastErrorDrillId: drillId }))
+                }
                 onAttempt={handleErrorAttempt}
               />
             )}
@@ -483,6 +557,11 @@ export default function IeltsStudioPage() {
               <DictationStudio
                 items={trackDictations}
                 bestPct={progress.dictationBestPct}
+                attempts={progress.dictationAttempts}
+                lastDictationId={progress.lastDictationId}
+                onSelectDictation={(dictationId) =>
+                  updateProgress((prev) => ({ ...prev, lastDictationId: dictationId }))
+                }
                 accent={progress.ttsAccent}
                 onScore={handleDictationScore}
               />

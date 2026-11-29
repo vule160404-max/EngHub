@@ -1,21 +1,47 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Headphones, RotateCcw, Volume2 } from "lucide-react";
 import { computeWordDiff, isTtsSupported, speakText, type DiffToken } from "@/lib/ielts/diff";
-import type { IeltsDictationItem } from "@/lib/ielts/types";
+import type { DictationAttemptRecord, IeltsDictationItem } from "@/lib/ielts/types";
 
 interface DictationStudioProps {
   items: IeltsDictationItem[];
   bestPct: Record<string, number>;
+  attempts?: Record<string, DictationAttemptRecord>;
+  lastDictationId?: string;
+  onSelectDictation?: (dictationId: string) => void;
   accent: "en-GB" | "en-US";
-  onScore: (dictationId: string, pct: number) => void;
+  onScore: (dictationId: string, pct: number, inputText: string) => void;
 }
 
-export function DictationStudio({ items, bestPct, accent, onScore }: DictationStudioProps) {
+export function DictationStudio({
+  items,
+  bestPct,
+  attempts = {},
+  lastDictationId,
+  onSelectDictation,
+  accent,
+  onScore,
+}: DictationStudioProps) {
   const [sectionFilter, setSectionFilter] = useState<string>("all");
   const [rate, setRate] = useState<number>(1.0);
-  const [selectedId, setSelectedId] = useState<string>(items[0]?.id || "");
+
+  const sections = useMemo(() => Array.from(new Set(items.map((x) => x.section))), [items]);
+  const filtered = useMemo(
+    () => (sectionFilter === "all" ? items : items.filter((x) => x.section === sectionFilter)),
+    [items, sectionFilter],
+  );
+
+  const initialSelectedId = useMemo(() => {
+    if (lastDictationId && filtered.some((x) => x.id === lastDictationId)) {
+      return lastDictationId;
+    }
+    const firstUnfinished = filtered.find((x) => (bestPct[x.id] ?? 0) < 85);
+    return firstUnfinished?.id || filtered[0]?.id || items[0]?.id || "";
+  }, [filtered, items, lastDictationId, bestPct]);
+
+  const [selectedId, setSelectedId] = useState<string>(initialSelectedId);
   const [inputText, setInputText] = useState<string>("");
   const [result, setResult] = useState<{
     tokens: DiffToken[];
@@ -23,16 +49,24 @@ export function DictationStudio({ items, bestPct, accent, onScore }: DictationSt
     wrongWords: string[];
   } | null>(null);
 
-  const sections = useMemo(() => Array.from(new Set(items.map((x) => x.section))), [items]);
-  const filtered = useMemo(
-    () => (sectionFilter === "all" ? items : items.filter((x) => x.section === sectionFilter)),
-    [items, sectionFilter],
-  );
   const currentIndex = Math.max(
     0,
     filtered.findIndex((x) => x.id === selectedId),
   );
   const current = filtered[currentIndex] || filtered[0] || items[0];
+  const savedAttempt = current ? attempts[current.id] : undefined;
+
+  // Hydrate saved dictation text and diff result whenever switching sentence or after F5 reload
+  useEffect(() => {
+    if (!current) return;
+    if (savedAttempt && savedAttempt.inputText.trim()) {
+      setInputText(savedAttempt.inputText);
+      setResult(computeWordDiff(savedAttempt.inputText, current.sentence));
+    } else {
+      setInputText("");
+      setResult(null);
+    }
+  }, [current?.id, savedAttempt?.updatedAtMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!current) return null;
 
@@ -45,15 +79,22 @@ export function DictationStudio({ items, bestPct, accent, onScore }: DictationSt
     if (!inputText.trim()) return;
     const diff = computeWordDiff(inputText, current.sentence);
     setResult(diff);
-    onScore(current.id, diff.pct);
+    onScore(current.id, diff.pct, inputText.trim());
   }
 
   function goToNext() {
+    for (let offset = 1; offset <= filtered.length; offset++) {
+      const candidate = filtered[(currentIndex + offset) % filtered.length];
+      if (candidate && (bestPct[candidate.id] ?? 0) < 85) {
+        setSelectedId(candidate.id);
+        onSelectDictation?.(candidate.id);
+        return;
+      }
+    }
     const next = filtered[(currentIndex + 1) % filtered.length];
     if (next) {
       setSelectedId(next.id);
-      setInputText("");
-      setResult(null);
+      onSelectDictation?.(next.id);
     }
   }
 
@@ -104,8 +145,7 @@ export function DictationStudio({ items, bestPct, accent, onScore }: DictationSt
                 type="button"
                 onClick={() => {
                   setSelectedId(item.id);
-                  setInputText("");
-                  setResult(null);
+                  onSelectDictation?.(item.id);
                 }}
                 className={`eh-press flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs ${
                   active

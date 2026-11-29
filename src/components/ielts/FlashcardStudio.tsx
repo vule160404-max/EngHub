@@ -62,8 +62,8 @@ export function FlashcardStudio({
     [visibleCards, sm2],
   );
 
-  const masteredCount = useMemo(
-    () => visibleCards.filter((c) => (sm2[c.id]?.reps ?? 0) >= 2).length,
+  const learnedCount = useMemo(
+    () => visibleCards.filter((c) => (sm2[c.id]?.reps ?? 0) >= 1).length,
     [visibleCards, sm2],
   );
 
@@ -72,11 +72,18 @@ export function FlashcardStudio({
   const handleGrade = useCallback(
     (quality: Sm2Quality) => {
       if (!activeCard) return;
+      // When a due card is graded Good/Easy, it moves from the `due` head of visibleCards to `later`,
+      // so the next due card shifts into the same `cursor` index! Only advance cursor if the card stays due (quality === 0) or no cards are due.
+      const wasDue = isCardDue(sm2[activeCard.id]);
       onReview(activeCard.id, quality);
       setFlipped(false);
-      setCursor((c) => (visibleCards.length > 1 ? (c + 1) % visibleCards.length : 0));
+      if (!wasDue || quality === 0) {
+        setCursor((c) => (visibleCards.length > 1 ? (c + 1) % visibleCards.length : 0));
+      } else {
+        setCursor(0);
+      }
     },
-    [activeCard, onReview, visibleCards.length],
+    [activeCard, onReview, sm2, visibleCards.length],
   );
 
   // Keyboard shortcuts: Space to flip, 1..4 to grade when flipped
@@ -176,8 +183,8 @@ export function FlashcardStudio({
         </div>
 
         <div className="flex items-center gap-3 text-xs font-semibold tabular-nums">
-          <span className="text-blue-700">Cần ôn: {dueCount}</span>
-          <span className="text-emerald-700">Đã thuộc: {masteredCount}</span>
+          <span className="text-blue-700">Cần ôn hôm nay: {dueCount}</span>
+          <span className="text-emerald-700">Đã học: {learnedCount}/{visibleCards.length}</span>
         </div>
       </div>
 
@@ -207,9 +214,20 @@ export function FlashcardStudio({
         /* Main Flashcard */
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
-            {activeCard.topic}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
+              {activeCard.topic}
+            </span>
+            {cardState ? (
+              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                Đã học ({cardState.reps} lần · hẹn ôn: {cardState.dueDate})
+              </span>
+            ) : (
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                Thẻ mới
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             {cardState && cardState.lapses >= 2 && (
               <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">

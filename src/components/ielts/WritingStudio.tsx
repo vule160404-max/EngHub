@@ -31,12 +31,19 @@ interface WritingStudioProps {
   track: IeltsTrack;
   prompts: IeltsWritingPrompt[];
   history: Record<string, WritingSubmissionRecord>;
+  lastPromptId?: string;
+  onSelectPrompt?: (promptId: string) => void;
   onSaveSubmission: (
     promptId: string,
     essay: string,
     wordCount: number,
     overallBand?: number,
-    meta?: { title?: string; gradeResult?: WritingGradeResult; gradedModel?: string },
+    meta?: {
+      title?: string;
+      gradeResult?: WritingGradeResult;
+      gradedModel?: string;
+      silentLog?: boolean;
+    },
   ) => void;
 }
 
@@ -51,6 +58,8 @@ export function WritingStudio({
   track,
   prompts,
   history,
+  lastPromptId,
+  onSelectPrompt,
   onSaveSubmission,
 }: WritingStudioProps) {
   const { profile, authFetch, signInGoogle } = useAuth();
@@ -61,7 +70,11 @@ export function WritingStudio({
     [prompts, modeFilter],
   );
 
-  const [selectedId, setSelectedId] = useState<string>(prompts[0]?.id || "");
+  const [selectedId, setSelectedId] = useState<string>(
+    lastPromptId && prompts.some((p) => p.id === lastPromptId)
+      ? lastPromptId
+      : prompts[0]?.id || "",
+  );
   const activePrompt = useMemo(
     () => filteredPrompts.find((p) => p.id === selectedId) || filteredPrompts[0] || prompts[0],
     [filteredPrompts, selectedId, prompts],
@@ -81,16 +94,38 @@ export function WritingStudio({
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
 
   useEffect(() => {
+    if (lastPromptId && prompts.some((p) => p.id === lastPromptId) && selectedId !== lastPromptId) {
+      setSelectedId(lastPromptId);
+    }
+  }, [lastPromptId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const savedRecForActive = activePrompt ? history[activePrompt.id] : undefined;
+
+  useEffect(() => {
     if (!activePrompt) return;
-    const savedRec = history[activePrompt.id];
-    setEssay(savedRec?.essay || "");
-    setGradeResult(savedRec?.gradeResult || null);
-    setGradedModel(savedRec?.gradedModel || "");
+    setEssay(savedRecForActive?.essay || "");
+    setGradeResult(savedRecForActive?.gradeResult || null);
+    setGradedModel(savedRecForActive?.gradedModel || "");
     setTimerRunning(false);
     const secs =
       activePrompt.mode === "task2" ? 40 * 60 : activePrompt.mode === "task1" ? 20 * 60 : 10 * 60;
     setSecondsLeft(secs);
-  }, [activePrompt?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activePrompt?.id, savedRecForActive?.updatedAtMs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-save essay draft while typing so pressing F5 never loses what the student wrote
+  useEffect(() => {
+    if (!activePrompt) return;
+    const savedEssay = history[activePrompt.id]?.essay || "";
+    if (essay === savedEssay) return;
+    if (!essay.trim() && !savedEssay) return;
+    const t = window.setTimeout(() => {
+      onSaveSubmission(activePrompt.id, essay, countWords(essay), undefined, {
+        title: activePrompt.title,
+        silentLog: true,
+      });
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [essay, activePrompt?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -210,7 +245,10 @@ export function WritingStudio({
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setSelectedId(p.id)}
+                  onClick={() => {
+                    setSelectedId(p.id);
+                    onSelectPrompt?.(p.id);
+                  }}
                   className={`eh-press flex w-full flex-col gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                     active
                       ? "border-blue-500 bg-blue-50/75"

@@ -30,10 +30,13 @@ export function createDefaultProgress(track: IeltsTrack = "6.5"): IeltsProgressS
   return {
     track,
     ttsAccent: "en-GB",
+    activeTab: "writing",
     sm2: {},
     hiddenVocabIds: [],
     errorMastery: {},
+    drillResults: {},
     dictationBestPct: {},
+    dictationAttempts: {},
     writingHistory: {},
     daily: {
       date: getTodayIsoDate(),
@@ -61,11 +64,9 @@ function normalizeDaily(state: IeltsProgressState): IeltsProgressState {
   };
 }
 
-export function loadIeltsProgress(uid: string): IeltsProgressState {
-  if (typeof window === "undefined") return createDefaultProgress();
+function parseProgressRaw(raw: string | null): IeltsProgressState | null {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(progressStorageKey(uid));
-    if (!raw) return createDefaultProgress();
     const parsed = JSON.parse(raw) as Partial<IeltsProgressState>;
     const merged: IeltsProgressState = {
       ...createDefaultProgress(parsed.track === "8.0" ? "8.0" : "6.5"),
@@ -74,11 +75,35 @@ export function loadIeltsProgress(uid: string): IeltsProgressState {
       sm2: parsed.sm2 || {},
       hiddenVocabIds: Array.isArray(parsed.hiddenVocabIds) ? parsed.hiddenVocabIds : [],
       errorMastery: parsed.errorMastery || {},
+      drillResults: parsed.drillResults || {},
       dictationBestPct: parsed.dictationBestPct || {},
+      dictationAttempts: parsed.dictationAttempts || {},
       writingHistory: parsed.writingHistory || {},
-      activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog.slice(0, MAX_ACTIVITY_LOG) : [],
+      activityLog: Array.isArray(parsed.activityLog)
+        ? parsed.activityLog.slice(0, MAX_ACTIVITY_LOG)
+        : [],
     };
     return normalizeDaily(merged);
+  } catch {
+    return null;
+  }
+}
+
+export function loadIeltsProgress(uid: string): IeltsProgressState {
+  if (typeof window === "undefined") return createDefaultProgress();
+  try {
+    const userState = parseProgressRaw(localStorage.getItem(progressStorageKey(uid)));
+    if (uid && uid !== "guest") {
+      // Also merge any actions recorded while auth was still hydrating under "guest"
+      const guestState = parseProgressRaw(localStorage.getItem(progressStorageKey("guest")));
+      if (userState && guestState) {
+        return mergeIeltsProgress(userState, guestState);
+      }
+      if (userState) return userState;
+      if (guestState) return guestState;
+      return createDefaultProgress();
+    }
+    return userState || createDefaultProgress();
   } catch {
     return createDefaultProgress();
   }
@@ -87,7 +112,12 @@ export function loadIeltsProgress(uid: string): IeltsProgressState {
 export function saveIeltsProgress(uid: string, state: IeltsProgressState): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(progressStorageKey(uid), JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(progressStorageKey(uid), serialized);
+    if (uid && uid !== "guest") {
+      // Keep guest mirror in sync so initial F5 before Firebase Auth finishes hydrating never flashes blank state
+      localStorage.setItem(progressStorageKey("guest"), serialized);
+    }
   } catch {
     // ignore quota errors
   }
@@ -137,11 +167,33 @@ export function mergeIeltsProgress(
     }
   }
 
+  const mergedDrillResults = { ...(local.drillResults || {}) };
+  if (remote.drillResults && typeof remote.drillResults === "object") {
+    for (const [dId, rRec] of Object.entries(remote.drillResults)) {
+      if (!rRec) continue;
+      const lRec = mergedDrillResults[dId];
+      if (!lRec || (rRec.updatedAtMs ?? 0) > (lRec.updatedAtMs ?? 0)) {
+        mergedDrillResults[dId] = rRec;
+      }
+    }
+  }
+
   const mergedDictation = { ...local.dictationBestPct };
   if (remote.dictationBestPct && typeof remote.dictationBestPct === "object") {
     for (const [dictId, rPct] of Object.entries(remote.dictationBestPct)) {
       if (typeof rPct === "number") {
         mergedDictation[dictId] = Math.max(mergedDictation[dictId] ?? 0, rPct);
+      }
+    }
+  }
+
+  const mergedDictationAttempts = { ...(local.dictationAttempts || {}) };
+  if (remote.dictationAttempts && typeof remote.dictationAttempts === "object") {
+    for (const [dictId, rAtt] of Object.entries(remote.dictationAttempts)) {
+      if (!rAtt) continue;
+      const lAtt = mergedDictationAttempts[dictId];
+      if (!lAtt || (rAtt.updatedAtMs ?? 0) > (lAtt.updatedAtMs ?? 0)) {
+        mergedDictationAttempts[dictId] = rAtt;
       }
     }
   }
@@ -172,10 +224,16 @@ export function mergeIeltsProgress(
   return normalizeDaily({
     track: remote.track === "8.0" || local.track === "8.0" ? (local.track || "6.5") : "6.5",
     ttsAccent: local.ttsAccent || (remote.ttsAccent === "en-US" ? "en-US" : "en-GB"),
+    activeTab: local.activeTab || remote.activeTab || "writing",
+    lastWritingPromptId: local.lastWritingPromptId || remote.lastWritingPromptId,
+    lastErrorDrillId: local.lastErrorDrillId || remote.lastErrorDrillId,
+    lastDictationId: local.lastDictationId || remote.lastDictationId,
     sm2: mergedSm2,
     hiddenVocabIds: mergedHidden,
     errorMastery: mergedErrors,
+    drillResults: mergedDrillResults,
     dictationBestPct: mergedDictation,
+    dictationAttempts: mergedDictationAttempts,
     writingHistory: mergedWriting,
     daily: {
       date: today,
@@ -226,7 +284,7 @@ export function recordErrorDrillAttempt(
   errorKey: string,
   contextTag: string,
   correct: boolean,
-  meta?: { category?: string; rightText?: string },
+  meta?: { drillId?: string; answerText?: string; category?: string; rightText?: string },
 ): { nextState: IeltsProgressState; newlyMastered: boolean } {
   const fresh = normalizeDaily(state);
   const prev = fresh.errorMastery[errorKey] || {
@@ -252,10 +310,21 @@ export function recordErrorDrillAttempt(
     mastered = false;
   }
 
+  const nextDrillResults = { ...(fresh.drillResults || {}) };
+  if (meta?.drillId) {
+    nextDrillResults[meta.drillId] = {
+      drillId: meta.drillId,
+      answerText: meta.answerText || "",
+      correct,
+      updatedAtMs: Date.now(),
+    };
+  }
+
   return {
     newlyMastered,
     nextState: {
       ...fresh,
+      lastErrorDrillId: meta?.drillId || fresh.lastErrorDrillId,
       errorMastery: {
         ...fresh.errorMastery,
         [errorKey]: {
@@ -264,11 +333,12 @@ export function recordErrorDrillAttempt(
           attempts: prev.attempts + 1,
         },
       },
+      drillResults: nextDrillResults,
       daily: { ...fresh.daily, drillsDone: fresh.daily.drillsDone + 1 },
       activityLog: appendActivityLog(fresh.activityLog, {
         kind: "error_drill",
         track: fresh.track,
-        itemId: errorKey,
+        itemId: meta?.drillId || errorKey,
         title: meta?.rightText ? `Sửa lỗi: ${meta.rightText}` : `Sửa lỗi: ${errorKey}`,
         detail: `${meta?.category || "Ngữ pháp"} · Ngữ cảnh: ${contextTag} · Mastery ${contextsPassed.length}/3`,
         scoreLabel: mastered ? "Đã thuộc (3/3)" : correct ? `Đúng (${contextsPassed.length}/3)` : "Cần ôn lại",
@@ -281,15 +351,25 @@ export function recordDictationScore(
   state: IeltsProgressState,
   dictationId: string,
   pct: number,
-  meta?: { section?: string; sentence?: string },
+  meta?: { inputText?: string; section?: string; sentence?: string },
 ): IeltsProgressState {
   const fresh = normalizeDaily(state);
   const prevBest = fresh.dictationBestPct[dictationId] ?? 0;
   return {
     ...fresh,
+    lastDictationId: dictationId,
     dictationBestPct: {
       ...fresh.dictationBestPct,
       [dictationId]: Math.max(prevBest, pct),
+    },
+    dictationAttempts: {
+      ...(fresh.dictationAttempts || {}),
+      [dictationId]: {
+        dictationId,
+        inputText: meta?.inputText || fresh.dictationAttempts?.[dictationId]?.inputText || "",
+        pct,
+        updatedAtMs: Date.now(),
+      },
     },
     daily: { ...fresh.daily, dictationsDone: fresh.daily.dictationsDone + 1 },
     activityLog: appendActivityLog(fresh.activityLog, {
@@ -313,6 +393,7 @@ export function recordWritingPractice(
     title?: string;
     gradeResult?: WritingGradeResult;
     gradedModel?: string;
+    silentLog?: boolean;
   },
 ): IeltsProgressState {
   const fresh = normalizeDaily(state);
@@ -320,6 +401,7 @@ export function recordWritingPractice(
   const nextBand = overallBand ?? meta?.gradeResult?.overall ?? prevEntry?.overallBand;
   return {
     ...fresh,
+    lastWritingPromptId: promptId,
     writingHistory: {
       ...fresh.writingHistory,
       [promptId]: {
@@ -332,15 +414,19 @@ export function recordWritingPractice(
         gradedModel: meta?.gradedModel ?? prevEntry?.gradedModel,
       },
     },
-    daily: { ...fresh.daily, writingDone: fresh.daily.writingDone + 1 },
-    activityLog: appendActivityLog(fresh.activityLog, {
-      kind: "writing",
-      track: fresh.track,
-      itemId: promptId,
-      title: meta?.title ? `Viết bài: ${meta.title}` : `Viết bài #${promptId}`,
-      detail: `${wordCount} từ${meta?.gradedModel ? ` · Chấm bởi ${meta.gradedModel}` : " · Đã lưu bản nháp"}`,
-      scoreLabel: nextBand ? `Band ${nextBand.toFixed(1)}` : `${wordCount} từ`,
-    }),
+    daily: meta?.silentLog
+      ? fresh.daily
+      : { ...fresh.daily, writingDone: fresh.daily.writingDone + 1 },
+    activityLog: meta?.silentLog
+      ? fresh.activityLog
+      : appendActivityLog(fresh.activityLog, {
+          kind: "writing",
+          track: fresh.track,
+          itemId: promptId,
+          title: meta?.title ? `Viết bài: ${meta.title}` : `Viết bài #${promptId}`,
+          detail: `${wordCount} từ${meta?.gradedModel ? ` · Chấm bởi ${meta.gradedModel}` : " · Đã lưu bản nháp"}`,
+          scoreLabel: nextBand ? `Band ${nextBand.toFixed(1)}` : `${wordCount} từ`,
+        }),
   };
 }
 

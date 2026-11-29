@@ -130,13 +130,33 @@ export interface IeltsDailyActivity {
   writingDone: number;
 }
 
+export interface ErrorDrillAttemptRecord {
+  drillId: string;
+  answerText: string;
+  correct: boolean;
+  updatedAtMs: number;
+}
+
+export interface DictationAttemptRecord {
+  dictationId: string;
+  inputText: string;
+  pct: number;
+  updatedAtMs: number;
+}
+
 export interface IeltsProgressState {
   track: IeltsTrack;
   ttsAccent: "en-GB" | "en-US";
+  activeTab?: "writing" | "vocab" | "errors" | "dictation" | "history";
+  lastWritingPromptId?: string;
+  lastErrorDrillId?: string;
+  lastDictationId?: string;
   sm2: Record<string, Sm2CardState>;
   hiddenVocabIds: string[];
   errorMastery: Record<string, ErrorMasteryState>;
+  drillResults?: Record<string, ErrorDrillAttemptRecord>;
   dictationBestPct: Record<string, number>;
+  dictationAttempts?: Record<string, DictationAttemptRecord>;
   writingHistory: Record<string, WritingSubmissionRecord>;
   daily: IeltsDailyActivity;
   activityLog?: IeltsActivityLogEntry[];

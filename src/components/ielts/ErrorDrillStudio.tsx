@@ -1,41 +1,97 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, ShieldAlert, XCircle } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2, RotateCcw, ShieldAlert, XCircle } from "lucide-react";
 import { isErrorFixMatch } from "@/lib/ielts/diff";
-import type { ErrorMasteryState, IeltsErrorDrill } from "@/lib/ielts/types";
+import type {
+  ErrorDrillAttemptRecord,
+  ErrorMasteryState,
+  IeltsErrorDrill,
+} from "@/lib/ielts/types";
 
 interface ErrorDrillStudioProps {
   drills: IeltsErrorDrill[];
   mastery: Record<string, ErrorMasteryState>;
-  onAttempt: (errorKey: string, contextTag: string, correct: boolean) => boolean;
+  drillResults?: Record<string, ErrorDrillAttemptRecord>;
+  lastDrillId?: string;
+  onSelectDrill?: (drillId: string) => void;
+  onAttempt: (
+    errorKey: string,
+    contextTag: string,
+    correct: boolean,
+    meta?: { drillId: string; answerText: string },
+  ) => boolean;
 }
 
-export function ErrorDrillStudio({ drills, mastery, onAttempt }: ErrorDrillStudioProps) {
+export function ErrorDrillStudio({
+  drills,
+  mastery,
+  drillResults = {},
+  lastDrillId,
+  onSelectDrill,
+  onAttempt,
+}: ErrorDrillStudioProps) {
   const [filterMode, setFilterMode] = useState<string>("all");
-  const [idx, setIdx] = useState<number>(0);
+
+  const filteredDrills = useMemo(() => {
+    const base =
+      filterMode === "all" ? drills : drills.filter((d) => d.drillMode === filterMode);
+    // Keep stable order so question #1..#30 numbers never jump around; only prioritize uncompleted if user hasn't picked one
+    return base;
+  }, [drills, filterMode]);
+
+  const firstUnansweredOrDefault = useMemo(() => {
+    if (lastDrillId && filteredDrills.some((d) => d.id === lastDrillId)) {
+      return lastDrillId;
+    }
+    const nextUnanswered = filteredDrills.find((d) => !drillResults[d.id]?.correct);
+    return nextUnanswered?.id || filteredDrills[0]?.id || "";
+  }, [filteredDrills, lastDrillId, drillResults]);
+
+  const [selectedId, setSelectedId] = useState<string>(firstUnansweredOrDefault);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [typedAnswer, setTypedAnswer] = useState<string>("");
   const [submitted, setSubmitted] = useState<{ correct: boolean; newlyMastered: boolean } | null>(
     null,
   );
 
-  const filteredDrills = useMemo(() => {
-    const base =
-      filterMode === "all" ? drills : drills.filter((d) => d.drillMode === filterMode);
-    // Show unmastered errors first
-    const unmastered = base.filter((d) => !mastery[d.errorKey]?.mastered);
-    const done = base.filter((d) => mastery[d.errorKey]?.mastered);
-    return [...unmastered, ...done];
-  }, [drills, filterMode, mastery]);
+  const currentIndex = Math.max(
+    0,
+    filteredDrills.findIndex((d) => d.id === selectedId),
+  );
+  const current = filteredDrills[currentIndex] || filteredDrills[0] || null;
+  const savedAttempt = current ? drillResults[current.id] : undefined;
+
+  // Hydrate previously saved answer when switching questions or after F5 reload
+  useEffect(() => {
+    if (!current) return;
+    if (savedAttempt) {
+      const isTyp = current.drillMode === "TYPING" || current.options.length === 0;
+      if (isTyp) {
+        setTypedAnswer(savedAttempt.answerText);
+        setSelectedOption("");
+      } else {
+        setSelectedOption(savedAttempt.answerText);
+        setTypedAnswer("");
+      }
+      setSubmitted({ correct: savedAttempt.correct, newlyMastered: false });
+    } else {
+      setSelectedOption("");
+      setTypedAnswer("");
+      setSubmitted(null);
+    }
+  }, [current?.id, savedAttempt?.updatedAtMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const uniqueErrorKeys = useMemo(() => Array.from(new Set(drills.map((d) => d.errorKey))), [drills]);
   const masteredErrorCount = useMemo(
     () => uniqueErrorKeys.filter((k) => mastery[k]?.mastered).length,
     [uniqueErrorKeys, mastery],
   );
+  const completedDrillsCount = useMemo(
+    () => drills.filter((d) => drillResults[d.id]?.correct).length,
+    [drills, drillResults],
+  );
 
-  const current = filteredDrills[idx % Math.max(1, filteredDrills.length)] || null;
   if (!current) return null;
 
   const state = mastery[current.errorKey] || { contextsPassed: [], mastered: false, attempts: 0 };
@@ -48,15 +104,34 @@ export function ErrorDrillStudio({ drills, mastery, onAttempt }: ErrorDrillStudi
     const correct = isTyping
       ? isErrorFixMatch(answerText, current.answer)
       : answerText === current.answer;
-    const newlyMastered = onAttempt(current.errorKey, current.contextTag, correct);
+    const newlyMastered = onAttempt(current.errorKey, current.contextTag, correct, {
+      drillId: current.id,
+      answerText,
+    });
     setSubmitted({ correct, newlyMastered });
   }
 
-  function handleNext() {
+  function handleRetryCurrent() {
     setSubmitted(null);
     setSelectedOption("");
     setTypedAnswer("");
-    setIdx((prev) => (prev + 1) % Math.max(1, filteredDrills.length));
+  }
+
+  function handleNext() {
+    // Jump to the next unanswered/wrong drill first, or otherwise the next sequential drill
+    for (let offset = 1; offset <= filteredDrills.length; offset++) {
+      const candidate = filteredDrills[(currentIndex + offset) % filteredDrills.length];
+      if (candidate && !drillResults[candidate.id]?.correct) {
+        setSelectedId(candidate.id);
+        onSelectDrill?.(candidate.id);
+        return;
+      }
+    }
+    const next = filteredDrills[(currentIndex + 1) % filteredDrills.length];
+    if (next) {
+      setSelectedId(next.id);
+      onSelectDrill?.(next.id);
+    }
   }
 
   return (
@@ -75,8 +150,12 @@ export function ErrorDrillStudio({ drills, mastery, onAttempt }: ErrorDrillStudi
               type="button"
               onClick={() => {
                 setFilterMode(m.id);
-                setIdx(0);
-                setSubmitted(null);
+                const nextList =
+                  m.id === "all" ? drills : drills.filter((d) => d.drillMode === m.id);
+                const firstUnanswered = nextList.find((d) => !drillResults[d.id]?.correct);
+                const nextId = firstUnanswered?.id || nextList[0]?.id || "";
+                setSelectedId(nextId);
+                onSelectDrill?.(nextId);
               }}
               className={`eh-press rounded-lg px-2.5 py-1 text-xs font-semibold ${
                 filterMode === m.id
@@ -89,10 +168,55 @@ export function ErrorDrillStudio({ drills, mastery, onAttempt }: ErrorDrillStudi
           ))}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          Trị dứt điểm: {masteredErrorCount}/{uniqueErrorKeys.length} nhóm lỗi
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 tabular-nums">
+            Đã làm đúng: {completedDrillsCount}/{drills.length} câu
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Trị dứt điểm: {masteredErrorCount}/{uniqueErrorKeys.length} nhóm lỗi
+          </span>
+        </div>
+      </div>
+
+      {/* Numbered Question Navigator Strip (shows ✓ for solved, ✕ for wrong, plain for new) */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs">
+        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+          <span>Bảng câu hỏi (nhớ trạng thái từng câu đã làm):</span>
+          <span>
+            Câu {currentIndex + 1}/{filteredDrills.length}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {filteredDrills.map((d, i) => {
+            const active = d.id === current.id;
+            const rec = drillResults[d.id];
+            let btnCls = "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
+            if (rec?.correct) {
+              btnCls = "border-emerald-300 bg-emerald-50 text-emerald-800 font-bold";
+            } else if (rec && !rec.correct) {
+              btnCls = "border-rose-300 bg-rose-50 text-rose-800 font-bold";
+            }
+            if (active) {
+              btnCls += " ring-2 ring-blue-600 ring-offset-1";
+            }
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(d.id);
+                  onSelectDrill?.(d.id);
+                }}
+                title={`Câu ${i + 1}: ${d.category} (${rec ? (rec.correct ? "Đã làm đúng" : "Làm sai") : "Chưa làm"})`}
+                className={`flex h-7 min-w-7 items-center justify-center rounded-lg border px-1.5 text-xs tabular-nums transition-colors ${btnCls}`}
+              >
+                {i + 1}
+                {rec ? (rec.correct ? "✓" : "✕") : ""}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Active Drill Card */}
@@ -222,13 +346,21 @@ export function ErrorDrillStudio({ drills, mastery, onAttempt }: ErrorDrillStudi
             </div>
             <p className="mt-1.5 text-slate-700">{current.rationaleVi}</p>
 
-            <div className="mt-3 flex justify-end">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleRetryCurrent}
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Làm lại câu này
+              </button>
               <button
                 type="button"
                 onClick={handleNext}
                 className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
               >
-                Câu tiếp theo
+                Câu chưa làm tiếp theo
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
