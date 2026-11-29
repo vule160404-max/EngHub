@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, FolderPlus, History, Lock, Send, Sparkles, Trash2 } from "lucide-react";
+import { FolderPlus, Lock, Send, Sparkles, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -25,19 +25,6 @@ interface SavedItem {
   progressStatus: string | null;
 }
 
-interface ExamAttemptItem {
-  id: string;
-  examId: string;
-  examSlug: string;
-  titleSnapshot: string;
-  totalQuestions: number;
-  answeredCount: number;
-  correctCount: number;
-  gradedCount: number;
-  score10: number | null;
-  updatedAtMs: number;
-}
-
 interface FolderItem {
   id: string;
   name: string;
@@ -50,7 +37,6 @@ export default function LibraryPage() {
   const [tab, setTab] = useState<"history" | "unlocked" | "saved" | "requests">("history");
   const [unlocked, setUnlocked] = useState<UnlockedItem[]>([]);
   const [saved, setSaved] = useState<SavedItem[]>([]);
-  const [attempts, setAttempts] = useState<ExamAttemptItem[]>([]);
   const [ieltsProgress, setIeltsProgress] = useState<IeltsProgressState | null>(null);
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const [selectedFolder, setSelectedFolder] = useState<string>("");
@@ -78,7 +64,6 @@ export default function LibraryPage() {
       setUnlocked(lib.unlocked || []);
       setSaved(lib.saved || []);
       setFolders(lib.folders || []);
-      setAttempts(lib.attempts || []);
       setIeltsProgress(lib.ieltsProgress || null);
     }
     if (reqs.ok) setRequests(reqs.requests || []);
@@ -155,14 +140,14 @@ export default function LibraryPage() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Thư viện &amp; Lịch sử ôn tập của tôi</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Lưu trữ toàn bộ lịch sử làm đề trắc nghiệm, bài viết IELTS Writing, nhật ký ôn tập, đề đã mở khóa và thư mục cá nhân.
+          Lưu trữ toàn bộ lịch sử bài viết IELTS Writing, nhật ký ôn tập IELTS, đề đã mở khóa và thư mục cá nhân.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
           {[
             {
               id: "history",
-              label: `Lịch sử ôn tập (${attempts.length + (ieltsProgress?.activityLog?.length || 0)})`,
+              label: `Lịch sử ôn tập (${ieltsProgress?.activityLog?.length || 0})`,
             },
             { id: "unlocked", label: `Đã mở / Đã tải (${unlocked.length})` },
             { id: "saved", label: `Đã lưu & Thư mục (${saved.length})` },
@@ -192,12 +177,6 @@ export default function LibraryPage() {
             {/* Summary Overview Cards */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <div className="text-xs font-semibold text-slate-500">Đề đã làm phiếu A/B/C/D</div>
-                <div className="mt-1 text-2xl font-extrabold text-blue-700 tabular-nums">
-                  {attempts.length}
-                </div>
-              </div>
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
                 <div className="text-xs font-semibold text-slate-500">Bài viết IELTS đã lưu</div>
                 <div className="mt-1 text-2xl font-extrabold text-emerald-700 tabular-nums">
                   {Object.keys(ieltsProgress?.writingHistory || {}).length}
@@ -210,6 +189,12 @@ export default function LibraryPage() {
                 </div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <div className="text-xs font-semibold text-slate-500">Câu sửa lỗi IELTS đã làm</div>
+                <div className="mt-1 text-2xl font-extrabold text-blue-700 tabular-nums">
+                  {Object.keys(ieltsProgress?.drillResults || {}).length}
+                </div>
+              </div>
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
                 <div className="text-xs font-semibold text-slate-500">Đề đã đánh dấu Hoàn thành</div>
                 <div className="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">
                   {saved.filter((s) => s.progressStatus === "done").length}
@@ -217,81 +202,7 @@ export default function LibraryPage() {
               </div>
             </div>
 
-            {/* Section 1: Exam Answer Sheet Attempts */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                    <History className="h-4 w-4 text-blue-600" />
-                    Lịch sử làm bài &amp; chấm điểm trên Phiếu trả lời A/B/C/D ({attempts.length})
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Tự động lưu mỗi khi bạn tô đáp án hoặc tự chấm Đúng/Sai trên trang đọc đề
-                  </p>
-                </div>
-                <Link
-                  href="/"
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Làm đề mới
-                </Link>
-              </div>
-
-              {attempts.length === 0 ? (
-                <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
-                  Bạn chưa có lịch sử tô phiếu trả lời nào. Khi đọc bất kỳ đề thi nào, hãy bấm nút{" "}
-                  <strong>Phiếu trả lời</strong> trên thanh công cụ để làm bài và tự chấm điểm.
-                </div>
-              ) : (
-                <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
-                  {attempts.map((att) => (
-                    <div
-                      key={att.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/doc/${att.examSlug || att.examId}`}
-                          className="font-bold text-slate-900 hover:text-blue-600"
-                        >
-                          {att.titleSnapshot}
-                        </Link>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-slate-500">
-                          <span>
-                            Đã chọn: <strong>{att.answeredCount}</strong>/{att.totalQuestions} câu
-                          </span>
-                          {att.gradedCount > 0 && (
-                            <span>
-                              · Đúng: <strong className="text-emerald-700">{att.correctCount}</strong>/{att.totalQuestions}
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                            · <Clock className="h-3 w-3" />{" "}
-                            {new Date(att.updatedAtMs).toLocaleString("vi-VN")}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {att.score10 !== null && (
-                          <span className="rounded-lg bg-emerald-50 px-2.5 py-1 font-extrabold text-emerald-700">
-                            {att.score10.toFixed(2)} / 10đ
-                          </span>
-                        )}
-                        <Link
-                          href={`/doc/${att.examSlug || att.examId}`}
-                          className="rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-100"
-                        >
-                          Xem lại bài
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Section 2: IELTS Studio History & Activity Log */}
+            {/* IELTS Studio History & Activity Log */}
             <div className="rounded-xl border border-gray-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>

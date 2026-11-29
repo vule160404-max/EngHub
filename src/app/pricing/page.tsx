@@ -52,7 +52,7 @@ const FEATURE_MATRIX: MatrixRow[] = [
     vals: ["10 đề đầu", "30 đề/ngày", "60 đề/ngày", "120 đề/ngày", "300 đề/ngày"],
   },
   {
-    label: "Xem trọn trang đề & Phiếu tô đáp án A/B/C/D",
+    label: "Xem trọn trang đề thi (không che mờ)",
     vals: ["10 đề đã mở", true, true, true, true],
   },
   {
@@ -219,7 +219,7 @@ export default function PricingPage() {
               EngHub hiện đang mở miễn phí 100% toàn bộ tính năng cao cấp
             </h2>
             <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-700">
-              Tất cả học viên &amp; giáo viên đã đăng nhập đều được tặng quyền lợi tương đương gói cao nhất: tải Đề thi, Đáp án PDF, File nghe MP3, đối chiếu đáp án di động, phiếu tô A/B/C/D, đồng bộ IELTS Studio và tải trọn bộ ZIP.
+              Tất cả học viên &amp; giáo viên đã đăng nhập đều được tặng quyền lợi tương đương gói cao nhất: tải Đề thi, Đáp án PDF, File nghe MP3, đối chiếu đáp án di động, chế độ tập trung, đồng bộ IELTS Studio và tải trọn bộ ZIP.
             </p>
             <Link
               href="/"

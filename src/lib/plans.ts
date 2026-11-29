@@ -90,7 +90,7 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
     summary: "Phù hợp ôn tập cấp tốc 30 ngày trước kỳ thi vào 10 hoặc tốt nghiệp THPT.",
     highlights: [
       "Tải thoải mái tới 30 đề thi PDF mỗi ngày",
-      "Đọc trọn vẹn 100% trang đề thi, đối chiếu đáp án & phiếu tô A/B/C/D",
+      "Đọc trọn vẹn 100% trang đề thi và đối chiếu đáp án chi tiết",
       "Xem đáp án chi tiết & nghe trọn bài Audio ngay trên web",
       "Luyện IELTS Studio (Writing, Từ vựng SM-2, Sửa lỗi, Nghe chép) đồng bộ đám mây",
     ],
