@@ -80,9 +80,9 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-5">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_3px_rgba(15,23,42,0.03)] backdrop-blur-md">
+      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex items-center gap-4 lg:gap-5">
           <Link
             href="/"
             onClick={() => onLogoReset?.()}
@@ -91,7 +91,7 @@ export function Navbar({
             <BrandLogo size="md" showTag />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100/80 p-1">
             {[
               { href: "/", label: "Kho đề", match: (p: string) => p === "/" || p.startsWith("/doc/") },
               { href: "/library", label: "Thư viện", match: (p: string) => p === "/library" },
@@ -107,10 +107,10 @@ export function Navbar({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-white text-blue-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {item.label}
@@ -121,7 +121,7 @@ export function Navbar({
         </div>
 
         <form onSubmit={handleSearchFormSubmit} className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={onSearchChange ? (searchQuery ?? "") : localSearch}
@@ -129,17 +129,17 @@ export function Navbar({
               if (onSearchChange) onSearchChange(e.target.value);
               else setLocalSearch(e.target.value);
             }}
-            placeholder="Tìm đề Hà Nội, Vũ Mai Phương, Global Success..."
-            className="h-9.5 w-full rounded-full border border-slate-200 bg-[#f8fafc] pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+            placeholder="Tìm đề Hà Nội, Vũ Mai Phương, THPT QG..."
+            className="h-9 w-full rounded-xl border border-slate-200/90 bg-slate-100/70 pl-9 pr-3.5 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
           />
         </form>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           {FREE_OPEN_ACCESS_MODE ? (
             profile && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+              <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Miễn phí 100%
+                Mở khóa miễn phí
               </span>
             )
           ) : (
@@ -172,7 +172,7 @@ export function Navbar({
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="eh-press flex items-center gap-1.5 rounded-full border border-slate-200 bg-white p-1 pr-2 hover:bg-slate-50"
+                className="eh-press flex items-center gap-2 rounded-full border border-slate-200/90 bg-white p-1 pr-2.5 hover:border-slate-300 hover:bg-slate-50"
               >
                 {profile.photoURL ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -186,8 +186,11 @@ export function Navbar({
                     {profile.displayName.slice(0, 1).toUpperCase()}
                   </div>
                 )}
+                <span className="hidden max-w-[110px] truncate text-xs font-semibold text-slate-700 xl:inline">
+                  {profile.displayName}
+                </span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-slate-500 transition-transform duration-150 ${
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
                     menuOpen ? "rotate-180" : ""
                   }`}
                 />

@@ -37,3 +37,31 @@ export function buildRenderedPageUrl(
   }
   return `/api/pages/${key}${revSuffix}`;
 }
+
+const preloadedImageUrls = new Set<string>();
+
+/**
+ * Quietly warms browser image cache for the top WebP pages of an exam on hover
+ * or adjacent navigation so switching exams paints immediately.
+ */
+export function preloadExamPages(
+  exam: {
+    id: string;
+    examPageCount?: number | null;
+    pagesVersion?: number | null;
+  } | null | undefined,
+  maxPages = 2,
+): void {
+  if (typeof window === "undefined" || !exam?.id || !exam.examPageCount || exam.examPageCount <= 0) {
+    return;
+  }
+  const limit = Math.min(maxPages, exam.examPageCount);
+  for (let p = 1; p <= limit; p += 1) {
+    const url = buildRenderedPageUrl(exam.id, "exam", p, exam.pagesVersion);
+    if (preloadedImageUrls.has(url)) continue;
+    preloadedImageUrls.add(url);
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+}

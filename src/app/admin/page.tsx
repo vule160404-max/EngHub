@@ -95,7 +95,7 @@ function periodBadgeLabel(period: string | null): string | null {
 }
 
 export default function AdminPage() {
-  const { loading: authLoading, profile, authFetch } = useAuth();
+  const { loading: authLoading, bootstrapPending, profile, authFetch } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
 
@@ -382,7 +382,7 @@ export default function AdminPage() {
     await loadAdminData();
   }
 
-  if (authLoading || !profile) {
+  if (authLoading || bootstrapPending || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
         Đang kiểm tra quyền quản trị...

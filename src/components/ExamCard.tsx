@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { PublicExamItem } from "@/lib/catalog";
+import { preloadExamPages } from "@/lib/r2/page-urls";
 
 interface ExamCardProps {
   exam: PublicExamItem;
@@ -103,12 +104,21 @@ export function ExamCard({
     }
   }
 
+  function warmExamRouteAndPages() {
+    router.prefetch(`/doc/${exam.slug}`);
+    preloadExamPages(exam, 1);
+  }
+
   return (
     <article
+      onMouseEnter={warmExamRouteAndPages}
+      onFocus={warmExamRouteAndPages}
       onClick={() => router.push(`/doc/${exam.slug}`)}
-      style={{ animationDelay: `${Math.min(staggerIndex, 8) * 28}ms` }}
-      className={`eh-animate-in eh-card group relative flex cursor-pointer flex-col justify-between rounded-xl border bg-white p-4 ${
-        selected ? "border-blue-500 ring-2 ring-blue-100" : "border-slate-200 hover:border-blue-300"
+      style={{ animationDelay: `${Math.min(staggerIndex, 6) * 20}ms` }}
+      className={`eh-animate-in eh-card group relative flex cursor-pointer flex-col justify-between rounded-2xl border bg-white p-4.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
+        selected
+          ? "border-blue-500 ring-2 ring-blue-100"
+          : "border-slate-200/90 hover:border-blue-300"
       }`}
     >
       <div>

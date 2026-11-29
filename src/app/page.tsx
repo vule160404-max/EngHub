@@ -32,6 +32,7 @@ import { ExamCard } from "@/components/ExamCard";
 import { StitchedDocReader } from "@/components/StitchedDocReader";
 import { useToast } from "@/components/ToastProvider";
 import type { PublicExamItem } from "@/lib/catalog";
+import { preloadExamPages } from "@/lib/r2/page-urls";
 
 interface Facets {
   countsByLevel: Record<string, number>;
@@ -80,6 +81,7 @@ export default function HomePage() {
   const [officialOnly, setOfficialOnly] = useState<boolean>(false);
   const [sort, setSort] = useState<string>("code");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [recentExams, setRecentExams] = useState<RecentExam[]>([]);
@@ -99,7 +101,10 @@ export default function HomePage() {
       const sp = new URLSearchParams(window.location.search);
       const urlQ = sp.get("q");
       const urlDoc = sp.get("doc");
-      if (urlQ) setSearchQuery(urlQ);
+      if (urlQ) {
+        setSearchQuery(urlQ);
+        setDebouncedSearch(urlQ.trim());
+      }
       if (urlDoc) setActiveDocSlug(urlDoc);
       try {
         const raw = localStorage.getItem("enghub_recent_exams");
@@ -109,6 +114,15 @@ export default function HomePage() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === debouncedSearch) return;
+    const t = window.setTimeout(() => {
+      setDebouncedSearch(trimmed);
+    }, 140);
+    return () => window.clearTimeout(t);
+  }, [searchQuery, debouncedSearch]);
 
   useEffect(() => {
     if (!authLoading && (!firebaseReady || !profile)) {
@@ -128,6 +142,7 @@ export default function HomePage() {
     setOfficialOnly(false);
     setSort("code");
     setSearchQuery("");
+    setDebouncedSearch("");
     setPage(1);
     setActiveDocSlug("");
   }, []);
@@ -160,7 +175,7 @@ export default function HomePage() {
       if (hasAudio) qs.set("hasAudio", "true");
       if (officialOnly) qs.set("official", "true");
       if (sort !== "code") qs.set("sort", sort);
-      if (searchQuery.trim()) qs.set("q", searchQuery.trim());
+      if (debouncedSearch) qs.set("q", debouncedSearch);
       qs.set("page", String(page));
       qs.set("pageSize", viewMode === "vietjack" ? "36" : "24");
 
@@ -188,17 +203,14 @@ export default function HomePage() {
     hasAudio,
     officialOnly,
     sort,
-    searchQuery,
+    debouncedSearch,
     page,
     viewMode,
     authFetch,
   ]);
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      loadExams();
-    }, 120);
-    return () => clearTimeout(t);
+    void loadExams();
   }, [loadExams]);
 
   const activeIndex = useMemo(() => {
@@ -215,7 +227,13 @@ export default function HomePage() {
   const nextExam =
     activeIndex >= 0 && activeIndex < items.length - 1 ? items[activeIndex + 1] : null;
 
+  useEffect(() => {
+    if (nextExam) preloadExamPages(nextExam, 2);
+    if (prevExam) preloadExamPages(prevExam, 1);
+  }, [nextExam, prevExam]);
+
   function selectExamInline(exam: PublicExamItem, switchToVietjack = false) {
+    preloadExamPages(exam, 2);
     setActiveDocSlug(exam.slug);
     if (switchToVietjack) setViewMode("vietjack");
     setMobileDrawerOpen(false);
@@ -223,7 +241,7 @@ export default function HomePage() {
       const url = new URL(window.location.href);
       url.searchParams.set("doc", exam.slug);
       window.history.replaceState({}, "", url.toString());
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
       try {
         const raw = localStorage.getItem("enghub_recent_exams");
         const list: RecentExam[] = raw ? JSON.parse(raw) : [];
@@ -317,8 +335,19 @@ export default function HomePage() {
 
   if (authLoading || !profile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
-        Đang tải kho đề...
+      <div className="flex min-h-screen flex-col bg-[#f4f6fa]">
+        <div className="h-[60px] border-b border-slate-200/80 bg-white/95" />
+        <div className="h-12 border-b border-slate-200/70 bg-white" />
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-5 px-4 py-5 sm:px-6">
+          <div className="hidden w-72 shrink-0 space-y-4 lg:block xl:w-[324px]">
+            <div className="eh-skeleton h-40 rounded-2xl border border-slate-200/80" />
+            <div className="eh-skeleton h-96 rounded-2xl border border-slate-200/80" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="eh-skeleton h-28 rounded-2xl border border-slate-200/80" />
+            <div className="eh-skeleton h-[560px] rounded-2xl border border-slate-200/80" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -332,7 +361,7 @@ export default function HomePage() {
             setProvinceCode(e.target.value);
             setPage(1);
           }}
-          className="h-8.5 w-full rounded-lg border border-slate-200 bg-[#f8fafc] px-2.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+          className="h-9 w-full rounded-xl border border-slate-200/90 bg-slate-50/90 px-2.5 text-xs font-medium text-slate-800 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none"
         >
           <option value="">Tất cả Tỉnh / Thành phố</option>
           {(facets?.provinces || []).map((p) => (
@@ -348,7 +377,7 @@ export default function HomePage() {
             setTeacher(e.target.value);
             setPage(1);
           }}
-          className="h-8.5 w-full rounded-lg border border-slate-200 bg-[#f8fafc] px-2.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+          className="h-9 w-full rounded-xl border border-slate-200/90 bg-slate-50/90 px-2.5 text-xs font-medium text-slate-800 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none"
         >
           <option value="">Tất cả Thầy/Cô &amp; Nguồn</option>
           {(facets?.teachers || []).map((t) => (
@@ -491,33 +520,38 @@ export default function HomePage() {
   );
 
   const vietjackSidebarTree = (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+    <div className="space-y-3.5">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Lọc nhanh kho đề
           </span>
-          <span className="text-[11px] font-semibold text-blue-700">{total} đề</span>
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 tabular-nums">
+            {total} đề
+          </span>
         </div>
         {compactFiltersBlock}
       </div>
 
       {/* VietJack-style Exam Directory List */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafc] px-3.5 py-2.5">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5">
           <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
             <BookOpen className="h-3.5 w-3.5 text-blue-600" />
-            Danh sách đề ({total})
+            Danh sách đề
+            {fetching && items.length > 0 && (
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
+            )}
           </span>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[11px] font-medium text-slate-500 tabular-nums">
             Tr.{page}/{totalPages}
           </span>
         </div>
 
         {fetching && items.length === 0 ? (
           <div className="space-y-2 p-3">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="eh-skeleton h-12 rounded-xl" />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -525,31 +559,43 @@ export default function HomePage() {
             Không có đề phù hợp bộ lọc.
           </div>
         ) : (
-          <div className="max-h-[430px] divide-y divide-slate-100 overflow-y-auto">
+          <div
+            className={`max-h-[380px] lg:max-h-[calc(100vh-405px)] min-h-[240px] divide-y divide-slate-100/90 overflow-y-auto transition-opacity duration-150 ${
+              fetching ? "opacity-65" : "opacity-100"
+            }`}
+          >
             {items.map((item) => {
               const isActive = activeExam?.id === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  onMouseEnter={() => preloadExamPages(item, 2)}
+                  onFocus={() => preloadExamPages(item, 2)}
                   onClick={() => selectExamInline(item)}
-                  className={`flex w-full items-start gap-2 border-l-[3px] px-3 py-2.5 text-left transition-colors ${
+                  className={`eh-press flex w-full items-start gap-2.5 border-l-[3px] px-3 py-2.5 text-left transition-colors ${
                     isActive
-                      ? "border-l-blue-600 bg-blue-50/80 text-blue-800"
-                      : "border-l-transparent hover:bg-slate-50 text-slate-700"
+                      ? "border-l-blue-600 bg-blue-50/80 text-blue-900"
+                      : "border-l-transparent hover:bg-slate-50/90 text-slate-700"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div
                       className={`line-clamp-2 text-xs leading-snug ${
-                        isActive ? "font-bold text-blue-900" : "font-medium text-slate-800"
+                        isActive ? "font-bold text-blue-950" : "font-medium text-slate-800"
                       }`}
                     >
                       {item.title}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
                       {item.examCode && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-600">
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-mono font-semibold ${
+                            isActive
+                              ? "bg-blue-100/80 text-blue-800"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
                           {item.examCode}
                         </span>
                       )}
@@ -559,8 +605,14 @@ export default function HomePage() {
                           Đáp án
                         </span>
                       )}
+                      {item.hasAudio && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-violet-50 px-1.5 py-0.5 font-semibold text-violet-700">
+                          <Headphones className="h-2.5 w-2.5" />
+                          MP3
+                        </span>
+                      )}
                       {item.examPageCount && (
-                        <span className="text-slate-400">{item.examPageCount} tr</span>
+                        <span className="text-slate-400 tabular-nums">{item.examPageCount} tr</span>
                       )}
                     </div>
                   </div>
@@ -571,24 +623,24 @@ export default function HomePage() {
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 bg-[#f8fafc] px-3 py-2">
+          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              className="eh-press inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               <ChevronLeft className="h-3 w-3" />
               Trước
             </button>
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              className="eh-press inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               Sau
               <ChevronRight className="h-3 w-3" />
@@ -598,7 +650,7 @@ export default function HomePage() {
       </div>
 
       {recentExams.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             <Clock className="h-3.5 w-3.5" />
             Vừa xem gần đây
@@ -621,19 +673,19 @@ export default function HomePage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
+    <div className="flex min-h-screen flex-col bg-[#f4f6fa]">
       <Navbar
         searchQuery={searchQuery}
         onSearchChange={(val) => {
           setSearchQuery(val);
           setPage(1);
         }}
-        onSearchSubmit={() => loadExams()}
+        onSearchSubmit={() => setDebouncedSearch(searchQuery.trim())}
         onLogoReset={resetAllFilters}
       />
 
-      {/* VietJack-style Horizontal Level Bar + View Switcher */}
-      <div className="border-b border-slate-200 bg-white">
+      {/* Horizontal Track Bar + View Switcher */}
+      <div className="border-b border-slate-200/80 bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
             {LEVEL_TABS.map((nav) => {
@@ -652,9 +704,9 @@ export default function HomePage() {
                     setPage(1);
                     setActiveDocSlug("");
                   }}
-                  className={`eh-press inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`eh-press inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-blue-600 text-white shadow-2xs"
+                      ? "bg-slate-900 text-white shadow-xs"
                       : isComingSoon
                         ? "bg-slate-50 text-slate-400 hover:bg-slate-100"
                         : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/70"
@@ -663,7 +715,7 @@ export default function HomePage() {
                   <Icon className="h-3.5 w-3.5" />
                   <span>{nav.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                    className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
                       active ? "bg-white/20 text-white" : "bg-white text-slate-500"
                     }`}
                   >
@@ -674,7 +726,7 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100/90 p-1">
             <button
               type="button"
               onClick={() => setViewMode("vietjack")}
@@ -707,8 +759,8 @@ export default function HomePage() {
       {viewMode === "vietjack" ? (
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-5 px-4 py-5 sm:px-6">
           {/* Desktop Left Tree Sidebar */}
-          <aside className="hidden w-72 shrink-0 lg:block xl:w-80">
-            <div className="sticky top-20">{vietjackSidebarTree}</div>
+          <aside className="hidden w-72 shrink-0 lg:block xl:w-[324px]">
+            <div className="sticky top-[76px]">{vietjackSidebarTree}</div>
           </aside>
 
           {/* Mobile Drawer for Selecting Exams & Filters */}
@@ -718,7 +770,7 @@ export default function HomePage() {
                 className="fixed inset-0 bg-slate-900/40"
                 onClick={() => setMobileDrawerOpen(false)}
               />
-              <div className="eh-pop-in relative z-10 flex w-80 max-w-[90vw] flex-col overflow-y-auto bg-[#f8fafc] p-4 shadow-2xl">
+              <div className="eh-pop-in relative z-10 flex w-80 max-w-[90vw] flex-col overflow-y-auto bg-[#f4f6fa] p-4 shadow-2xl">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900">
                     Danh sách đề &amp; Bộ lọc
@@ -739,7 +791,7 @@ export default function HomePage() {
           {/* Center VietJack Direct Reading Column */}
           <main className="min-w-0 flex-1">
             {/* Mobile Quick Selector Bar */}
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 lg:hidden">
+            <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-2xs lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
@@ -753,7 +805,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => selectExamInline(prevExam)}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                    className="eh-press rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
                   >
                     ‹ Trước
                   </button>
@@ -762,7 +814,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => selectExamInline(nextExam)}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                    className="eh-press rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
                   >
                     Sau ›
                   </button>
@@ -772,8 +824,8 @@ export default function HomePage() {
 
             {fetching && !activeExam ? (
               <div className="space-y-4">
-                <div className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-                <div className="h-[640px] animate-pulse rounded-2xl border border-slate-200 bg-white" />
+                <div className="eh-skeleton h-28 rounded-2xl border border-slate-200/80" />
+                <div className="eh-skeleton h-[640px] rounded-2xl border border-slate-200/80" />
               </div>
             ) : activeExam ? (
               <StitchedDocReader

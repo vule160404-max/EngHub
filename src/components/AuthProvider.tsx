@@ -27,6 +27,8 @@ export interface AuthUserSummary {
 interface AuthContextValue {
   firebaseReady: boolean;
   loading: boolean;
+  signingIn: boolean;
+  bootstrapPending: boolean;
   firebaseUser: User | null;
   profile: AuthUserSummary | null;
   entitlements: EffectivePermissions | null;
@@ -42,6 +44,28 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const REDIRECT_PENDING_KEY = "enghub_google_redirect_ts";
+const ROLE_CACHE_PREFIX = "enghub_role_";
+
+function readCachedRole(uid: string): "user" | "admin" {
+  if (typeof window === "undefined") return "user";
+  try {
+    return sessionStorage.getItem(`${ROLE_CACHE_PREFIX}${uid}`) === "admin" ? "admin" : "user";
+  } catch {
+    return "user";
+  }
+}
+
+function buildOptimisticProfile(user: User): AuthUserSummary {
+  const email = (user.email || "").trim().toLowerCase();
+  const fallbackName = email ? email.split("@")[0] : "Học viên";
+  return {
+    uid: user.uid,
+    email,
+    displayName: user.displayName || fallbackName,
+    photoURL: user.photoURL || "",
+    role: readCachedRole(user.uid),
+  };
+}
 
 function formatFirebaseAuthError(err: unknown): string {
   const code =
@@ -69,6 +93,8 @@ function formatFirebaseAuthError(err: unknown): string {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const firebaseReady = isFirebaseClientConfigured();
   const [loading, setLoading] = useState<boolean>(firebaseReady);
+  const [signingIn, setSigningIn] = useState<boolean>(false);
+  const [bootstrapPending, setBootstrapPending] = useState<boolean>(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<AuthUserSummary | null>(null);
   const [entitlements, setEntitlements] = useState<EffectivePermissions | null>(null);
@@ -76,7 +102,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const applyOptimisticUser = useCallback((user: User) => {
+    setFirebaseUser(user);
+    setProfile((prev) => (prev?.uid === user.uid ? prev : buildOptimisticProfile(user)));
+    setAuthError(null);
+    setLoading(false);
+  }, []);
+
   const fetchBootstrap = useCallback(async (user: User) => {
+    setBootstrapPending(true);
     try {
       const token = await user.getIdToken();
       const res = await fetch("/api/auth/bootstrap", {
@@ -90,15 +124,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             ? "Lỗi cấu hình khóa Firebase Admin trên server (kiểm tra FIREBASE_PRIVATE_KEY trên Vercel)."
             : data.error || "Không thể đồng bộ tài khoản.";
         setAuthError(msg);
+        setProfile(null);
+        setEntitlements(null);
+        setSigningIn(false);
         return;
+      }
+      if (typeof window !== "undefined" && data.user?.uid && data.user?.role) {
+        try {
+          sessionStorage.setItem(`${ROLE_CACHE_PREFIX}${data.user.uid}`, String(data.user.role));
+        } catch {
+          // ignore storage errors
+        }
       }
       setProfile(data.user);
       setEntitlements(data.entitlements);
       setUnlockedIds(new Set(Array.isArray(data.unlockedExamIds) ? data.unlockedExamIds : []));
       setSavedIds(new Set(Array.isArray(data.savedExamIds) ? data.savedExamIds : []));
       setAuthError(null);
+      setSigningIn(false);
     } catch {
       setAuthError("Lỗi kết nối máy chủ xác thực.");
+      setSigningIn(false);
+    } finally {
+      setBootstrapPending(false);
     }
   }, []);
 
@@ -120,41 +168,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     const auth = getClientAuth();
     let unsub: (() => void) | undefined;
+    let lastBootstrappedUid: string | null = null;
 
     async function initAuth() {
-      // Wait for redirect handshake first so onAuthStateChanged doesn't race and mark loading=false early
-      try {
-        const redirectRes = await getRedirectResult(auth);
-        if (redirectRes?.user && typeof window !== "undefined") {
-          sessionStorage.removeItem(REDIRECT_PENDING_KEY);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          const code =
-            typeof err === "object" && err !== null && "code" in err
-              ? String((err as { code?: unknown }).code || "")
-              : "";
-          if (code) setAuthError(formatFirebaseAuthError(err));
+      const hasPendingRedirect =
+        typeof window !== "undefined" && Boolean(sessionStorage.getItem(REDIRECT_PENDING_KEY));
+
+      // Only block initial listener if returning from a fallback OAuth redirect handshake.
+      if (hasPendingRedirect) {
+        try {
+          const redirectRes = await getRedirectResult(auth);
+          if (redirectRes?.user && typeof window !== "undefined") {
+            sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          }
+        } catch (err) {
+          if (!cancelled) {
+            const code =
+              typeof err === "object" && err !== null && "code" in err
+                ? String((err as { code?: unknown }).code || "")
+                : "";
+            if (code) setAuthError(formatFirebaseAuthError(err));
+          }
         }
       }
 
       if (cancelled) return;
 
-      unsub = onAuthStateChanged(auth, async (user) => {
+      unsub = onAuthStateChanged(auth, (user) => {
         if (cancelled) return;
-        setFirebaseUser(user);
         if (user) {
           if (typeof window !== "undefined") {
             sessionStorage.removeItem(REDIRECT_PENDING_KEY);
           }
-          await fetchBootstrap(user);
+          // Hydrate UI immediately from Firebase User so /login redirects at once;
+          // fetchBootstrap syncs role/entitlements/bookmarks concurrently.
+          applyOptimisticUser(user);
+          if (lastBootstrappedUid !== user.uid) {
+            lastBootstrappedUid = user.uid;
+            void fetchBootstrap(user);
+          }
         } else {
+          lastBootstrappedUid = null;
+          setFirebaseUser(null);
           setProfile(null);
           setEntitlements(null);
           setUnlockedIds(new Set());
           setSavedIds(new Set());
+          setSigningIn(false);
 
-          // Detect Chrome/Edge third-party storage partitioning silently eating cross-domain redirect
           if (typeof window !== "undefined") {
             const pendingTs = Number(sessionStorage.getItem(REDIRECT_PENDING_KEY) || 0);
             if (pendingTs && Date.now() - pendingTs < 120_000) {
@@ -164,8 +225,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               );
             }
           }
+          setLoading(false);
         }
-        if (!cancelled) setLoading(false);
       });
     }
 
@@ -174,15 +235,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
       unsub?.();
     };
-  }, [firebaseReady, fetchBootstrap]);
+  }, [firebaseReady, applyOptimisticUser, fetchBootstrap]);
 
   const signInGoogle = useCallback(async () => {
-    if (!firebaseReady) return;
+    if (!firebaseReady || signingIn) return;
     setAuthError(null);
+    setSigningIn(true);
     const auth = getClientAuth();
     const provider = createGoogleProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const cred = await signInWithPopup(auth, provider);
+      if (cred.user) {
+        applyOptimisticUser(cred.user);
+      }
     } catch (err) {
       const code =
         typeof err === "object" && err !== null && "code" in err
@@ -203,17 +268,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (typeof window !== "undefined") {
             sessionStorage.removeItem(REDIRECT_PENDING_KEY);
           }
+          setSigningIn(false);
           setAuthError(formatFirebaseAuthError(redirectErr));
           return;
         }
       }
 
+      setSigningIn(false);
       setAuthError(formatFirebaseAuthError(err));
     }
-  }, [firebaseReady]);
+  }, [firebaseReady, signingIn, applyOptimisticUser]);
 
   const logout = useCallback(async () => {
     if (!firebaseReady) return;
+    setSigningIn(false);
     const auth = getClientAuth();
     await signOut(auth);
   }, [firebaseReady]);
@@ -227,13 +295,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const authFetch = useCallback(
     async (input: RequestInfo | URL, init: RequestInit = {}) => {
       const headers = new Headers(init.headers || {});
-      if (firebaseUser) {
-        const token = await firebaseUser.getIdToken();
+      const activeUser = firebaseUser || (firebaseReady ? getClientAuth().currentUser : null);
+      if (activeUser) {
+        const token = await activeUser.getIdToken();
         headers.set("Authorization", `Bearer ${token}`);
       }
       return fetch(input, { ...init, headers });
     },
-    [firebaseUser],
+    [firebaseReady, firebaseUser],
   );
 
   return (
@@ -241,6 +310,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         firebaseReady,
         loading,
+        signingIn,
+        bootstrapPending,
         firebaseUser,
         profile,
         entitlements,

@@ -86,9 +86,100 @@ const LEVEL_LABEL: Record<string, string> = {
 
 const WIDTH_MODES = [
   { id: "compact", label: "75%", maxWidth: 680 },
-  { id: "standard", label: "100%", maxWidth: 840 },
-  { id: "wide", label: "Rộng", maxWidth: 1020 },
+  { id: "standard", label: "100%", maxWidth: 860 },
+  { id: "wide", label: "Rộng", maxWidth: 1040 },
 ] as const;
+
+interface WebpPageSheetProps {
+  url: string;
+  alt: string;
+  pageNum: number;
+  totalPages: number;
+  labelPrefix: string;
+  tone?: "slate" | "emerald";
+  eager?: boolean;
+  darkReader?: boolean;
+  sheetRef?: (el: HTMLDivElement | null) => void;
+  withTopGap?: boolean;
+}
+
+function WebpPageSheet({
+  url,
+  alt,
+  pageNum,
+  totalPages,
+  labelPrefix,
+  tone = "slate",
+  eager = false,
+  darkReader = false,
+  sheetRef,
+}: WebpPageSheetProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [url]);
+
+  const badgeTone =
+    tone === "emerald"
+      ? darkReader
+        ? "border-emerald-700/70 bg-emerald-950/90 text-emerald-300"
+        : "border-emerald-200/80 bg-white/95 text-emerald-700"
+      : darkReader
+        ? "border-slate-700/80 bg-slate-900/90 text-slate-300"
+        : "border-slate-200/80 bg-white/95 text-slate-500";
+
+  return (
+    <div
+      data-page={pageNum}
+      ref={sheetRef}
+      className={`eh-paper-sheet relative overflow-hidden rounded-xl border ${
+        darkReader
+          ? "border-slate-800 bg-slate-950"
+          : "border-slate-200/90 bg-white"
+      }`}
+    >
+      <span
+        className={`pointer-events-none absolute right-3 top-2.5 z-10 rounded-md border px-2 py-0.5 text-[10px] font-semibold tabular-nums shadow-2xs backdrop-blur-xs ${badgeTone}`}
+      >
+        {labelPrefix} {pageNum}/{totalPages}
+      </span>
+
+      {!loaded && (
+        <div
+          className={`flex aspect-[210/297] w-full flex-col items-center justify-center gap-2 ${
+            darkReader ? "bg-slate-900 text-slate-400" : "eh-skeleton text-slate-400"
+          }`}
+        >
+          <FileText className="h-5 w-5 opacity-45" />
+          <span className="text-[11px] font-medium">
+            Đang tải {labelPrefix.toLowerCase()} {pageNum}...
+          </span>
+        </div>
+      )}
+
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={imgRef}
+        src={url}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`block w-full h-auto select-none transition-opacity duration-150 ${
+          loaded ? "opacity-100" : "pointer-events-none absolute inset-0 opacity-0"
+        } ${darkReader ? "invert hue-rotate-180 brightness-95" : ""}`}
+      />
+    </div>
+  );
+}
 
 export function StitchedDocReader({
   exam,
@@ -339,47 +430,49 @@ export function StitchedDocReader({
       } ${darkReader && isFullscreen ? "bg-slate-900" : ""}`}
     >
       {/* Document Header Card */}
-      <div className="mb-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-2xs sm:px-5">
+      <div className="mb-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
               {backHref && (
                 <Link
                   href={backHref}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-blue-300 hover:text-blue-600"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-blue-300 hover:text-blue-600"
                 >
                   <ArrowLeft className="h-3 w-3" />
                   Kho đề
                 </Link>
               )}
-              <span className="rounded-md bg-blue-50 px-2 py-0.5 text-blue-700">
+              <span className="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/10">
                 {LEVEL_LABEL[exam.level] || "Đề thi"}
               </span>
-              <span>{exam.sourceName}</span>
+              <span className="text-slate-600">{exam.sourceName}</span>
               {exam.examCode && (
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">
+                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
                   {exam.examCode}
                 </span>
               )}
-              {exam.year && <span>· {exam.year}</span>}
-              {exam.examPageCount ? <span>· {exam.examPageCount} trang</span> : null}
-              <span className="inline-flex items-center gap-0.5">
+              {exam.year && <span className="tabular-nums">· {exam.year}</span>}
+              {exam.examPageCount ? (
+                <span className="tabular-nums">· {exam.examPageCount} trang</span>
+              ) : null}
+              <span className="inline-flex items-center gap-0.5 tabular-nums">
                 · <Clock className="h-3 w-3" /> {defaultMinutes} phút
               </span>
             </div>
 
-            <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+            <h1 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-[21px] sm:leading-snug">
               {exam.title}
             </h1>
           </div>
 
           {/* Primary Document Actions */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={downloadBusy}
               onClick={() => handleDownloadPdf("exam")}
-              className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-60"
+              className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs shadow-blue-600/20 hover:bg-blue-700 disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5" />
               Tải Đề PDF
@@ -390,7 +483,7 @@ export function StitchedDocReader({
                 type="button"
                 disabled={downloadBusy}
                 onClick={() => handleDownloadPdf("answer")}
-                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/90 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
               >
                 <FileCheck2 className="h-3.5 w-3.5 text-emerald-600" />
                 Tải Đáp án
@@ -402,10 +495,10 @@ export function StitchedDocReader({
                 type="button"
                 disabled={downloadBusy}
                 onClick={handleDownloadZip}
-                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
               >
                 <FileArchive className="h-3.5 w-3.5 text-blue-600" />
-                Tải trọn bộ
+                ZIP
               </button>
             )}
 
@@ -416,7 +509,7 @@ export function StitchedDocReader({
                 className={`eh-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
                   isSaved
                     ? "border-amber-300 bg-amber-50 text-amber-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
                 <Bookmark
@@ -495,21 +588,37 @@ export function StitchedDocReader({
       {/* Main Content Area: Stitched WebP Mode (Option B) OR PDF Fallback */}
       {hasWebpExam ? (
         <div
-          className={`rounded-2xl border border-slate-200 ${
-            darkReader ? "bg-slate-900" : "bg-[#f1f5f9]"
+          className={`rounded-2xl border transition-colors ${
+            darkReader
+              ? "border-slate-800 bg-[#0f172a]"
+              : "border-slate-200/90 bg-[#eef2f7]"
           }`}
         >
-          {/* Sticky VietJack Reading Toolbar */}
-          <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-slate-200 bg-white/95 px-3.5 py-2 backdrop-blur">
+          {/* Sticky Reading Toolbar */}
+          <div
+            className={`sticky top-[60px] z-20 flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b px-3.5 py-2 backdrop-blur-md transition-colors ${
+              darkReader
+                ? "border-slate-800 bg-slate-900/95 text-slate-200"
+                : "border-slate-200/80 bg-white/95 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.1)]"
+            }`}
+          >
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex flex-wrap items-center rounded-xl bg-slate-100 p-1">
+              <div
+                className={`inline-flex flex-wrap items-center rounded-xl p-1 ${
+                  darkReader ? "bg-slate-800" : "bg-slate-100"
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setViewTab("exam")}
-                  className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                  className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                     viewTab === "exam"
-                      ? "bg-white text-blue-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? darkReader
+                        ? "bg-slate-700 text-white shadow-xs"
+                        : "bg-white text-blue-700 shadow-xs"
+                      : darkReader
+                        ? "text-slate-300 hover:text-white"
+                        : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" />
@@ -521,10 +630,14 @@ export function StitchedDocReader({
                     <button
                       type="button"
                       onClick={() => setViewTab("answer")}
-                      className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "answer"
-                          ? "bg-white text-emerald-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? darkReader
+                            ? "bg-emerald-900/70 text-emerald-300 shadow-xs"
+                            : "bg-white text-emerald-700 shadow-xs"
+                          : darkReader
+                            ? "text-slate-300 hover:text-white"
+                            : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       <FileCheck2 className="h-3.5 w-3.5" />
@@ -534,10 +647,14 @@ export function StitchedDocReader({
                     <button
                       type="button"
                       onClick={() => setViewTab("combined")}
-                      className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "combined"
-                          ? "bg-white text-blue-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? darkReader
+                            ? "bg-slate-700 text-white shadow-xs"
+                            : "bg-white text-blue-700 shadow-xs"
+                          : darkReader
+                            ? "text-slate-300 hover:text-white"
+                            : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       <Layers className="h-3.5 w-3.5" />
@@ -547,10 +664,14 @@ export function StitchedDocReader({
                     <button
                       type="button"
                       onClick={() => setViewTab("split")}
-                      className={`eh-press hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`eh-press hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "split"
-                          ? "bg-white text-blue-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? darkReader
+                            ? "bg-slate-700 text-white shadow-xs"
+                            : "bg-white text-blue-700 shadow-xs"
+                          : darkReader
+                            ? "text-slate-300 hover:text-white"
+                            : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       <Columns2 className="h-3.5 w-3.5" />
@@ -561,24 +682,30 @@ export function StitchedDocReader({
               </div>
 
               {viewTab !== "split" && totalPagesActive > 0 && (
-                <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-[#f8fafc] px-1.5 py-1 text-xs">
+                <div
+                  className={`flex items-center gap-1 rounded-lg border px-1.5 py-1 text-xs ${
+                    darkReader
+                      ? "border-slate-700 bg-slate-800 text-slate-200"
+                      : "border-slate-200 bg-slate-50 text-slate-700"
+                  }`}
+                >
                   <button
                     type="button"
                     disabled={currentPage <= 1}
                     onClick={() => scrollToPage(currentPage - 1)}
-                    className="rounded p-0.5 text-slate-600 hover:bg-slate-200/70 disabled:opacity-35"
+                    className="rounded p-0.5 hover:bg-slate-200/50 disabled:opacity-35"
                     title="Trang trước"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
-                  <span className="px-1 font-medium text-slate-700">
+                  <span className="px-1 font-medium tabular-nums">
                     Trang <strong>{currentPage}</strong> / {totalPagesActive}
                   </span>
                   <button
                     type="button"
                     disabled={currentPage >= totalPagesActive}
                     onClick={() => scrollToPage(currentPage + 1)}
-                    className="rounded p-0.5 text-slate-600 hover:bg-slate-200/70 disabled:opacity-35"
+                    className="rounded p-0.5 hover:bg-slate-200/50 disabled:opacity-35"
                     title="Trang sau"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -590,24 +717,42 @@ export function StitchedDocReader({
             {/* Right Reading Controls */}
             <div className="flex flex-wrap items-center gap-1.5">
               {viewTab !== "split" && (
-                <div className="flex items-center gap-0.5 rounded-lg border border-slate-200 bg-[#f8fafc] p-0.5">
+                <div
+                  className={`flex items-center gap-0.5 rounded-lg border p-0.5 ${
+                    darkReader
+                      ? "border-slate-700 bg-slate-800"
+                      : "border-slate-200 bg-slate-50"
+                  }`}
+                >
                   <button
                     type="button"
                     disabled={widthIdx <= 0}
                     onClick={() => setWidthIdx((i) => Math.max(0, i - 1))}
-                    className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-35"
+                    className={`rounded p-1 disabled:opacity-35 ${
+                      darkReader
+                        ? "text-slate-300 hover:bg-slate-700"
+                        : "text-slate-600 hover:bg-white"
+                    }`}
                     title="Thu gọn"
                   >
                     <ZoomOut className="h-3.5 w-3.5" />
                   </button>
-                  <span className="min-w-9 text-center text-[11px] font-bold text-slate-700">
+                  <span
+                    className={`min-w-9 text-center text-[11px] font-bold tabular-nums ${
+                      darkReader ? "text-slate-200" : "text-slate-700"
+                    }`}
+                  >
                     {widthMode.label}
                   </span>
                   <button
                     type="button"
                     disabled={widthIdx >= WIDTH_MODES.length - 1}
                     onClick={() => setWidthIdx((i) => Math.min(WIDTH_MODES.length - 1, i + 1))}
-                    className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-35"
+                    className={`rounded p-1 disabled:opacity-35 ${
+                      darkReader
+                        ? "text-slate-300 hover:bg-slate-700"
+                        : "text-slate-600 hover:bg-white"
+                    }`}
                     title="Mở rộng"
                   >
                     <ZoomIn className="h-3.5 w-3.5" />
@@ -622,18 +767,24 @@ export function StitchedDocReader({
                   onClick={() => setTimerOpen((v) => !v)}
                   className={`eh-press inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-semibold ${
                     timerRunning
-                      ? "border-blue-300 bg-blue-50 text-blue-700"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-blue-400 bg-blue-50 text-blue-700"
+                      : darkReader
+                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                   title="Đồng hồ bấm giờ làm bài"
                 >
                   <Timer className="h-3.5 w-3.5" />
-                  <span className="font-mono">
+                  <span className="font-mono tabular-nums">
                     {timerOpen || timerRunning ? `${mins}:${secs}` : "Bấm giờ"}
                   </span>
                 </button>
                 {timerOpen && (
-                  <div className="eh-pop-in flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
+                  <div
+                    className={`eh-pop-in flex items-center gap-1 rounded-lg border p-1 ${
+                      darkReader ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-white"
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => setTimerRunning((v) => !v)}
@@ -647,7 +798,11 @@ export function StitchedDocReader({
                         setTimerRunning(false);
                         setSecondsLeft(defaultMinutes * 60);
                       }}
-                      className="rounded p-1 text-slate-600 hover:bg-slate-100"
+                      className={`rounded p-1 ${
+                        darkReader
+                          ? "text-slate-300 hover:bg-slate-700"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
                     >
                       <RotateCcw className="h-3 w-3" />
                     </button>
@@ -660,19 +815,23 @@ export function StitchedDocReader({
                 onClick={() => setDarkReader((v) => !v)}
                 className={`eh-press inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium ${
                   darkReader
-                    ? "border-blue-600 bg-blue-600 text-white"
+                    ? "border-blue-500 bg-blue-600 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
                 title="Chế độ đọc ban đêm"
               >
                 {darkReader ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                <span className="hidden md:inline">Đọc tối</span>
+                <span className="hidden md:inline">{darkReader ? "Nền sáng" : "Đọc tối"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                className="eh-press rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-50"
+                className={`eh-press rounded-lg border p-1.5 ${
+                  darkReader
+                    ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
                 title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
               >
                 {isFullscreen ? (
@@ -685,7 +844,11 @@ export function StitchedDocReader({
               <button
                 type="button"
                 onClick={handleReportBug}
-                className="eh-press rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                className={`eh-press rounded-lg border p-1.5 ${
+                  darkReader
+                    ? "border-slate-700 bg-slate-800 text-slate-300 hover:border-red-500/60 hover:text-red-300"
+                    : "border-slate-200 bg-white text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                }`}
                 title="Báo lỗi đề thi"
               >
                 <Flag className="h-3.5 w-3.5" />
@@ -694,51 +857,58 @@ export function StitchedDocReader({
           </div>
 
           {/* Document Body */}
-          <div className="p-3 sm:p-5">
+          <div key={exam.id} className="eh-doc-swap p-3 sm:p-5">
             {viewTab === "split" && exam.hasAnswer ? (
               <div className="grid gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
-                  <div className="border-b border-slate-100 bg-blue-50/70 px-4 py-2 text-xs font-bold text-blue-800">
-                    Đề thi ({examUrls.length} trang)
-                  </div>
+                <div className="space-y-3">
                   <div
-                    className={`divide-y divide-dashed divide-slate-200 ${
-                      darkReader ? "[&_img]:invert [&_img]:hue-rotate-180" : ""
+                    className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+                      darkReader
+                        ? "border-slate-800 bg-slate-900 text-blue-300"
+                        : "border-slate-200/90 bg-white text-blue-800 shadow-2xs"
                     }`}
                   >
+                    Đề thi ({examUrls.length} trang)
+                  </div>
+                  <div className="space-y-3">
                     {examUrls.map((item) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={`split-e-${item.pageNum}`}
-                        src={item.url}
+                      <WebpPageSheet
+                        key={`${exam.id}-split-e-${item.pageNum}`}
+                        url={item.url}
                         alt={`${exam.title} - Trang ${item.pageNum}`}
-                        loading={item.pageNum <= 2 ? "eager" : "lazy"}
-                        decoding="async"
-                        className="block w-full h-auto"
+                        pageNum={item.pageNum}
+                        totalPages={examUrls.length}
+                        labelPrefix="Đề"
+                        eager={item.pageNum <= 2}
+                        darkReader={darkReader}
                       />
                     ))}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
-                  <div className="border-b border-slate-100 bg-emerald-50/70 px-4 py-2 text-xs font-bold text-emerald-800">
+                <div className="space-y-3">
+                  <div
+                    className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+                      darkReader
+                        ? "border-emerald-900/60 bg-slate-900 text-emerald-300"
+                        : "border-emerald-200/90 bg-emerald-50/90 text-emerald-800 shadow-2xs"
+                    }`}
+                  >
                     Đáp án &amp; Lời giải chi tiết
                   </div>
                   {hasWebpAnswer ? (
-                    <div
-                      className={`divide-y divide-dashed divide-slate-200 ${
-                        darkReader ? "[&_img]:invert [&_img]:hue-rotate-180" : ""
-                      }`}
-                    >
+                    <div className="space-y-3">
                       {answerUrls.map((item) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={`split-a-${item.pageNum}`}
-                          src={item.url}
+                        <WebpPageSheet
+                          key={`${exam.id}-split-a-${item.pageNum}`}
+                          url={item.url}
                           alt={`${exam.title} - Đáp án trang ${item.pageNum}`}
-                          loading={item.pageNum <= 2 ? "eager" : "lazy"}
-                          decoding="async"
-                          className="block w-full h-auto"
+                          pageNum={item.pageNum}
+                          totalPages={answerUrls.length}
+                          labelPrefix="Đáp án"
+                          tone="emerald"
+                          eager={item.pageNum <= 2}
+                          darkReader={darkReader}
                         />
                       ))}
                     </div>
@@ -755,86 +925,65 @@ export function StitchedDocReader({
             ) : (
               <div
                 style={{ maxWidth: `${widthMode.maxWidth}px` }}
-                className="mx-auto space-y-6"
+                className="mx-auto space-y-5"
               >
                 {(viewTab === "exam" || viewTab === "combined") && (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-                    <div
-                      className={
-                        darkReader ? "[&_img]:invert [&_img]:hue-rotate-180" : ""
-                      }
-                    >
-                      {examUrls.map((item, idx) => (
-                        <div
-                          key={`e-${item.pageNum}`}
-                          data-page={item.pageNum}
-                          ref={(el) => {
-                            pageRefs.current[idx] = el;
-                          }}
-                          className={`relative ${
-                            idx > 0 ? "border-t border-dashed border-slate-200/80" : ""
-                          }`}
-                        >
-                          <span className="pointer-events-none absolute right-2.5 top-2 z-10 rounded bg-slate-900/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
-                            Trang {item.pageNum}/{examUrls.length}
-                          </span>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.url}
-                            alt={`${exam.title} - Trang ${item.pageNum}`}
-                            loading={idx <= 1 ? "eager" : "lazy"}
-                            decoding="async"
-                            className="block w-full h-auto select-none"
-                          />
-                        </div>
-                      ))}
-                    </div>
+                  <div className="space-y-3.5">
+                    {examUrls.map((item, idx) => (
+                      <WebpPageSheet
+                        key={`${exam.id}-e-${item.pageNum}`}
+                        url={item.url}
+                        alt={`${exam.title} - Trang ${item.pageNum}`}
+                        pageNum={item.pageNum}
+                        totalPages={examUrls.length}
+                        labelPrefix="Trang"
+                        eager={idx <= 1}
+                        darkReader={darkReader}
+                        sheetRef={(el) => {
+                          pageRefs.current[idx] = el;
+                        }}
+                      />
+                    ))}
                   </div>
                 )}
 
                 {(viewTab === "answer" || viewTab === "combined") && exam.hasAnswer && (
-                  <div className="overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-xs">
-                    <div className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50/80 px-4 py-2.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
+                  <div className="space-y-3.5">
+                    <div
+                      className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${
+                        darkReader
+                          ? "border-emerald-900/60 bg-slate-900 text-emerald-300"
+                          : "border-emerald-200/90 bg-emerald-50/90 text-emerald-800 shadow-2xs"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
                         <FileCheck2 className="h-4 w-4" />
                         Đáp án &amp; Lời giải chi tiết
                       </span>
                       {hasWebpAnswer && (
-                        <span className="text-[11px] font-semibold text-emerald-700">
+                        <span className="text-[11px] font-semibold tabular-nums">
                           {answerUrls.length} trang
                         </span>
                       )}
                     </div>
 
                     {hasWebpAnswer ? (
-                      <div
-                        className={
-                          darkReader ? "[&_img]:invert [&_img]:hue-rotate-180" : ""
-                        }
-                      >
+                      <div className="space-y-3.5">
                         {answerUrls.map((item, idx) => (
-                          <div
-                            key={`a-${item.pageNum}`}
-                            data-page={item.pageNum}
-                            ref={(el) => {
+                          <WebpPageSheet
+                            key={`${exam.id}-a-${item.pageNum}`}
+                            url={item.url}
+                            alt={`${exam.title} - Đáp án trang ${item.pageNum}`}
+                            pageNum={item.pageNum}
+                            totalPages={answerUrls.length}
+                            labelPrefix="Đáp án"
+                            tone="emerald"
+                            eager={idx <= 1}
+                            darkReader={darkReader}
+                            sheetRef={(el) => {
                               if (viewTab === "answer") pageRefs.current[idx] = el;
                             }}
-                            className={`relative ${
-                              idx > 0 ? "border-t border-dashed border-slate-200/80" : ""
-                            }`}
-                          >
-                            <span className="pointer-events-none absolute right-2.5 top-2 z-10 rounded bg-emerald-900/5 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600">
-                              Đáp án {item.pageNum}/{answerUrls.length}
-                            </span>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.url}
-                              alt={`${exam.title} - Đáp án trang ${item.pageNum}`}
-                              loading={idx <= 1 ? "eager" : "lazy"}
-                              decoding="async"
-                              className="block w-full h-auto select-none"
-                            />
-                          </div>
+                          />
                         ))}
                       </div>
                     ) : (
@@ -848,15 +997,25 @@ export function StitchedDocReader({
                   </div>
                 )}
 
-                {/* Bottom Prev / Next Bar (VietJack style) */}
+                {/* Bottom Prev / Next Bar */}
                 {(onPrevExam || onNextExam) && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3">
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 ${
+                      darkReader
+                        ? "border-slate-800 bg-slate-900"
+                        : "border-slate-200/90 bg-white shadow-2xs"
+                    }`}
+                  >
                     {onPrevExam ? (
                       <button
                         type="button"
                         onClick={onPrevExam}
                         title={prevExamTitle || undefined}
-                        className="eh-press inline-flex max-w-[44%] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                        className={`eh-press inline-flex max-w-[44%] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                          darkReader
+                            ? "border-slate-700 bg-slate-800 text-slate-200 hover:border-blue-500"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                        }`}
                       >
                         <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{prevExamTitle || "Đề trước"}</span>
@@ -868,7 +1027,11 @@ export function StitchedDocReader({
                     <button
                       type="button"
                       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                      className="eh-press inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                      className={`eh-press inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                        darkReader
+                          ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                          : "text-slate-500 hover:bg-slate-100"
+                      }`}
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                       Lên đầu
@@ -879,7 +1042,7 @@ export function StitchedDocReader({
                         type="button"
                         onClick={onNextExam}
                         title={nextExamTitle || undefined}
-                        className="eh-press inline-flex max-w-[44%] items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                        className="eh-press inline-flex max-w-[44%] items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                       >
                         <span className="truncate">{nextExamTitle || "Đề tiếp theo"}</span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0" />
