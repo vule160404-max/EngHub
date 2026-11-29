@@ -22,7 +22,12 @@ export function Navbar() {
   const pathname = usePathname();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [profile?.photoURL]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -121,11 +126,13 @@ export function Navbar() {
                 aria-haspopup="menu"
                 className="eh-press flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2.5 hover:border-slate-300 hover:bg-slate-50"
               >
-                {profile.photoURL ? (
+                {profile.photoURL && !avatarFailed ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={profile.photoURL}
                     alt=""
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
@@ -220,9 +227,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Phone: the same links as a scrollable row, always visible */}
+      {/* Phone: the same links in a compact wrap row so no link is clipped on 390px */}
       <nav
-        className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5 md:hidden"
+        className="flex flex-wrap items-center gap-1 border-t border-slate-100 px-3 py-1.5 md:hidden"
         aria-label="Menu chính (điện thoại)"
       >
         {links.map((item) => {
@@ -232,7 +239,7 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold ${
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 active ? "bg-blue-50 text-blue-700" : "text-slate-600"
               }`}
             >

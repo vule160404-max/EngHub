@@ -68,3 +68,32 @@ export async function POST(req: NextRequest) {
   await docRef.set(payload);
   return apiJson(req, { ok: true, request: { id: docRef.id, ...payload } });
 }
+
+export async function PATCH(req: NextRequest) {
+  const auth = await requireAuthenticatedUser(req);
+  if (!auth.ok) return auth.response;
+  if (auth.ctx.profile.role !== "admin") {
+    return apiJson(req, { ok: false, error: "ADMIN_REQUIRED" }, 403);
+  }
+
+  let body: { id?: string; status?: string } = {};
+  try {
+    body = await req.json();
+  } catch {
+    return apiJson(req, { ok: false, error: "INVALID_JSON" }, 400);
+  }
+
+  const reqId = String(body.id || "").trim();
+  const status = String(body.status || "").trim();
+  if (!reqId || !["open", "done", "closed"].includes(status)) {
+    return apiJson(req, { ok: false, error: "INVALID_REQUEST_UPDATE" }, 400);
+  }
+
+  const db = getAdminDb();
+  await db
+    .collection("exam_requests")
+    .doc(reqId)
+    .set({ status, updatedAtMs: Date.now() }, { merge: true });
+
+  return apiJson(req, { ok: true, id: reqId, status });
+}

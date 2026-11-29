@@ -99,7 +99,7 @@ export default function AdminPage() {
   const { showToast } = useToast();
   const router = useRouter();
 
-  const [tab, setTab] = useState<"upload" | "prompt" | "orders" | "users">("upload");
+  const [tab, setTab] = useState<"upload" | "prompt" | "orders" | "users" | "requests">("upload");
 
   // Upload portal state
   const [prefix, setPrefix] = useState("");
@@ -118,10 +118,11 @@ export default function AdminPage() {
   const [syncResult, setSyncResult] = useState<Record<string, unknown> | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
 
-  // Orders & users state
+  // Orders, users & exam requests state
   const [orders, setOrders] = useState<Array<Record<string, unknown>>>([]);
   const [txns, setTxns] = useState<Array<Record<string, unknown>>>([]);
   const [users, setUsers] = useState<Array<Record<string, unknown>>>([]);
+  const [examRequests, setExamRequests] = useState<Array<Record<string, unknown>>>([]);
   const [adminMsg, setAdminMsg] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -131,17 +132,20 @@ export default function AdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!profile || profile.role !== "admin") return;
-    const [oRes, uRes] = await Promise.all([
+    const [oRes, uRes, rRes] = await Promise.all([
       authFetch("/api/admin/orders"),
       authFetch("/api/admin/users"),
+      authFetch("/api/requests"),
     ]);
     const oData = await oRes.json();
     const uData = await uRes.json();
+    const rData = await rRes.json().catch(() => ({ ok: false }));
     if (oData.ok) {
       setOrders(oData.orders || []);
       setTxns(oData.transactions || []);
     }
     if (uData.ok) setUsers(uData.users || []);
+    if (rData.ok) setExamRequests(rData.requests || []);
   }, [profile, authFetch]);
 
   useEffect(() => {
@@ -382,6 +386,19 @@ export default function AdminPage() {
     await loadAdminData();
   }
 
+  async function handleUpdateRequestStatus(reqId: string, status: "open" | "done" | "closed") {
+    const res = await authFetch("/api/requests", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: reqId, status }),
+    });
+    const data = await res.json();
+    setAdminMsg(
+      res.ok ? `Đã cập nhật trạng thái yêu cầu #${reqId.slice(0, 6)}` : `Lỗi: ${data.error}`,
+    );
+    await loadAdminData();
+  }
+
   if (authLoading || bootstrapPending || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
@@ -434,6 +451,7 @@ export default function AdminPage() {
             {[
               { id: "upload", label: "Đăng tải tài liệu" },
               { id: "prompt", label: "Prompt AI đổi tên" },
+              { id: "requests", label: `Yêu cầu đề (${examRequests.length})` },
               { id: "orders", label: `Đơn nâng cấp (${orders.length})` },
               { id: "users", label: `Học viên (${users.length})` },
             ].map((t) => (
@@ -1042,6 +1060,71 @@ export default function AdminPage() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {tab === "requests" && (
+          <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
+              Yêu cầu bổ sung đề từ học viên ({examRequests.length})
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#f8fafc] text-slate-600">
+                  <tr>
+                    <th className="px-4 py-2.5">Học viên</th>
+                    <th className="px-4 py-2.5">Cấp thi</th>
+                    <th className="px-4 py-2.5">Tỉnh / Nguồn</th>
+                    <th className="px-4 py-2.5">Nội dung yêu cầu</th>
+                    <th className="px-4 py-2.5">Trạng thái</th>
+                    <th className="px-4 py-2.5">Cập nhật</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {examRequests.map((r) => (
+                    <tr key={String(r.id)}>
+                      <td className="px-4 py-2.5 font-medium">{String(r.userEmail || r.uid)}</td>
+                      <td className="px-4 py-2.5 font-semibold">{String(r.level || "")}</td>
+                      <td className="px-4 py-2.5">{String(r.provinceOrSource || "—")}</td>
+                      <td className="px-4 py-2.5 max-w-md">{String(r.note || "")}</td>
+                      <td className="px-4 py-2.5">
+                        <span
+                          className={`rounded px-2 py-0.5 font-semibold ${
+                            r.status === "done"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : r.status === "closed"
+                                ? "bg-slate-100 text-slate-500"
+                                : "bg-blue-50 text-blue-700"
+                          }`}
+                        >
+                          {r.status === "done"
+                            ? "Đã bổ sung"
+                            : r.status === "closed"
+                              ? "Đã đóng"
+                              : "Đang mở"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 space-x-1">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateRequestStatus(String(r.id), "done")}
+                          className="rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Đã bổ sung
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateRequestStatus(String(r.id), "open")}
+                          className="rounded border border-slate-200 px-2 py-0.5 text-[11px] hover:bg-slate-100"
+                        >
+                          Mở lại
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

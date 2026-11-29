@@ -794,7 +794,7 @@ export function StitchedDocReader({
                     <button
                       type="button"
                       onClick={() => void handleSelectViewTab("split")}
-                      className={`eh-press hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                      className={`eh-press hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "split"
                           ? darkReader
                             ? "bg-slate-700 text-white shadow-xs"
@@ -1178,7 +1178,7 @@ export function StitchedDocReader({
           {/* Document Body */}
           <div key={exam.id} className="eh-doc-swap p-3 sm:p-5">
             {viewTab === "split" && exam.hasAnswer && !isGuest ? (
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-3">
                   <div
                     className={`rounded-xl border px-4 py-2 text-xs font-bold ${
@@ -1443,7 +1443,7 @@ export function StitchedDocReader({
       {/* Mobile Floating Button + Bottom Sheet for Answer Comparison */}
       {exam.hasAnswer && hasWebpAnswer && !isGuest && viewTab === "exam" && (
         <>
-          <div className="fixed bottom-4 left-4 z-30 lg:hidden">
+          <div className="fixed bottom-4 left-4 z-30 md:hidden">
             <button
               type="button"
               onClick={() => setMobileAnswerDrawerOpen((v) => !v)}
@@ -1455,7 +1455,7 @@ export function StitchedDocReader({
           </div>
 
           {mobileAnswerDrawerOpen && (
-            <div className="fixed inset-x-0 bottom-0 z-40 flex h-[52vh] flex-col rounded-t-2xl border-t-2 border-emerald-500 bg-white shadow-2xl lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-40 flex h-[52vh] flex-col rounded-t-2xl border-t-2 border-emerald-500 bg-white shadow-2xl md:hidden">
               <div className="flex items-center justify-between border-b border-slate-200 bg-emerald-50/90 px-4 py-2.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
                   <FileCheck2 className="h-4 w-4 text-emerald-600" />

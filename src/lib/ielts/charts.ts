@@ -130,29 +130,41 @@ function renderLineSvg(spec: Omit<LineBarSpec, 'type'>, compact = false): string
     xLabels += `<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.8">${escHtml(lb)}</text>`;
   });
 
-  // Track placed label y positions per x column to prevent overlapping text on close lines
-  const placedLabelYByCol: Record<number, number[]> = {};
-  let paths = '';
-  series.forEach((s, si) => {
+  // Compute all series points first, then place labels per column sorted from top (smallest y) to bottom (largest y)
+  const seriesPoints = series.map((s, si) => {
     const color = PALETTE[si % PALETTE.length];
     const pts = labels.map((_, i) => {
       const x = labels.length > 1 ? padL + i * stepX : padL + pw / 2;
       const v = safeNum(s.values?.[i]);
       const y = padT + ph - (v / yMax) * ph;
-      return { x, y, v, col: i };
+      return { x, y, v, col: i, color, si };
     });
-    const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    paths += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />`;
-    pts.forEach((p) => {
-      paths += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${color}" stroke="#fff" stroke-width="1" />`;
-      const prevYs = placedLabelYByCol[p.col] || [];
-      let labelY = p.y - 7;
-      for (const py of prevYs) {
-        if (Math.abs(labelY - py) < 16) {
-          labelY = p.y + 14;
-        }
+    return { color, pts };
+  });
+
+  const labelPosBySeriesCol: Record<string, number> = {};
+  labels.forEach((_, colIdx) => {
+    const colPts = seriesPoints
+      .map((sp, si) => ({ ...sp.pts[colIdx], si }))
+      .sort((a, b) => a.y - b.y);
+    let lastLabelY = -999;
+    colPts.forEach((pt, rank) => {
+      let candidateY = rank === 0 ? pt.y - 7 : pt.y + 13;
+      if (Math.abs(candidateY - lastLabelY) < 12) {
+        candidateY = lastLabelY + 13;
       }
-      placedLabelYByCol[p.col] = [...prevYs, labelY];
+      lastLabelY = candidateY;
+      labelPosBySeriesCol[`${pt.si}:${colIdx}`] = candidateY;
+    });
+  });
+
+  let paths = '';
+  seriesPoints.forEach((sp, si) => {
+    const d = sp.pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    paths += `<path d="${d}" fill="none" stroke="${sp.color}" stroke-width="2.4" stroke-linejoin="round" />`;
+    sp.pts.forEach((p) => {
+      const labelY = labelPosBySeriesCol[`${si}:${p.col}`] ?? p.y - 7;
+      paths += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${sp.color}" stroke="#fff" stroke-width="1" />`;
       paths += `<text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--m-fg, #0f172a)">${escHtml(String(p.v))}</text>`;
     });
   });

@@ -81,7 +81,10 @@ export default function DocumentPage() {
     void loadMetadata();
   }, [loadMetadata]);
 
-  async function handleSaveLibrary(toggleIfAlreadySaved = false) {
+  async function handleSaveLibrary(
+    toggleIfAlreadySaved = false,
+    overrides?: { folderId?: string; status?: string },
+  ) {
     if (!exam) return;
     if (!profile) {
       showToast("Hãy đăng nhập Google để lưu đề vào Thư viện của bạn.", "info");
@@ -99,17 +102,20 @@ export default function DocumentPage() {
       return;
     }
 
+    const nextFolderId = overrides?.folderId !== undefined ? overrides.folderId : savedFolderId;
+    const nextStatus = overrides?.status !== undefined ? overrides.status : progressStatus;
+
     const payload: Record<string, unknown> = {
       action: "save_exam",
       examId: exam.id,
       titleSnapshot: exam.title,
-      folderId: savedFolderId || null,
+      folderId: nextFolderId || null,
     };
     if (entitlements?.capabilities.personalNotes || profile?.role === "admin") {
       payload.note = note;
     }
     if (entitlements?.capabilities.progressTracking || profile?.role === "admin") {
-      payload.progressStatus = progressStatus || null;
+      payload.progressStatus = nextStatus || null;
     }
 
     const res = await authFetch("/api/library", {
@@ -124,7 +130,7 @@ export default function DocumentPage() {
     }
     setIsSaved(true);
     setSavedLocal(exam.id, true);
-    showToast("Đã lưu tài liệu vào Thư viện của bạn.", "success");
+    showToast("Đã lưu cập nhật vào Thư viện của bạn.", "success");
   }
 
   async function handleQuickSaveRelated(targetExam: PublicExamItem) {
@@ -176,11 +182,17 @@ export default function DocumentPage() {
               nextExamTitle={nextExam?.title ?? null}
               folders={folders}
               savedFolderId={savedFolderId}
-              onSavedFolderChange={setSavedFolderId}
+              onSavedFolderChange={(val) => {
+                setSavedFolderId(val);
+                void handleSaveLibrary(false, { folderId: val });
+              }}
               note={note}
               onNoteChange={setNote}
               progressStatus={progressStatus}
-              onProgressChange={setProgressStatus}
+              onProgressChange={(val) => {
+                setProgressStatus(val);
+                void handleSaveLibrary(false, { status: val });
+              }}
               onSaveDetails={() => handleSaveLibrary(false)}
             />
 
