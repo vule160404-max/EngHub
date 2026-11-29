@@ -127,6 +127,63 @@ body {
   box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
+/* Cambridge IELTS Task 1 SVG Chart styling */
+.ielts-chart-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ielts-chart-box .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #475569;
+}
+.ielts-chart-box .chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ielts-chart-box .chart-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+.ielts-chart-box .chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ielts-chart-box .chart-table th,
+.ielts-chart-box .chart-table td {
+  border: 1px solid #e2e8f0;
+  padding: 6px 10px;
+  text-align: left;
+}
+.ielts-chart-box .chart-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+.ielts-chart-box .chart-pie-grid,
+.ielts-chart-box .chart-map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.ielts-chart-box .chart-panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
 /* Accordion smooth height via grid rows */
 .eh-accordion-content {
   display: grid;

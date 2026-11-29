@@ -212,6 +212,7 @@ export function StitchedDocReader({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [downloadBusy, setDownloadBusy] = useState<boolean>(false);
+  const [toolsOpen, setToolsOpen] = useState<boolean>(false);
 
   // Study timer
   const defaultMinutes =
@@ -440,7 +441,7 @@ export function StitchedDocReader({
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-blue-300 hover:text-blue-600"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  Kho đề
+                  Quay lại danh sách
                 </Link>
               )}
               <span className="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/10">
@@ -714,8 +715,29 @@ export function StitchedDocReader({
               )}
             </div>
 
+            {/* Reading tools are tucked away so the first screen stays simple */}
+            <button
+              type="button"
+              onClick={() => setToolsOpen((v) => !v)}
+              aria-expanded={toolsOpen}
+              title="Bấm giờ làm bài, đọc nền tối, phóng to chữ, toàn màn hình"
+              className={`eh-press ml-auto inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                darkReader
+                  ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <Timer className="h-3.5 w-3.5" />
+              Công cụ đọc
+              <ChevronRight
+                className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? "rotate-90" : ""}`}
+              />
+            </button>
+
             {/* Right Reading Controls */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              className={`${toolsOpen ? "flex" : "hidden"} w-full flex-wrap items-center justify-end gap-1.5`}
+            >
               {viewTab !== "split" && (
                 <div
                   className={`flex items-center gap-0.5 rounded-lg border p-0.5 ${

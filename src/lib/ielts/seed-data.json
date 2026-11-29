@@ -1,0 +1,3022 @@
+{
+  "meta": {
+    "attribution": "Adapted from XD4T-1ELTS (MIT License, Copyright (c) 2026 XD4T)",
+    "sourceRepo": "https://github.com/xd4t/XD4T-1ELTS"
+  },
+  "vocab": [
+    {
+      "id": "v65-1",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "inferior",
+      "meaning": "kém hơn, thấp kém hơn (về chất lượng)",
+      "example": "Online lectures are not necessarily inferior to in-person classes."
+    },
+    {
+      "id": "v65-2",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "closure",
+      "meaning": "sự đóng cửa, ngừng hoạt động",
+      "example": "The sudden closure of rural schools forced students to commute farther."
+    },
+    {
+      "id": "v65-3",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "campus",
+      "meaning": "khuôn viên trường đại học",
+      "example": "Living on campus helps freshmen build stronger social networks."
+    },
+    {
+      "id": "v65-4",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "attitude",
+      "meaning": "thái độ, quan điểm",
+      "example": "Public attitudes toward remote work have shifted dramatically since 2020."
+    },
+    {
+      "id": "v65-5",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "unengaging",
+      "meaning": "nhàm chán, không thu hút",
+      "example": "Students often lose focus when reading unengaging textbook passages."
+    },
+    {
+      "id": "v65-6",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "merely",
+      "meaning": "chỉ là, đơn thuần là (= only)",
+      "example": "Technology is merely a tool; teachers still guide critical thinking."
+    },
+    {
+      "id": "v65-7",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "hybrid",
+      "meaning": "kết hợp (trực tiếp + trực tuyến)",
+      "example": "Many universities now adopt a hybrid learning model."
+    },
+    {
+      "id": "v65-8",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "permanent",
+      "meaning": "vĩnh viễn, lâu dài (trái với temporary)",
+      "example": "Air pollution can cause permanent damage to children's lungs."
+    },
+    {
+      "id": "v65-9",
+      "track": "6.5",
+      "topic": "Reading 03/11",
+      "word": "debated",
+      "meaning": "được tranh luận, bàn cãi",
+      "example": "Whether AI will replace teachers remains a hotly debated issue."
+    },
+    {
+      "id": "v65-10",
+      "track": "6.5",
+      "topic": "Word Family / Nhầm từ",
+      "word": "change (thay đổi) vs chance (cơ hội)",
+      "meaning": "change = sự thay đổi | chance = cơ hội (a good chance to develop)",
+      "example": "Studying abroad gives young people a good chance to develop independence."
+    },
+    {
+      "id": "v65-11",
+      "track": "6.5",
+      "topic": "Word Family / Nhầm từ",
+      "word": "choose (v) vs choice (n)",
+      "meaning": "choose = lựa chọn (động từ) | choice = sự lựa chọn (danh từ)",
+      "example": "Students should have the freedom to choose their own career path."
+    },
+    {
+      "id": "v65-12",
+      "track": "6.5",
+      "topic": "Word Family / Nhầm từ",
+      "word": "effect (n) vs affect (v)",
+      "meaning": "have an effect on (n) | affect something (v: tác động đến)",
+      "example": "Excessive screen time can adversely affect teenagers' sleep quality."
+    },
+    {
+      "id": "v65-13",
+      "track": "6.5",
+      "topic": "Word Family / Nhầm từ",
+      "word": "harm (n/v) / harmful (adj) / harmfully (adv)",
+      "meaning": "Dùng tính từ trước danh từ: harmful effects (KHÔNG dùng harmfully effects)",
+      "example": "Plastic waste has harmful effects on marine ecosystems."
+    },
+    {
+      "id": "v65-14",
+      "track": "6.5",
+      "topic": "Word Family / Nhầm từ",
+      "word": "talent (n) / talented (adj)",
+      "meaning": "a talented artist (KHÔNG dùng an talent artist)",
+      "example": "A talented artist can inspire millions through visual storytelling."
+    },
+    {
+      "id": "v65-15",
+      "track": "6.5",
+      "topic": "Technology",
+      "word": "play a pivotal role in",
+      "meaning": "đóng vai trò then chốt trong...",
+      "example": "Automation plays a pivotal role in enhancing industrial efficiency."
+    },
+    {
+      "id": "v65-16",
+      "track": "6.5",
+      "topic": "Technology",
+      "word": "bridge the digital divide",
+      "meaning": "thu hẹp khoảng cách số",
+      "example": "Affordable internet access helps bridge the digital divide in rural areas."
+    },
+    {
+      "id": "v65-17",
+      "track": "6.5",
+      "topic": "Technology",
+      "word": "render manual labor obsolete",
+      "meaning": "làm cho lao động chân tay trở nên lỗi thời",
+      "example": "Advanced robotics may render certain forms of manual labor obsolete."
+    },
+    {
+      "id": "v65-18",
+      "track": "6.5",
+      "topic": "Technology",
+      "word": "pose a threat to privacy",
+      "meaning": "gây ra mối đe dọa đối với quyền riêng tư",
+      "example": "Unregulated data collection can pose a serious threat to personal privacy."
+    },
+    {
+      "id": "v65-19",
+      "track": "6.5",
+      "topic": "Technology",
+      "word": "foster technological innovation",
+      "meaning": "thúc đẩy đổi mới công nghệ",
+      "example": "Public funding for research helps foster technological innovation."
+    },
+    {
+      "id": "v65-20",
+      "track": "6.5",
+      "topic": "Education",
+      "word": "bridge the gap between",
+      "meaning": "thu hẹp khoảng cách giữa...",
+      "example": "Internships bridge the gap between academic theory and workplace skills."
+    },
+    {
+      "id": "v65-21",
+      "track": "6.5",
+      "topic": "Education",
+      "word": "acquire practical skills",
+      "meaning": "tiếp thu các kỹ năng thực tế",
+      "example": "Vocational courses help students acquire practical skills for employment."
+    },
+    {
+      "id": "v65-22",
+      "track": "6.5",
+      "topic": "Education",
+      "word": "cultivate critical thinking",
+      "meaning": "rèn luyện tư duy phản biện",
+      "example": "Open classroom discussions cultivate critical thinking among learners."
+    },
+    {
+      "id": "v65-23",
+      "track": "6.5",
+      "topic": "Education",
+      "word": "keep pace with",
+      "meaning": "theo kịp với",
+      "example": "Curricula must be updated regularly to keep pace with industry demands."
+    },
+    {
+      "id": "v65-24",
+      "track": "6.5",
+      "topic": "Education",
+      "word": "alleviate academic pressure",
+      "meaning": "giảm bớt áp lực học tập",
+      "example": "Continuous assessment can alleviate academic pressure before final exams."
+    },
+    {
+      "id": "v65-25",
+      "track": "6.5",
+      "topic": "Work",
+      "word": "alleviate the burden of",
+      "meaning": "giảm bớt gánh nặng của...",
+      "example": "Smart sensors help alleviate the burden of manual inspection."
+    },
+    {
+      "id": "v65-26",
+      "track": "6.5",
+      "topic": "Work",
+      "word": "strike a work-life balance",
+      "meaning": "cân bằng giữa công việc và cuộc sống",
+      "example": "Flexible hours help employees strike a healthier work-life balance."
+    },
+    {
+      "id": "v65-27",
+      "track": "6.5",
+      "topic": "Work",
+      "word": "boost workplace productivity",
+      "meaning": "nâng cao năng suất nơi làm việc",
+      "example": "Clear task management systems can boost workplace productivity."
+    },
+    {
+      "id": "v65-28",
+      "track": "6.5",
+      "topic": "Work",
+      "word": "gain a competitive edge",
+      "meaning": "giành được lợi thế cạnh tranh",
+      "example": "Bilingual graduates often gain a competitive edge in the job market."
+    },
+    {
+      "id": "v65-29",
+      "track": "6.5",
+      "topic": "Environment",
+      "word": "mitigate the impact of",
+      "meaning": "giảm thiểu tác động của...",
+      "example": "Reforestation helps mitigate the impact of extreme weather events."
+    },
+    {
+      "id": "v65-30",
+      "track": "6.5",
+      "topic": "Environment",
+      "word": "curb carbon emissions",
+      "meaning": "kiềm chế lượng khí thải carbon",
+      "example": "Stricter transport laws are essential to curb carbon emissions."
+    },
+    {
+      "id": "v65-31",
+      "track": "6.5",
+      "topic": "Environment",
+      "word": "transition to renewable energy",
+      "meaning": "chuyển đổi sang năng lượng tái tạo",
+      "example": "Governments should subsidize solar power to transition to renewable energy."
+    },
+    {
+      "id": "v65-32",
+      "track": "6.5",
+      "topic": "Environment",
+      "word": "deplete natural resources",
+      "meaning": "làm cạn kiệt tài nguyên thiên nhiên",
+      "example": "Overconsumption continues to deplete finite natural resources."
+    },
+    {
+      "id": "v65-33",
+      "track": "6.5",
+      "topic": "Health",
+      "word": "adopt a sedentary lifestyle",
+      "meaning": "sống lối sống ít vận động",
+      "example": "Many office workers adopt a sedentary lifestyle due to long desk hours."
+    },
+    {
+      "id": "v65-34",
+      "track": "6.5",
+      "topic": "Health",
+      "word": "prevent chronic illnesses",
+      "meaning": "ngăn ngừa các bệnh mãn tính",
+      "example": "Regular aerobic exercise helps prevent chronic illnesses later in life."
+    },
+    {
+      "id": "v65-35",
+      "track": "6.5",
+      "topic": "Health",
+      "word": "take a toll on mental health",
+      "meaning": "gây ảnh hưởng xấu đến sức khỏe tinh thần",
+      "example": "Constant social media comparison can take a toll on mental health."
+    },
+    {
+      "id": "v65-36",
+      "track": "6.5",
+      "topic": "Health",
+      "word": "strain public healthcare systems",
+      "meaning": "gây áp lực lên hệ thống y tế công",
+      "example": "An aging population can strain public healthcare systems."
+    },
+    {
+      "id": "v65-37",
+      "track": "6.5",
+      "topic": "Society",
+      "word": "widen the wealth gap",
+      "meaning": "nới rộng khoảng cách giàu nghèo",
+      "example": "Unequal access to quality education can widen the wealth gap."
+    },
+    {
+      "id": "v65-38",
+      "track": "6.5",
+      "topic": "Society",
+      "word": "foster social cohesion",
+      "meaning": "thúc đẩy sự gắn kết xã hội",
+      "example": "Community events foster social cohesion in diverse neighborhoods."
+    },
+    {
+      "id": "v65-39",
+      "track": "6.5",
+      "topic": "Society",
+      "word": "allocate public funds to",
+      "meaning": "phân bổ ngân sách công cho...",
+      "example": "Authorities should allocate public funds to affordable housing."
+    },
+    {
+      "id": "v65-40",
+      "track": "6.5",
+      "topic": "Society",
+      "word": "impose stricter regulations on",
+      "meaning": "áp đặt quy định nghiêm ngặt hơn lên...",
+      "example": "Cities should impose stricter regulations on single-use plastics."
+    },
+    {
+      "id": "v65-41",
+      "track": "6.5",
+      "topic": "Economy",
+      "word": "stimulate economic growth",
+      "meaning": "kích thích tăng trưởng kinh tế",
+      "example": "Lower interest rates can stimulate economic growth during a slowdown."
+    },
+    {
+      "id": "v65-42",
+      "track": "6.5",
+      "topic": "Economy",
+      "word": "narrow the income gap",
+      "meaning": "thu hẹp khoảng cách thu nhập",
+      "example": "Progressive taxation helps narrow the income gap between regions."
+    },
+    {
+      "id": "v65-43",
+      "track": "6.5",
+      "topic": "Economy",
+      "word": "cope with rising living costs",
+      "meaning": "ứng phó với chi phí sinh hoạt tăng cao",
+      "example": "Young families struggle to cope with rising living costs in major cities."
+    },
+    {
+      "id": "v65-44",
+      "track": "6.5",
+      "topic": "Urbanization",
+      "word": "ease traffic congestion",
+      "meaning": "giảm bớt ùn tắc giao thông",
+      "example": "Expanding metro lines can ease traffic congestion during peak hours."
+    },
+    {
+      "id": "v65-45",
+      "track": "6.5",
+      "topic": "Urbanization",
+      "word": "overcrowd urban infrastructure",
+      "meaning": "làm quá tải hạ tầng đô thị",
+      "example": "Rapid migration can overcrowd urban infrastructure and water supplies."
+    },
+    {
+      "id": "v65-46",
+      "track": "6.5",
+      "topic": "Urbanization",
+      "word": "create green public spaces",
+      "meaning": "tạo không gian xanh công cộng",
+      "example": "City planners should create green public spaces in dense districts."
+    },
+    {
+      "id": "v65-47",
+      "track": "6.5",
+      "topic": "Media",
+      "word": "verify information sources",
+      "meaning": "kiểm chứng nguồn thông tin",
+      "example": "Readers must verify information sources before sharing breaking news."
+    },
+    {
+      "id": "v65-48",
+      "track": "6.5",
+      "topic": "Media",
+      "word": "spread misleading claims",
+      "meaning": "lan truyền thông tin sai lệch",
+      "example": "Unregulated social platforms can spread misleading claims rapidly."
+    },
+    {
+      "id": "v65-49",
+      "track": "6.5",
+      "topic": "Media",
+      "word": "shape public opinion",
+      "meaning": "định hình dư luận",
+      "example": "Mainstream headlines strongly shape public opinion on social issues."
+    },
+    {
+      "id": "v65-50",
+      "track": "6.5",
+      "topic": "Crime & Law",
+      "word": "deter potential offenders",
+      "meaning": "răn đe người có ý định phạm tội",
+      "example": "Visible street lighting can help deter potential offenders at night."
+    },
+    {
+      "id": "v65-51",
+      "track": "6.5",
+      "topic": "Crime & Law",
+      "word": "rehabilitate young offenders",
+      "meaning": "cải tạo, tái hòa nhập người trẻ phạm lỗi",
+      "example": "Job training programs rehabilitate young offenders more effectively than prison alone."
+    },
+    {
+      "id": "v65-52",
+      "track": "6.5",
+      "topic": "Crime & Law",
+      "word": "enforce traffic regulations",
+      "meaning": "thực thi nghiêm quy định giao thông",
+      "example": "Police must enforce traffic regulations consistently to reduce accidents."
+    },
+    {
+      "id": "v65-53",
+      "track": "6.5",
+      "topic": "Culture",
+      "word": "preserve cultural heritage",
+      "meaning": "bảo tồn di sản văn hóa",
+      "example": "Museums play a key role in preserving cultural heritage for future generations."
+    },
+    {
+      "id": "v65-54",
+      "track": "6.5",
+      "topic": "Culture",
+      "word": "foster cultural diversity",
+      "meaning": "thúc đẩy sự đa dạng văn hóa",
+      "example": "International festivals foster cultural diversity in modern cities."
+    },
+    {
+      "id": "v65-55",
+      "track": "6.5",
+      "topic": "Culture",
+      "word": "lose traditional customs",
+      "meaning": "đánh mất phong tục truyền thống",
+      "example": "Fast-paced urban lifestyles can cause communities to lose traditional customs."
+    },
+    {
+      "id": "v65-56",
+      "track": "6.5",
+      "topic": "Transport",
+      "word": "subsidize public transit",
+      "meaning": "trợ giá giao thông công cộng",
+      "example": "Authorities should subsidize public transit to encourage commuters out of cars."
+    },
+    {
+      "id": "v65-57",
+      "track": "6.5",
+      "topic": "Transport",
+      "word": "reduce carbon footprint",
+      "meaning": "giảm dấu chân carbon",
+      "example": "Cycling to work helps residents reduce their daily carbon footprint."
+    },
+    {
+      "id": "v65-58",
+      "track": "6.5",
+      "topic": "Transport",
+      "word": "upgrade road networks",
+      "meaning": "nâng cấp mạng lưới đường sá",
+      "example": "Local governments need to upgrade road networks connecting rural towns."
+    },
+    {
+      "id": "v65-59",
+      "track": "6.5",
+      "topic": "Globalization",
+      "word": "promote cross-border trade",
+      "meaning": "thúc đẩy thương mại xuyên biên giới",
+      "example": "Lower tariffs promote cross-border trade between neighboring nations."
+    },
+    {
+      "id": "v65-60",
+      "track": "6.5",
+      "topic": "Globalization",
+      "word": "adapt to global competition",
+      "meaning": "thích nghi với cạnh tranh toàn cầu",
+      "example": "Local businesses must innovate to adapt to global competition."
+    },
+    {
+      "id": "v80-1",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "to a considerable extent",
+      "meaning": "ở mức độ đáng kể (tránh khẳng định tuyệt đối)",
+      "example": "Urban livability depends, to a considerable extent, on accessible public transit."
+    },
+    {
+      "id": "v80-2",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "it is widely contended that",
+      "meaning": "nhiều ý kiến lập luận rằng",
+      "example": "It is widely contended that early bilingualism enhances cognitive flexibility."
+    },
+    {
+      "id": "v80-3",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "arguably",
+      "meaning": "có thể lập luận rằng (giảm sắc thái cực đoan)",
+      "example": "Preventive healthcare is arguably more cost-effective than emergency treatment."
+    },
+    {
+      "id": "v80-4",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "be inextricably linked to",
+      "meaning": "gắn bó mật thiết, không thể tách rời với",
+      "example": "Economic stability is inextricably linked to equitable access to education."
+    },
+    {
+      "id": "v80-5",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "strike a delicate balance between",
+      "meaning": "giữ thế cân bằng tinh tế giữa...",
+      "example": "Regulators must strike a delicate balance between data privacy and innovation."
+    },
+    {
+      "id": "v80-6",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "warrant immediate intervention",
+      "meaning": "đòi hỏi sự can thiệp kịp thời",
+      "example": "Escalating youth anxiety rates warrant immediate intervention from schools."
+    },
+    {
+      "id": "v80-7",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "yield tangible dividends",
+      "meaning": "mang lại lợi ích/kết quả rõ rệt",
+      "example": "Long-term investment in teacher training yields tangible dividends in literacy."
+    },
+    {
+      "id": "v80-8",
+      "track": "8.0",
+      "topic": "Hedging & Stance",
+      "word": "by no means a panacea",
+      "meaning": "hoàn toàn không phải liều thuốc vạn năng",
+      "example": "Remote learning is by no means a panacea for unequal educational resources."
+    },
+    {
+      "id": "v80-9",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "exacerbate socioeconomic disparities",
+      "meaning": "làm trầm trọng thêm bất bình đẳng kinh tế–xã hội",
+      "example": "Unequal broadband access can exacerbate socioeconomic disparities across regions."
+    },
+    {
+      "id": "v80-10",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "bolster social cohesion",
+      "meaning": "thúc đẩy sự gắn kết cộng đồng",
+      "example": "Shared civic spaces bolster social cohesion in rapidly urbanizing cities."
+    },
+    {
+      "id": "v80-11",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "allocate public funds judiciously",
+      "meaning": "phân bổ ngân sách công một cách sáng suốt",
+      "example": "Municipalities must allocate public funds judiciously to essential infrastructure."
+    },
+    {
+      "id": "v80-12",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "erode interpersonal trust",
+      "meaning": "làm xói mòn niềm tin giữa người với người",
+      "example": "Algorithmic echo chambers can gradually erode interpersonal trust."
+    },
+    {
+      "id": "v80-13",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "bridge the generational divide",
+      "meaning": "thu hẹp khoảng cách thế hệ",
+      "example": "Intergenerational volunteering programs help bridge the generational divide."
+    },
+    {
+      "id": "v80-14",
+      "track": "8.0",
+      "topic": "Society (C1–C2)",
+      "word": "impose stringent regulations on",
+      "meaning": "áp đặt quy định nghiêm ngặt lên...",
+      "example": "Authorities should impose stringent regulations on predatory digital advertising."
+    },
+    {
+      "id": "v80-15",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "render manual roles obsolete",
+      "meaning": "khiến các công việc thủ công trở nên lỗi thời",
+      "example": "Generative automation may render certain routine administrative roles obsolete."
+    },
+    {
+      "id": "v80-16",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "mitigate adverse repercussions",
+      "meaning": "giảm thiểu hệ lụy tiêu cực",
+      "example": "Reskilling subsidies can mitigate the adverse repercussions of rapid automation."
+    },
+    {
+      "id": "v80-17",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "ubiquitous digital connectivity",
+      "meaning": "kết nối số hiện diện khắp nơi",
+      "example": "Ubiquitous digital connectivity has reshaped how knowledge is disseminated."
+    },
+    {
+      "id": "v80-18",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "pose an unprecedented threat to",
+      "meaning": "gây ra mối đe dọa chưa từng có đối với...",
+      "example": "Unchecked deepfakes pose an unprecedented threat to electoral integrity."
+    },
+    {
+      "id": "v80-19",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "catalyze technological breakthroughs",
+      "meaning": "thúc đẩy các đột phá công nghệ",
+      "example": "Cross-border academic collaboration helps catalyze technological breakthroughs."
+    },
+    {
+      "id": "v80-20",
+      "track": "8.0",
+      "topic": "Technology (C1–C2)",
+      "word": "blur the boundaries between",
+      "meaning": "làm mờ ranh giới giữa...",
+      "example": "Always-on messaging tools often blur the boundaries between work and leisure."
+    },
+    {
+      "id": "v80-21",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "decarbonize heavy industry",
+      "meaning": "giảm phát thải carbon trong công nghiệp nặng",
+      "example": "Electrifying public fleets and decarbonizing heavy industry are vital in megacities."
+    },
+    {
+      "id": "v80-22",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "stem the tide of",
+      "meaning": "ngăn chặn đà gia tăng của...",
+      "example": "Circular packaging laws can help stem the tide of marine plastic pollution."
+    },
+    {
+      "id": "v80-23",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "accelerate the transition toward",
+      "meaning": "đẩy nhanh quá trình chuyển dịch sang...",
+      "example": "Targeted tax incentives accelerate the transition toward renewable energy."
+    },
+    {
+      "id": "v80-24",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "deplete finite natural resources",
+      "meaning": "làm cạn kiệt tài nguyên thiên nhiên hữu hạn",
+      "example": "Unrestrained industrial expansion continues to deplete finite natural resources."
+    },
+    {
+      "id": "v80-25",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "alleviate chronic congestion",
+      "meaning": "giảm bớt ùn tắc kéo dài",
+      "example": "Congestion pricing has helped several capitals alleviate chronic congestion."
+    },
+    {
+      "id": "v80-26",
+      "track": "8.0",
+      "topic": "Environment (C1–C2)",
+      "word": "inflict irreversible damage on",
+      "meaning": "gây tổn hại không thể đảo ngược lên...",
+      "example": "Deforestation can inflict irreversible damage on fragile biodiversity."
+    },
+    {
+      "id": "v80-27",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "cultivate independent inquiry",
+      "meaning": "nuôi dưỡng tư duy tự chủ và tìm tòi",
+      "example": "Seminar-style classes cultivate independent inquiry far better than rote memorization."
+    },
+    {
+      "id": "v80-28",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "narrow the attainment gap",
+      "meaning": "thu hẹp khoảng cách thành tích học tập",
+      "example": "Early literacy support can narrow the attainment gap for disadvantaged pupils."
+    },
+    {
+      "id": "v80-29",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "equip graduates with transferable skills",
+      "meaning": "trang bị kỹ năng chuyển đổi linh hoạt",
+      "example": "Interdisciplinary degrees equip graduates with transferable skills for shifting markets."
+    },
+    {
+      "id": "v80-30",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "overemphasis on standardized testing",
+      "meaning": "sự quá chú trọng vào thi cử chuẩn hóa",
+      "example": "An overemphasis on standardized testing can stifle genuine creativity."
+    },
+    {
+      "id": "v80-31",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "pedagogical innovation",
+      "meaning": "đổi mới phương pháp sư phạm",
+      "example": "Digital simulations encourage pedagogical innovation in science classrooms."
+    },
+    {
+      "id": "v80-32",
+      "track": "8.0",
+      "topic": "Education (C1–C2)",
+      "word": "keep abreast of",
+      "meaning": "bắt kịp, cập nhật sát sao với",
+      "example": "Higher education curricula must keep abreast of emerging industry standards."
+    },
+    {
+      "id": "v80-33",
+      "track": "8.0",
+      "topic": "Work & Economy",
+      "word": "bolster economic resilience",
+      "meaning": "củng cố sức chống chịu kinh tế",
+      "example": "Diversifying export sectors helps bolster economic resilience against shocks."
+    },
+    {
+      "id": "v80-34",
+      "track": "8.0",
+      "topic": "Work & Economy",
+      "word": "alleviate occupational burnout",
+      "meaning": "giảm thiểu kiệt sức nghề nghiệp",
+      "example": "Predictable rest policies significantly alleviate occupational burnout."
+    },
+    {
+      "id": "v80-35",
+      "track": "8.0",
+      "topic": "Work & Economy",
+      "word": "gain a decisive competitive edge",
+      "meaning": "giành lợi thế cạnh tranh quyết định",
+      "example": "Firms that invest in R&D gain a decisive competitive edge."
+    },
+    {
+      "id": "v80-36",
+      "track": "8.0",
+      "topic": "Work & Economy",
+      "word": "spur sustainable productivity",
+      "meaning": "thúc đẩy năng suất bền vững",
+      "example": "Autonomy at work tends to spur sustainable productivity rather than micromanagement."
+    },
+    {
+      "id": "v80-37",
+      "track": "8.0",
+      "topic": "Health (C1–C2)",
+      "word": "predispose individuals to",
+      "meaning": "khiến cá nhân dễ mắc phải...",
+      "example": "Prolonged sedentary habits predispose individuals to cardiovascular disease."
+    },
+    {
+      "id": "v80-38",
+      "track": "8.0",
+      "topic": "Health (C1–C2)",
+      "word": "take a heavy toll on",
+      "meaning": "gây tổn hại nặng nề lên...",
+      "example": "Chronic sleep deprivation can take a heavy toll on cognitive performance."
+    },
+    {
+      "id": "v80-39",
+      "track": "8.0",
+      "topic": "Health (C1–C2)",
+      "word": "strain public healthcare capacity",
+      "meaning": "gây quá tải năng lực y tế công",
+      "example": "Demographic aging will inevitably strain public healthcare capacity."
+    },
+    {
+      "id": "v80-40",
+      "track": "8.0",
+      "topic": "Health (C1–C2)",
+      "word": "promote preventive well-being",
+      "meaning": "thúc đẩy chăm sóc sức khỏe dự phòng",
+      "example": "Walkable neighborhoods promote preventive well-being across all age groups."
+    },
+    {
+      "id": "v80-41",
+      "track": "8.0",
+      "topic": "Economy (C1–C2)",
+      "word": "precipitate an economic downturn",
+      "meaning": "đẩy nhanh một đợt suy thoái kinh tế",
+      "example": "Excessive speculative debt can precipitate an economic downturn."
+    },
+    {
+      "id": "v80-42",
+      "track": "8.0",
+      "topic": "Economy (C1–C2)",
+      "word": "alleviate inflationary pressures",
+      "meaning": "giảm bớt áp lực lạm phát",
+      "example": "Stabilizing energy supply chains helps alleviate inflationary pressures."
+    },
+    {
+      "id": "v80-43",
+      "track": "8.0",
+      "topic": "Economy (C1–C2)",
+      "word": "foster equitable prosperity",
+      "meaning": "nuôi dưỡng sự thịnh vượng công bằng",
+      "example": "Targeted education grants foster equitable prosperity across income brackets."
+    },
+    {
+      "id": "v80-44",
+      "track": "8.0",
+      "topic": "Urbanization (C1–C2)",
+      "word": "curb unregulated urban sprawl",
+      "meaning": "kiềm chế tình trạng đô thị hóa tràn lan",
+      "example": "Strict zoning laws are essential to curb unregulated urban sprawl."
+    },
+    {
+      "id": "v80-45",
+      "track": "8.0",
+      "topic": "Urbanization (C1–C2)",
+      "word": "strain municipal infrastructure",
+      "meaning": "gây quá tải hạ tầng đô thị",
+      "example": "Unplanned population surges inevitably strain municipal infrastructure."
+    },
+    {
+      "id": "v80-46",
+      "track": "8.0",
+      "topic": "Urbanization (C1–C2)",
+      "word": "revitalize neglected districts",
+      "meaning": "tái thiết các khu vực bị bỏ quên",
+      "example": "Mixed-use zoning can revitalize neglected districts without displacing locals."
+    },
+    {
+      "id": "v80-47",
+      "track": "8.0",
+      "topic": "Media (C1–C2)",
+      "word": "disseminate unverified narratives",
+      "meaning": "phát tán các câu chuyện chưa kiểm chứng",
+      "example": "Viral algorithms frequently disseminate unverified narratives during crises."
+    },
+    {
+      "id": "v80-48",
+      "track": "8.0",
+      "topic": "Media (C1–C2)",
+      "word": "cultivate media literacy",
+      "meaning": "bồi dưỡng năng lực đọc hiểu truyền thông",
+      "example": "Secondary curricula should cultivate media literacy from an early age."
+    },
+    {
+      "id": "v80-49",
+      "track": "8.0",
+      "topic": "Media (C1–C2)",
+      "word": "erode journalistic credibility",
+      "meaning": "xói mòn uy tín báo chí",
+      "example": "Sensationalized reporting can steadily erode journalistic credibility."
+    },
+    {
+      "id": "v80-50",
+      "track": "8.0",
+      "topic": "Crime & Law (C1–C2)",
+      "word": "act as an effective deterrent",
+      "meaning": "đóng vai trò răn đe hiệu quả",
+      "example": "Certainty of prosecution often acts as an effective deterrent against fraud."
+    },
+    {
+      "id": "v80-51",
+      "track": "8.0",
+      "topic": "Crime & Law (C1–C2)",
+      "word": "address root causes of delinquency",
+      "meaning": "giải quyết nguyên nhân gốc rễ của phạm pháp",
+      "example": "Community mentorship programs address root causes of juvenile delinquency."
+    },
+    {
+      "id": "v80-52",
+      "track": "8.0",
+      "topic": "Crime & Law (C1–C2)",
+      "word": "reduce recidivism rates",
+      "meaning": "giảm tỷ lệ tái phạm",
+      "example": "Vocational rehabilitation has been shown to reduce recidivism rates."
+    },
+    {
+      "id": "v80-53",
+      "track": "8.0",
+      "topic": "Culture (C1–C2)",
+      "word": "counter cultural homogenization",
+      "meaning": "chống lại sự đồng nhất hóa văn hóa",
+      "example": "Public funding for regional cinema helps counter cultural homogenization."
+    },
+    {
+      "id": "v80-54",
+      "track": "8.0",
+      "topic": "Culture (C1–C2)",
+      "word": "safeguard intangible heritage",
+      "meaning": "bảo vệ di sản phi vật thể",
+      "example": "Oral history archives safeguard intangible heritage before elders pass away."
+    },
+    {
+      "id": "v80-55",
+      "track": "8.0",
+      "topic": "Culture (C1–C2)",
+      "word": "foster intercultural dialogue",
+      "meaning": "thúc đẩy đối thoại liên văn hóa",
+      "example": "Student exchange schemes foster intercultural dialogue across borders."
+    },
+    {
+      "id": "v80-56",
+      "track": "8.0",
+      "topic": "Transport (C1–C2)",
+      "word": "decarbonize urban mobility",
+      "meaning": "giảm carbon trong giao thông đô thị",
+      "example": "Electrified bus fleets help cities decarbonize urban mobility rapidly."
+    },
+    {
+      "id": "v80-57",
+      "track": "8.0",
+      "topic": "Transport (C1–C2)",
+      "word": "incentivize modal shift",
+      "meaning": "khuyến khích chuyển đổi phương tiện",
+      "example": "Congestion charges incentivize a modal shift from private cars to rail."
+    },
+    {
+      "id": "v80-58",
+      "track": "8.0",
+      "topic": "Transport (C1–C2)",
+      "word": "alleviate commuter bottlenecks",
+      "meaning": "giảm các điểm nghẽn đi lại",
+      "example": "Synchronized traffic signaling can alleviate commuter bottlenecks."
+    },
+    {
+      "id": "v80-59",
+      "track": "8.0",
+      "topic": "Globalization (C1–C2)",
+      "word": "heighten economic interdependence",
+      "meaning": "gia tăng sự phụ thuộc lẫn nhau về kinh tế",
+      "example": "Global supply chains heighten economic interdependence among trading blocs."
+    },
+    {
+      "id": "v80-60",
+      "track": "8.0",
+      "topic": "Globalization (C1–C2)",
+      "word": "mitigate supply-chain vulnerability",
+      "meaning": "giảm thiểu tính dễ tổn thương của chuỗi cung ứng",
+      "example": "Regional manufacturing hubs mitigate supply-chain vulnerability during disruptions."
+    }
+  ],
+  "dictations": [
+    {
+      "id": "d-1",
+      "track": "6.5",
+      "section": "Listening Part 1",
+      "trapFocus": "Con số & Ngày tháng",
+      "sentence": "The community library opens at quarter to nine on Wednesdays except during August.",
+      "meaningVi": "Thư viện cộng đồng mở cửa lúc 8 giờ 45 vào các ngày thứ Tư trừ tháng Tám."
+    },
+    {
+      "id": "d-2",
+      "track": "6.5",
+      "section": "Listening Part 1",
+      "trapFocus": "Từ đổi ý (actually)",
+      "sentence": "I originally booked the seventeenth of October, but I actually need the twenty-seventh.",
+      "meaningVi": "Ban đầu tôi đặt ngày 17 tháng 10, nhưng thực ra tôi cần ngày 27."
+    },
+    {
+      "id": "d-3",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Visitors must leave large backpacks and umbrellas in the lockers near the entrance.",
+      "meaningVi": "Khách tham quan phải gửi ba lô lớn và ô ở tủ khóa gần lối vào."
+    },
+    {
+      "id": "d-4",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "The historic clock tower was completely restored after funding was approved last spring.",
+      "meaningVi": "Tháp đồng hồ lịch sử đã được trùng tu hoàn toàn sau khi kinh phí được duyệt mùa xuân năm ngoái."
+    },
+    {
+      "id": "d-5",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy phủ định (rather than)",
+      "sentence": "Most commuters chose the express ferry rather than waiting for the delayed suburban train.",
+      "meaningVi": "Phần lớn người đi làm chọn phà cao tốc thay vì chờ chuyến tàu ngoại ô bị trễ."
+    },
+    {
+      "id": "d-6",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đổi ý (however)",
+      "sentence": "The survey looked promising at first; however, several participants failed to return their forms.",
+      "meaningVi": "Khảo sát ban đầu có vẻ khả quan; tuy nhiên một vài người tham gia đã không nộp lại phiếu."
+    },
+    {
+      "id": "d-7",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Budget constraints can seriously affect the outcomes of the student research projects.",
+      "meaningVi": "Hạn chế ngân sách có thể ảnh hưởng nghiêm trọng đến kết quả các dự án nghiên cứu sinh viên."
+    },
+    {
+      "id": "d-8",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Both tutors agreed that the presentation improved once unnecessary charts were removed.",
+      "meaningVi": "Cả hai giảng viên đều đồng ý bài thuyết trình đã tốt hơn sau khi bỏ các biểu đồ thừa."
+    },
+    {
+      "id": "d-9",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Coastal wetlands protect nearby towns by absorbing storm surges and filtering pollutants.",
+      "meaningVi": "Đất ngập nước ven biển bảo vệ thị trấn lân cận bằng cách hấp thụ nước dâng bão và lọc chất ô nhiễm."
+    },
+    {
+      "id": "d-10",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Con số & Tỷ lệ",
+      "sentence": "Nearly sixty-five percent of urban households sorted plastic bottles before collection.",
+      "meaningVi": "Gần 65% hộ gia đình đô thị đã phân loại chai nhựa trước khi thu gom."
+    },
+    {
+      "id": "d-11",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Early wooden bridges collapsed frequently because engineers underestimated seasonal floods.",
+      "meaningVi": "Những cây cầu gỗ đầu tiên thường sập vì kỹ sư đánh giá thấp lũ theo mùa."
+    },
+    {
+      "id": "d-12",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Từ chuyển ý (instead of)",
+      "sentence": "Architects recommended natural ventilation instead of installing expensive air conditioning units.",
+      "meaningVi": "Kiến trúc sư đề xuất thông gió tự nhiên thay vì lắp đặt các máy điều hòa đắt đỏ."
+    },
+    {
+      "id": "d-13",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy phủ định ngầm",
+      "sentence": "Although the pilot study seemed inconclusive, its methodology nonetheless revealed subtle biases.",
+      "meaningVi": "Dù nghiên cứu thử nghiệm có vẻ chưa ngã ngũ, phương pháp của nó vẫn bộc lộ những thiên lệch tinh vi."
+    },
+    {
+      "id": "d-14",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đổi ý (yet)",
+      "sentence": "I appreciate why the committee endorsed the proposal, yet the long-term maintenance costs remain prohibitive.",
+      "meaningVi": "Tôi hiểu vì sao ủy ban ủng hộ đề xuất, nhưng chi phí bảo trì dài hạn vẫn quá đắt đỏ."
+    },
+    {
+      "id": "d-15",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Discrepancies between satellite measurements and ground sensors complicated the researchers' assumptions.",
+      "meaningVi": "Sự chênh lệch giữa số đo vệ tinh và cảm biến mặt đất đã làm phức tạp hóa các giả định của nhóm nghiên cứu."
+    },
+    {
+      "id": "d-16",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Several manuscripts previously dismissed as forgeries were later authenticated through pigment analysis.",
+      "meaningVi": "Nhiều bản thảo từng bị bác bỏ là giả mạo sau đó đã được xác thực qua phân tích sắc tố."
+    },
+    {
+      "id": "d-17",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Học thuật Part 4",
+      "sentence": "Rapid urbanization has inadvertently fragmented wildlife corridors across temperate grasslands.",
+      "meaningVi": "Đô thị hóa nhanh đã vô tình chia cắt các hành lang động vật hoang dã trên thảo nguyên ôn đới."
+    },
+    {
+      "id": "d-18",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Marine biologists observed substantial shifts in migration patterns following warmer ocean currents.",
+      "meaningVi": "Các nhà sinh vật học biển quan sát thấy sự dịch chuyển đáng kể trong tuyến di cư theo dòng hải lưu ấm hơn."
+    },
+    {
+      "id": "d-19",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Con số & Niên đại",
+      "sentence": "Excavations conducted between nineteen eighty-four and nineteen ninety-two uncovered three distinct settlements.",
+      "meaningVi": "Các cuộc khai quật tiến hành từ 1984 đến 1992 đã phát lộ ba khu định cư riêng biệt."
+    },
+    {
+      "id": "d-20",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy phủ định (scarcely)",
+      "sentence": "Without subsidized insulation grants, low-income tenants could scarcely afford energy-efficient upgrades.",
+      "meaningVi": "Nếu thiếu trợ cấp cách nhiệt, người thuê thu nhập thấp khó có thể chi trả nâng cấp tiết kiệm năng lượng."
+    },
+    {
+      "id": "d-21",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Once industrial runoff was diverted from the estuary, native shellfish populations gradually rebounded.",
+      "meaningVi": "Khi dòng thải công nghiệp được chuyển hướng khỏi cửa sông, quần thể sò bản địa dần phục hồi."
+    },
+    {
+      "id": "d-22",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Từ chuyển ý (conversely)",
+      "sentence": "Monoculture plantations maximize short-term timber yields; conversely, mixed forests bolster ecological resilience.",
+      "meaningVi": "Rừng trồng độc canh tối đa hóa sản lượng gỗ ngắn hạn; ngược lại, rừng hỗn giao tăng sức chống chịu sinh thái."
+    },
+    {
+      "id": "d-23",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Archaeological artifacts preserved in peat bogs provide invaluable insights into prehistoric diets.",
+      "meaningVi": "Hiện vật khảo cổ bảo quản trong đầm lầy than bùn cung cấp hiểu biết vô giá về chế độ ăn tiền sử."
+    },
+    {
+      "id": "d-24",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Học thuật Part 4",
+      "sentence": "Regulatory oversight failed to anticipate how algorithmic trading amplifies market volatility during downturns.",
+      "meaningVi": "Cơ quan giám sát đã không lường trước cách giao dịch thuật toán khuếch đại biến động thị trường khi suy thoái."
+    },
+    {
+      "id": "d-25",
+      "track": "6.5",
+      "section": "Listening Part 1",
+      "trapFocus": "Đánh vần & Số nhà",
+      "sentence": "Please send the application form to forty-eight Oakwood Avenue before Friday afternoon.",
+      "meaningVi": "Vui lòng gửi đơn đăng ký tới số 48 đại lộ Oakwood trước chiều thứ Sáu."
+    },
+    {
+      "id": "d-26",
+      "track": "6.5",
+      "section": "Listening Part 1",
+      "trapFocus": "Giá tiền & Giảm giá",
+      "sentence": "Annual membership costs sixty-two pounds, though students receive a fifteen percent discount.",
+      "meaningVi": "Thẻ hội viên năm giá 62 bảng, nhưng sinh viên được giảm 15%."
+    },
+    {
+      "id": "d-27",
+      "track": "6.5",
+      "section": "Listening Part 1",
+      "trapFocus": "Bẫy đổi giờ",
+      "sentence": "The coach departs from platform four at ten past seven rather than seven thirty.",
+      "meaningVi": "Xe khách khởi hành từ sân ga số 4 lúc 7 giờ 10 thay vì 7 giờ 30."
+    },
+    {
+      "id": "d-28",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Guided tours include access to the botanical greenhouses and two historic galleries.",
+      "meaningVi": "Tour có hướng dẫn bao gồm tham quan nhà kính thực vật và hai phòng trưng bày lịch sử."
+    },
+    {
+      "id": "d-29",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Chỉ đường bản đồ",
+      "sentence": "Walk past the main reception desk and turn left opposite the café.",
+      "meaningVi": "Đi qua quầy lễ tân chính rồi rẽ trái đối diện quán cà phê."
+    },
+    {
+      "id": "d-30",
+      "track": "6.5",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Volunteers repaired the wooden footbridge and cleared fallen branches along the river path.",
+      "meaningVi": "Tình nguyện viên đã sửa cầu gỗ đi bộ và dọn cành cây gãy dọc lối ven sông."
+    },
+    {
+      "id": "d-31",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đồng thuận giả",
+      "sentence": "That chart looks impressive; however, the sample size is too small to be reliable.",
+      "meaningVi": "Biểu đồ đó trông ấn tượng; tuy nhiên cỡ mẫu quá nhỏ để đáng tin cậy."
+    },
+    {
+      "id": "d-32",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Từ nối nguyên nhân",
+      "sentence": "Our lab experiment failed because we forgot to calibrate the temperature sensors beforehand.",
+      "meaningVi": "Thí nghiệm phòng lab thất bại vì chúng tôi quên hiệu chỉnh cảm biến nhiệt trước đó."
+    },
+    {
+      "id": "d-33",
+      "track": "6.5",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Students must submit two printed copies and upload slides before Monday's seminar.",
+      "meaningVi": "Sinh viên phải nộp hai bản in và tải slide lên trước buổi hội thảo thứ Hai."
+    },
+    {
+      "id": "d-34",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Signpost học thuật",
+      "sentence": "Interestingly, urban bees often produce more honey than colonies in rural farmland.",
+      "meaningVi": "Thú vị là ong đô thị thường tạo nhiều mật hơn đàn ong ở vùng nông trại."
+    },
+    {
+      "id": "d-35",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Early steamships consumed vast amounts of coal and required frequent refueling stops.",
+      "meaningVi": "Tàu hơi nước thời đầu tiêu thụ lượng than khổng lồ và phải dừng tiếp nhiên liệu liên tục."
+    },
+    {
+      "id": "d-36",
+      "track": "6.5",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy phủ định",
+      "sentence": "Without regular maintenance, underground water pipes leak nearly a fifth of their supply.",
+      "meaningVi": "Nếu không bảo trì định kỳ, đường ống nước ngầm rò rỉ gần một phần năm nguồn cung."
+    },
+    {
+      "id": "d-37",
+      "track": "8.0",
+      "section": "Listening Part 1",
+      "trapFocus": "Chi tiết đổi lịch",
+      "sentence": "The curator rescheduled the evening symposium for Thursday the twenty-ninth due to flight delays.",
+      "meaningVi": "Người phụ trách đã dời hội thảo tối sang thứ Năm ngày 29 do chuyến bay bị hoãn."
+    },
+    {
+      "id": "d-38",
+      "track": "8.0",
+      "section": "Listening Part 2",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Acoustic panels suspended from the ceiling minimize echoes during orchestral rehearsals.",
+      "meaningVi": "Các tấm tiêu âm treo trên trần giúp giảm tiếng vang khi dàn nhạc tập luyện."
+    },
+    {
+      "id": "d-39",
+      "track": "8.0",
+      "section": "Listening Part 2",
+      "trapFocus": "Giới từ vị trí",
+      "sentence": "Adjacent to the archive room sits a climate-controlled vault housing fragile maps.",
+      "meaningVi": "Liền kề phòng lưu trữ là kho kiểm soát khí hậu bảo quản các bản đồ dễ hỏng."
+    },
+    {
+      "id": "d-40",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy thái độ (yet)",
+      "sentence": "The hypothesis sounds plausible in theory, yet empirical trials yielded contradictory data.",
+      "meaningVi": "Giả thuyết nghe hợp lý về lý thuyết, nhưng thử nghiệm thực tế cho dữ liệu mâu thuẫn."
+    },
+    {
+      "id": "d-41",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Phản bác khéo",
+      "sentence": "Rather than repeating the questionnaire, we ought to conduct structured follow-up interviews.",
+      "meaningVi": "Thay vì lặp lại bảng hỏi, chúng ta nên thực hiện phỏng vấn chuyên sâu có cấu trúc."
+    },
+    {
+      "id": "d-42",
+      "track": "8.0",
+      "section": "Listening Part 3",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Both supervisors questioned whether the statistical model accounted for seasonal fluctuations.",
+      "meaningVi": "Cả hai giảng viên hướng dẫn đều nghi ngờ liệu mô hình thống kê đã tính biến động mùa chưa."
+    },
+    {
+      "id": "d-43",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Học thuật Part 4",
+      "sentence": "Glacial meltwater alters salinity levels, thereby disrupting deep-ocean circulation patterns.",
+      "meaningVi": "Nước băng tan làm biến đổi độ mặn, qua đó phá vỡ các dòng tuần hoàn đại dương sâu."
+    },
+    {
+      "id": "d-44",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy số nhiều -s",
+      "sentence": "Microplastics ingested by filter-feeding organisms accumulate steadily up the marine food web.",
+      "meaningVi": "Vi nhựa bị sinh vật lọc nước nuốt vào tích tụ dần lên chuỗi thức ăn biển."
+    },
+    {
+      "id": "d-45",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy phủ định ngầm",
+      "sentence": "Seldom did medieval scribes attribute architectural innovations to individual master masons.",
+      "meaningVi": "Hiếm khi người chép sử thời trung cổ quy công trình kiến trúc đột phá cho từng thợ cả riêng lẻ."
+    },
+    {
+      "id": "d-46",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Từ chuyển ý",
+      "sentence": "Suburban rail expansion alleviated highway bottlenecks; nonetheless, inner-city parking remained scarce.",
+      "meaningVi": "Mở rộng đường sắt ngoại ô giảm nghẽn cao tốc; tuy vậy chỗ đỗ nội đô vẫn khan hiếm."
+    },
+    {
+      "id": "d-47",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Bẫy đuôi -ed",
+      "sentence": "Submerged timber pilings survived intact because oxygen-poor silt prevented bacterial decay.",
+      "meaningVi": "Cọc gỗ ngâm nước tồn tại nguyên vẹn vì lớp bùn thiếu oxy ngăn vi khuẩn phân hủy."
+    },
+    {
+      "id": "d-48",
+      "track": "8.0",
+      "section": "Listening Part 4",
+      "trapFocus": "Học thuật Part 4",
+      "sentence": "Economists caution that deregulating essential utilities can inadvertently entrench regional disparities.",
+      "meaningVi": "Nhà kinh tế cảnh báo bãi bỏ kiểm soát dịch vụ thiết yếu có thể vô tình khoét sâu chênh lệch vùng."
+    }
+  ],
+  "writing": [
+    {
+      "id": "wp-1",
+      "track": "6.5",
+      "mode": "paragraph_90",
+      "topic": "Technology & AI",
+      "title": "Body 90 · AI & Tự động hóa",
+      "prompt": "Automation and AI are replacing many manual jobs. Write ONE body paragraph (80–100 words) explaining one major benefit of this trend.",
+      "outlineHint": "KHUNG 4 CÂU (Topic -> Explain -> Example -> Result):\n1. Topic: One primary advantage of automation is higher workplace productivity.\n2. Explain: Machines perform repetitive tasks accurately without fatigue.\n3. Example: In modern factories, robotic arms assemble components faster.\n4. Result: Workers can shift to creative or supervisory roles.",
+      "targetWords": 90,
+      "targetVocab": [
+        "play a pivotal role in",
+        "boost workplace productivity",
+        "render manual labor obsolete"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-2",
+      "track": "6.5",
+      "mode": "paragraph_90",
+      "topic": "Transport",
+      "title": "Body 90 · Giao thông công cộng",
+      "prompt": "Traffic congestion is worsening in major cities. Write ONE body paragraph (80–100 words) proposing one practical solution.",
+      "outlineHint": "KHUNG 4 CÂU:\n1. Topic: Subsidizing reliable public transit is an effective way to ease congestion.\n2. Explain: Affordable metros and buses persuade drivers to leave cars at home.\n3. Example: Dedicated bus lanes ensure predictable rush-hour commutes.\n4. Result: Urban roads become cleaner and carbon emissions drop.",
+      "targetWords": 90,
+      "targetVocab": [
+        "ease traffic congestion",
+        "subsidize public transit",
+        "curb carbon emissions"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-3",
+      "track": "6.5",
+      "mode": "paragraph_90",
+      "topic": "Health",
+      "title": "Body 90 · Lối sống ít vận động",
+      "prompt": "Many office workers sit for long hours every day. Write ONE body paragraph (80–100 words) explaining one serious consequence for health.",
+      "outlineHint": "KHUNG 4 CÂU:\n1. Topic: Adopting a sedentary lifestyle significantly harms physical and mental health.\n2. Explain: Prolonged sitting slows metabolism and weakens cardiovascular fitness.\n3. Example: Desk workers who rarely exercise face higher risks of chronic illnesses.\n4. Result: Healthcare costs rise and workplace productivity declines.",
+      "targetWords": 90,
+      "targetVocab": [
+        "adopt a sedentary lifestyle",
+        "prevent chronic illnesses",
+        "strain public healthcare systems"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-4",
+      "track": "6.5",
+      "mode": "task1",
+      "topic": "Technology & AI",
+      "title": "Task 1 · Line Graph (Internet Usage)",
+      "prompt": "The line graph shows the percentage of households with high-speed internet in Vietnam, Thailand, and Malaysia from 2015 to 2025. Summarize the main features and make comparisons where relevant. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 LINE GRAPH:\n• Intro: Paraphrase đề + timeframe (2015–2025).\n• Overview: Nêu 2 ý lớn (tất cả đều tăng mạnh; Malaysia cao nhất cuối kỳ, Việt Nam tăng nhanh nhất). KHÔNG chèn số liệu vào Overview.\n• Body 1: Số liệu khởi điểm 2015 & tốc độ tăng giai đoạn đầu.\n• Body 2: Mốc giao cắt/bứt phá & số liệu 2025.",
+      "targetWords": 150,
+      "targetVocab": [
+        "bridge the digital divide",
+        "dramatic upward trend",
+        "outpace"
+      ],
+      "chartSpecJson": "{\"type\":\"line\",\"title\":\"Households with High-Speed Internet (2015–2025)\",\"unit\":\"% of households\",\"labels\":[\"2015\",\"2017\",\"2019\",\"2021\",\"2023\",\"2025\"],\"series\":[{\"name\":\"Malaysia\",\"values\":[52,61,72,81,88,93]},{\"name\":\"Vietnam\",\"values\":[28,39,54,70,82,89]},{\"name\":\"Thailand\",\"values\":[36,44,53,64,73,80]}]}"
+    },
+    {
+      "id": "wp-5",
+      "track": "6.5",
+      "mode": "task1",
+      "topic": "Environment",
+      "title": "Task 1 · Bar Chart (Energy Sources)",
+      "prompt": "The bar chart compares electricity generation by source (coal, hydro, solar, wind) in a Southeast Asian country in 2010 and 2025. Summarize the main features and make comparisons. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 BAR CHART:\n• Intro: The bar chart compares electricity output across four sources...\n• Overview: Fossil fuel reliance fell slightly while solar and wind surged.\n• Body 1: Coal & hydro figures (dominant share).\n• Body 2: Renewable expansion (solar & wind) and remaining gap.",
+      "targetWords": 150,
+      "targetVocab": [
+        "transition to renewable energy",
+        "curb carbon emissions",
+        "account for"
+      ],
+      "chartSpecJson": "{\"type\":\"bar\",\"title\":\"Electricity Generation by Source (2010 vs 2025)\",\"unit\":\"% of total output\",\"labels\":[\"Coal\",\"Hydro\",\"Solar\",\"Wind\"],\"series\":[{\"name\":\"2010\",\"values\":[54,36,4,6]},{\"name\":\"2025\",\"values\":[36,29,21,14]}]}"
+    },
+    {
+      "id": "wp-6",
+      "track": "6.5",
+      "mode": "task1",
+      "topic": "Economy",
+      "title": "Task 1 · Pie Charts (Household Spending)",
+      "prompt": "The two pie charts illustrate average monthly household expenditure across five categories (housing, food, transport, education, leisure) in 2005 and 2025. Summarize the main features. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 PIE CHART:\n• Intro: Paraphrase the two pie charts.\n• Overview: Housing remained the largest share; education expanded while food declined proportionally.\n• Body 1: Dominant categories (housing, food).\n• Body 2: Shifting categories (education, transport, leisure).",
+      "targetWords": 150,
+      "targetVocab": [
+        "cope with rising living costs",
+        "constitute the largest share",
+        "proportionally"
+      ],
+      "chartSpecJson": "{\"type\":\"pie\",\"title\":\"Average Monthly Household Expenditure (2005 vs 2025)\",\"charts\":[{\"label\":\"2005\",\"slices\":[{\"name\":\"Housing\",\"value\":28},{\"name\":\"Food\",\"value\":32},{\"name\":\"Transport\",\"value\":16},{\"name\":\"Education\",\"value\":10},{\"name\":\"Leisure\",\"value\":14}]},{\"label\":\"2025\",\"slices\":[{\"name\":\"Housing\",\"value\":36},{\"name\":\"Food\",\"value\":22},{\"name\":\"Transport\",\"value\":14},{\"name\":\"Education\",\"value\":18},{\"name\":\"Leisure\",\"value\":10}]}]}"
+    },
+    {
+      "id": "wp-7",
+      "track": "6.5",
+      "mode": "task1",
+      "topic": "Environment",
+      "title": "Task 1 · Process (Plastic Recycling)",
+      "prompt": "The diagram illustrates the stages involved in recycling plastic bottles into new consumer products. Summarize the process by describing the main stages. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 PROCESS:\n• Intro: The diagram depicts the cyclical process of recycling plastic bottles.\n• Overview: Nêu tổng số bước + điểm đầu (collection) và điểm cuối (new consumer items).\n• Body 1 (Bị động hiện tại đơn): Collected -> sorted -> compressed -> crushed into flakes.\n• Body 2: Washed -> melted into pellets -> molded into reusable goods.",
+      "targetWords": 150,
+      "targetVocab": [
+        "undergo several stages",
+        "subsequently",
+        "be transformed into"
+      ],
+      "chartSpecJson": "{\"type\":\"process\",\"title\":\"Plastic Bottle Recycling Cycle (6 Main Stages)\",\"cycle\":true,\"steps\":[{\"title\":\"1. Collection\",\"detail\":\"Used bottles placed in recycling bins\"},{\"title\":\"2. Sorting\",\"detail\":\"Separated by color & polymer type\"},{\"title\":\"3. Crushing\",\"detail\":\"Compressed & shredded into flakes\"},{\"title\":\"4. Washing\",\"detail\":\"Cleaned to remove labels & residue\"},{\"title\":\"5. Pelletizing\",\"detail\":\"Melted & formed into raw pellets\"},{\"title\":\"6. Manufacturing\",\"detail\":\"Molded into bottles & textiles\"}]}"
+    },
+    {
+      "id": "wp-8",
+      "track": "6.5",
+      "mode": "task2",
+      "topic": "Education",
+      "title": "Task 2 · Opinion (Useful vs Passion Subjects)",
+      "prompt": "Some people think university students should only study useful subjects like science and technology, while others believe they should study whatever they like. To what extent do you agree or disagree? (250+ words)",
+      "outlineHint": "KHUNG OPINION (5 DẠNG SIMON):\n• Intro: Paraphrase + Thesis nêu rõ mức độ đồng ý (partly agree / disagree).\n• Body 1: Lợi ích của nhóm ngành thực dụng (acquire practical skills, job demand).\n• Body 2: Giá trị của tự do chọn ngành theo đam mê (creativity, sustained motivation).\n• Conclusion: Khẳng định lại lập trường, không thêm ý mới.",
+      "targetWords": 250,
+      "targetVocab": [
+        "acquire practical skills",
+        "gain a competitive edge",
+        "bridge the gap between"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-9",
+      "track": "6.5",
+      "mode": "task2",
+      "topic": "Work",
+      "title": "Task 2 · Discussion (University vs Trade)",
+      "prompt": "Some people think school leavers should go to university, while others believe learning a practical trade is better. Discuss both views and give your own opinion. (250+ words)",
+      "outlineHint": "KHUNG DISCUSSION + OPINION:\n• Intro: Both university degrees and vocational trades offer distinct merits.\n• Body 1 (View A): University builds theoretical depth and analytical habits.\n• Body 2 (View B + Opinion): Trades offer faster employment and lower debt.\n• Conclusion: Restate balanced stance depending on learners' strengths.",
+      "targetWords": 250,
+      "targetVocab": [
+        "cultivate critical thinking",
+        "acquire practical skills",
+        "strike a work-life balance"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-10",
+      "track": "6.5",
+      "mode": "task2",
+      "topic": "Work",
+      "title": "Task 2 · Adv–Disadv (Remote Work)",
+      "prompt": "More companies allow employees to work from home several days a week. Do the advantages of this trend outweigh the disadvantages? (250+ words)",
+      "outlineHint": "KHUNG ADVANTAGES–DISADVANTAGES:\n• Intro: Hybrid work is spreading; overall advantages outweigh drawbacks.\n• Body 1 (Disadvantages): Isolation, blurred boundaries, slower mentoring.\n• Body 2 (Advantages): Zero commute, higher productivity, better work-life balance.\n• Conclusion: Net positive when companies set clear communication rules.",
+      "targetWords": 250,
+      "targetVocab": [
+        "strike a work-life balance",
+        "boost workplace productivity",
+        "take a toll on mental health"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-11",
+      "track": "6.5",
+      "mode": "task2",
+      "topic": "Urbanization",
+      "title": "Task 2 · Problem–Solution (Urban Pollution)",
+      "prompt": "Air pollution in large cities is becoming a serious threat to public health. What are the main causes of this problem, and what measures can be taken to tackle it? (250+ words)",
+      "outlineHint": "KHUNG PROBLEM–SOLUTION:\n• Intro: Acknowledge urban air pollution + outline causes and remedies.\n• Body 1 (Causes): Private vehicles + industrial emissions.\n• Body 2 (Solutions): Subsidize public transit + impose stricter factory regulations.\n• Conclusion: Coordinated regulation and transit investment can mitigate the crisis.",
+      "targetWords": 250,
+      "targetVocab": [
+        "curb carbon emissions",
+        "impose stricter regulations on",
+        "mitigate the impact of"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-12",
+      "track": "6.5",
+      "mode": "task2",
+      "topic": "Media",
+      "title": "Task 2 · Two-Part (News & Social Media)",
+      "prompt": "Many young people now get their news primarily from social media rather than traditional newspapers. Why is this happening, and is this a positive or negative development? (250+ words)",
+      "outlineHint": "KHUNG TWO-PART QUESTION:\n• Intro: Social feeds dominate youth news habits; explain causes and evaluate impact.\n• Body 1 (Why): Instant updates, mobile convenience, algorithmic curation.\n• Body 2 (Positive/Negative): Fast access vs risk of spreading misleading claims.\n• Conclusion: Mixed trend requiring users to verify information sources.",
+      "targetWords": 250,
+      "targetVocab": [
+        "verify information sources",
+        "spread misleading claims",
+        "shape public opinion"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-13",
+      "track": "8.0",
+      "mode": "paragraph_90",
+      "topic": "Technology & AI",
+      "title": "Body 90 C1 · Automation & Workforce",
+      "prompt": "Generative AI is reshaping white-collar professions. Write ONE tightly argued body paragraph (85–110 words) analyzing how governments should mitigate adverse repercussions.",
+      "outlineHint": "KHUNG BAND 8.0 (Claim -> Mechanism -> Concession -> Implication):\n1. Claim: Targeted reskilling subsidies are indispensable to mitigate the adverse repercussions of automation.\n2. Mechanism: By co-funding mid-career retraining, states equip displaced workers with transferable digital skills.\n3. Concession: While fiscal outlays may appear steep initially, prolonged structural unemployment proves far costlier.\n4. Implication: Consequently, proactive workforce policy bolsters long-term economic resilience.",
+      "targetWords": 90,
+      "targetVocab": [
+        "mitigate adverse repercussions",
+        "equip graduates with transferable skills",
+        "bolster economic resilience"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-14",
+      "track": "8.0",
+      "mode": "paragraph_90",
+      "topic": "Crime & Law",
+      "title": "Body 90 C1 · Youth Rehabilitation",
+      "prompt": "Some jurisdictions prioritize rehabilitation over punitive incarceration for first-time young offenders. Write ONE body paragraph (85–110 words) defending this approach.",
+      "outlineHint": "KHUNG BAND 8.0:\n1. Claim: Rehabilitative interventions address the root causes of juvenile delinquency far more effectively than custodial sentences.\n2. Explain: Vocational training and mentoring prevent marginalized youths from internalizing criminal networks.\n3. Nuance: Admittedly, serious violent crimes warrant strict deterrence; however, minor offenses rarely benefit from prison.\n4. Result: Lower recidivism rates ultimately yield tangible social and fiscal dividends.",
+      "targetWords": 90,
+      "targetVocab": [
+        "address root causes of delinquency",
+        "reduce recidivism rates",
+        "yield tangible dividends"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-15",
+      "track": "8.0",
+      "mode": "paragraph_90",
+      "topic": "Culture",
+      "title": "Body 90 C1 · Cultural Homogenization",
+      "prompt": "Global streaming platforms dominate local entertainment markets. Write ONE body paragraph (85–110 words) evaluating the threat to indigenous cultural expression.",
+      "outlineHint": "KHUNG BAND 8.0:\n1. Claim: Unchecked platform dominance can accelerate gradual cultural homogenization.\n2. Mechanism: Profit-driven algorithms prioritize globally marketable formulas over regionally specific storytelling.\n3. Concession: While cross-border streaming fosters intercultural dialogue, smaller linguistic traditions risk marginalization.\n4. Implication: Public arts funding therefore remains vital to safeguard intangible heritage.",
+      "targetWords": 90,
+      "targetVocab": [
+        "counter cultural homogenization",
+        "safeguard intangible heritage",
+        "foster intercultural dialogue"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-16",
+      "track": "8.0",
+      "mode": "task1",
+      "topic": "Economy",
+      "title": "Task 1 · Table (R&D Spending & Exports)",
+      "prompt": "The table compares research and development (R&D) expenditure (% of GDP), high-tech exports, and patent filings across five OECD nations in 2010 and 2024. Summarize the main features and make comparisons. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 TABLE (7.5–8.0 Pattern Grouping):\n• Intro: Paraphrase indicators + five nations + 2010–2024.\n• Overview: Universal growth in R&D intensity; strong correlation between R&D share and high-tech export performance.\n• Body 1: Top tier (countries exceeding 3% R&D) with multiples/ratios.\n• Body 2: Mid/lower tier catching up rapidly + notable outlier.",
+      "targetWords": 150,
+      "targetVocab": [
+        "outstrip",
+        "proportional correlation",
+        "roughly twofold"
+      ],
+      "chartSpecJson": "{\"type\":\"table\",\"title\":\"OECD R&D, High-Tech Exports & Patents (2010 vs 2024)\",\"headers\":[\"Country\",\"R&D (% GDP) 2010\",\"R&D (% GDP) 2024\",\"High-Tech Exports 2024 ($B)\",\"Patents / Million (2024)\"],\"rows\":[[\"South Korea\",\"3.3%\",\"4.9%\",\"$198B\",\"4,120\"],[\"Germany\",\"2.7%\",\"3.1%\",\"$242B\",\"1,850\"],[\"Japan\",\"3.1%\",\"3.4%\",\"$164B\",\"2,390\"],[\"France\",\"2.2%\",\"2.3%\",\"$118B\",\"1,110\"],[\"Spain\",\"1.3%\",\"1.5%\",\"$42B\",\"310\"]]}"
+    },
+    {
+      "id": "wp-17",
+      "track": "8.0",
+      "mode": "task1",
+      "topic": "Urbanization",
+      "title": "Task 1 · Map (Harbor District 2000 vs 2025)",
+      "prompt": "The two maps show transformations in the Northbridge Harbor district between 2000 and 2025 (warehouses converted to cultural venues, pedestrianized waterfront, light-rail link added). Summarize the main changes. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 MAP (8.0 Spatial Precision):\n• Intro: The maps depict the structural redevelopment of Northbridge Harbor.\n• Overview: Shift from heavy industrial warehousing to a pedestrian-friendly civic and transit hub.\n• Body 1 (Western/Waterfront zone): Demolition/repurposing of docks + green promenade.\n• Body 2 (Eastern/Inland zone): Light-rail corridor, mixed-use housing, preserved landmark.",
+      "targetWords": 150,
+      "targetVocab": [
+        "undergo sweeping redevelopment",
+        "repurposed into",
+        "pedestrianized promenade"
+      ],
+      "chartSpecJson": "{\"type\":\"map\",\"title\":\"Northbridge Harbor District (2000 vs 2025)\",\"panels\":[{\"label\":\"Year 2000\",\"zones\":[{\"pos\":\"NW\",\"name\":\"Harbor Docks\",\"kind\":\"water\"},{\"pos\":\"N\",\"name\":\"Cargo Pier\",\"kind\":\"water\"},{\"pos\":\"W\",\"name\":\"Warehouses\",\"kind\":\"built\"},{\"pos\":\"C\",\"name\":\"Factory Yard\",\"kind\":\"built\"},{\"pos\":\"E\",\"name\":\"Coal Depot\",\"kind\":\"built\"},{\"pos\":\"S\",\"name\":\"Highway & Parking\",\"kind\":\"transit\"}]},{\"label\":\"Year 2025\",\"zones\":[{\"pos\":\"NW\",\"name\":\"Marina & Ferry\",\"kind\":\"water\"},{\"pos\":\"N\",\"name\":\"Green Promenade\",\"kind\":\"green\"},{\"pos\":\"W\",\"name\":\"Art Museum\",\"kind\":\"built\"},{\"pos\":\"C\",\"name\":\"Civic Plaza & Park\",\"kind\":\"green\"},{\"pos\":\"E\",\"name\":\"Mixed Housing\",\"kind\":\"built\"},{\"pos\":\"S\",\"name\":\"Light-Rail Station\",\"kind\":\"transit\"}]}]}"
+    },
+    {
+      "id": "wp-18",
+      "track": "8.0",
+      "mode": "task1",
+      "topic": "Transport",
+      "title": "Task 1 · Mixed Line & Bar (Commuter Modal Shift)",
+      "prompt": "The line graph tracks daily private car trips (millions) while the bar chart shows rail, bus, and cycling shares in a European capital from 2012 to 2024 after congestion pricing was introduced. Summarize the main features. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 MIXED CHARTS:\n• Intro: Mention both charts separately in one cohesive sentence.\n• Overview: Car journeys fell steadily following pricing reform, mirrored by a marked modal shift toward rail and cycling.\n• Body 1: Line graph trajectory (peak, inflection point, decline).\n• Body 2: Bar chart breakdown comparing rail vs bus vs cycling shifts.",
+      "targetWords": 150,
+      "targetVocab": [
+        "incentivize modal shift",
+        "alleviate chronic congestion",
+        "coincide with"
+      ],
+      "chartSpecJson": "{\"type\":\"mixed\",\"title\":\"Private Car Trips vs Sustainable Mode Share (2012–2024)\",\"line\":{\"title\":\"Daily Private Car Trips (Millions)\",\"unit\":\"M trips/day\",\"labels\":[\"2012\",\"2015\",\"2018\",\"2021\",\"2024\"],\"series\":[{\"name\":\"Private Cars\",\"values\":[2.8,2.5,2.0,1.6,1.3]}]},\"bar\":{\"title\":\"Public & Active Transit Shares (%)\",\"unit\":\"% of trips\",\"labels\":[\"Rail\",\"Bus\",\"Cycling\"],\"series\":[{\"name\":\"2012\",\"values\":[24,18,5]},{\"name\":\"2024\",\"values\":[39,23,14]}]}}"
+    },
+    {
+      "id": "wp-19",
+      "track": "8.0",
+      "mode": "task1",
+      "topic": "Environment",
+      "title": "Task 1 · Process (Desalination & Brine Recovery)",
+      "prompt": "The diagram illustrates a closed-loop seawater desalination plant that extracts drinking water and recovers mineral salts from brine. Summarize the process by describing the main stages. (150+ words)",
+      "outlineHint": "KHUNG TASK 1 PROCESS (Passive + Participle Clauses):\n• Intro: The schematic outlines a closed-loop desalination and mineral-recovery cycle.\n• Overview: Multi-stage filtration separating potable water while repurposing residual brine.\n• Body 1: Intake, pre-filtration, high-pressure reverse osmosis.\n• Body 2: Remineralization for drinking supply + brine evaporation to recover industrial salts.",
+      "targetWords": 150,
+      "targetVocab": [
+        "channeled through",
+        "reverse-osmosis membrane",
+        "thereby minimizing waste"
+      ],
+      "chartSpecJson": "{\"type\":\"process\",\"title\":\"Closed-Loop Seawater Desalination & Mineral Recovery\",\"cycle\":false,\"steps\":[{\"title\":\"1. Seawater Intake\",\"detail\":\"Submerged screened pipe\"},{\"title\":\"2. Pre-Filtration\",\"detail\":\"Sand & micro-filters remove silt\"},{\"title\":\"3. Reverse Osmosis\",\"detail\":\"High-pressure semi-permeable membrane\"},{\"title\":\"4a. Remineralization\",\"detail\":\"Potable water supplied to city\"},{\"title\":\"4b. Brine Evaporation\",\"detail\":\"Solar & thermal crystallizer\"},{\"title\":\"5. Salt Recovery\",\"detail\":\"Purified NaCl & Mg extracted\"}]}"
+    },
+    {
+      "id": "wp-20",
+      "track": "8.0",
+      "mode": "task2",
+      "topic": "Globalization",
+      "title": "Task 2 C1 · Opinion (Nationalism vs Global Governance)",
+      "prompt": "Global challenges such as climate change and pandemics require binding international laws even if they limit national sovereignty. To what extent do you agree or disagree? (250+ words)",
+      "outlineHint": "KHUNG TASK 2 BAND 8.0 (Concession + Hedging):\n• Intro: Acknowledge sovereignty concerns; argue binding cooperation is indispensable to a considerable extent.\n• Body 1 (Concession + Rebuttal): Admittedly, domestic accountability matters; however, transboundary crises defy unilateral borders.\n• Body 2 (Core Argument): Binding standards prevent free-riding and catalyze shared R&D.\n• Conclusion: Qualified endorsement balancing democratic oversight with enforceable treaties.",
+      "targetWords": 250,
+      "targetVocab": [
+        "to a considerable extent",
+        "by no means a panacea",
+        "heighten economic interdependence"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-21",
+      "track": "8.0",
+      "mode": "task2",
+      "topic": "Education",
+      "title": "Task 2 C1 · Discussion (Testing vs Inquiry)",
+      "prompt": "Some educators argue that standardized national exams ensure fair comparison, whereas others contend they stifle independent inquiry. Discuss both views and give your own opinion. (250+ words)",
+      "outlineHint": "KHUNG TASK 2 BAND 8.0:\n• Intro: Standardized testing offers administrative benchmarks, yet excessive reliance undermines deeper learning.\n• Body 1 (View A): Objective comparability for university admissions across unequal regions.\n• Body 2 (View B + Opinion): Teaching to the test narrows curricula; hybrid portfolio + exam models strike a delicate balance.\n• Conclusion: Synthesize both approaches rather than binary rejection.",
+      "targetWords": 250,
+      "targetVocab": [
+        "overemphasis on standardized testing",
+        "cultivate independent inquiry",
+        "strike a delicate balance between"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-22",
+      "track": "8.0",
+      "mode": "task2",
+      "topic": "Economy",
+      "title": "Task 2 C1 · Adv–Disadv (Cashless Society)",
+      "prompt": "Many countries are rapidly transitioning toward completely cashless economies. Do the advantages of this shift outweigh the disadvantages? (250+ words)",
+      "outlineHint": "KHUNG TASK 2 BAND 8.0:\n• Intro: Digital payments boost transparency, yet full cash elimination carries exclusionary risks.\n• Body 1 (Drawbacks): Marginalizes elderly/unbanked citizens, heightens systemic cyber vulnerability.\n• Body 2 (Benefits): Curbs tax evasion, lowers transaction friction, aids monetary tracking.\n• Conclusion: Net advantageous only if offline/inclusive safeguards remain intact.",
+      "targetWords": 250,
+      "targetVocab": [
+        "exacerbate socioeconomic disparities",
+        "pose an unprecedented threat to",
+        "mitigate adverse repercussions"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-23",
+      "track": "8.0",
+      "mode": "task2",
+      "topic": "Urbanization",
+      "title": "Task 2 C1 · Problem–Solution (Housing Affordability)",
+      "prompt": "Housing affordability in major capitals has deteriorated sharply, pricing young professionals out of city centers. What structural causes explain this crisis, and what policies could address it? (250+ words)",
+      "outlineHint": "KHUNG TASK 2 BAND 8.0:\n• Intro: Escalating urban rents stem from supply rigidities and speculative capital.\n• Body 1 (Causes): Restrictive zoning, short-term tourist lets, lagging transit into suburbs.\n• Body 2 (Solutions): Upzoning near rail corridors, taxing vacant speculative units, subsidizing mixed-income stock.\n• Conclusion: Supply reform paired with transit investment restores equitable access.",
+      "targetWords": 250,
+      "targetVocab": [
+        "curb unregulated urban sprawl",
+        "allocate public funds judiciously",
+        "warrant immediate intervention"
+      ],
+      "chartSpecJson": ""
+    },
+    {
+      "id": "wp-24",
+      "track": "8.0",
+      "mode": "task2",
+      "topic": "Media",
+      "title": "Task 2 C1 · Two-Part (Algorithmic Feeds & Democracy)",
+      "prompt": "Algorithmic recommendation feeds increasingly dictate what citizens read and watch online. Why have platforms adopted these systems, and how can societies protect informed public debate? (250+ words)",
+      "outlineHint": "KHUNG TASK 2 BAND 8.0:\n• Intro: Engagement-maximizing algorithms drive ad revenue but fragment civic discourse.\n• Body 1 (Causes): Attention economy incentives reward outrage and confirmation bias.\n• Body 2 (Safeguards): Algorithmic transparency audits, public-interest journalism, mandatory media literacy.\n• Conclusion: Structural regulation plus civic education is essential.",
+      "targetWords": 250,
+      "targetVocab": [
+        "disseminate unverified narratives",
+        "cultivate media literacy",
+        "impose stringent regulations on"
+      ],
+      "chartSpecJson": ""
+    }
+  ],
+  "errorDrills": [
+    {
+      "id": "ed-65-1",
+      "track": "6.5",
+      "errorKey": "6.5:Everybody know",
+      "category": "Writing · Chia động từ",
+      "wrongText": "Everybody know",
+      "rightText": "Everybody knows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Chọn câu chia động từ đúng với đại từ bất định trong Writing Task 2:",
+      "options": [
+        "Everybody knows that regular reading improves vocabulary.",
+        "Everybody know that regular reading improve vocabulary.",
+        "Everybody are knowing that regular reading improves vocabulary.",
+        "Everybody knowing that regular reading improves vocabulary."
+      ],
+      "answer": "Everybody knows that regular reading improves vocabulary.",
+      "rationaleVi": "Đại từ bất định (everybody, everyone, someone, nobody) luôn đi với động từ chia số ít (-s/-es)."
+    },
+    {
+      "id": "ed-65-2",
+      "track": "6.5",
+      "errorKey": "6.5:Everybody know",
+      "category": "Writing · Chia động từ",
+      "wrongText": "Everybody know",
+      "rightText": "Everybody knows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "health",
+      "stem": "Hoàn thành câu mở đoạn về sức khỏe đúng ngữ pháp:",
+      "options": [
+        "Nobody denies that balanced nutrition prevents chronic illness.",
+        "Nobody deny that balanced nutrition prevent chronic illness.",
+        "Nobody are denying that balanced nutrition prevents chronic illness.",
+        "Nobody denying that balanced nutrition prevents chronic illness."
+      ],
+      "answer": "Nobody denies that balanced nutrition prevents chronic illness.",
+      "rationaleVi": "'Nobody' là chủ ngữ số ít → động từ phải chia 'denies' (không dùng 'deny')."
+    },
+    {
+      "id": "ed-65-3",
+      "track": "6.5",
+      "errorKey": "6.5:Everybody know",
+      "category": "Writing · Chia động từ",
+      "wrongText": "Everybody know",
+      "rightText": "Everybody knows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "technology",
+      "stem": "Chọn phương án chia động từ chuẩn với danh động từ làm chủ ngữ:",
+      "options": [
+        "Using smartphones before bed disrupts teenagers' sleep cycles.",
+        "Using smartphones before bed disrupt teenagers' sleep cycles.",
+        "Use smartphones before bed disrupts teenagers' sleep cycles.",
+        "Using smartphones before bed are disrupting teenagers' sleep cycles."
+      ],
+      "answer": "Using smartphones before bed disrupts teenagers' sleep cycles.",
+      "rationaleVi": "Cụm V-ing ('Using smartphones...') đóng vai chủ ngữ số ít → động từ chia 'disrupts'."
+    },
+    {
+      "id": "ed-65-4",
+      "track": "6.5",
+      "errorKey": "6.5:human have / Student need",
+      "category": "Writing · Danh từ đếm được",
+      "wrongText": "human have / Student need",
+      "rightText": "Humans need",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Chọn câu dùng đúng danh từ đếm được số nhiều trong IELTS Writing:",
+      "options": [
+        "Students need practical skills before entering the job market.",
+        "Student need practical skill before entering job market.",
+        "A students needs practical skills before entering the job market.",
+        "Student needs practical skill before entering the job market."
+      ],
+      "answer": "Students need practical skills before entering the job market.",
+      "rationaleVi": "Danh từ đếm được nói chung (Students, skills) phải ở dạng số nhiều; không bao giờ đứng trơ số ít không mạo từ."
+    },
+    {
+      "id": "ed-65-5",
+      "track": "6.5",
+      "errorKey": "6.5:human have / Student need",
+      "category": "Writing · Danh từ đếm được",
+      "wrongText": "human have / Student need",
+      "rightText": "Humans need",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Câu nào xử lý đúng danh từ đếm được khi nói khái quát về môi trường?",
+      "options": [
+        "Humans rely heavily on fossil fuels for daily transportation.",
+        "Human rely heavily on fossil fuel for daily transportation.",
+        "A human rely heavily on fossil fuels for daily transportation.",
+        "Humans relies heavily on fossil fuel for daily transportation."
+      ],
+      "answer": "Humans rely heavily on fossil fuels for daily transportation.",
+      "rationaleVi": "Dùng số nhiều 'Humans' + động từ nguyên thể 'rely' + 'fossil fuels'."
+    },
+    {
+      "id": "ed-65-6",
+      "track": "6.5",
+      "errorKey": "6.5:human have / Student need",
+      "category": "Writing · Danh từ đếm được",
+      "wrongText": "human have / Student need",
+      "rightText": "Humans need",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "work",
+      "stem": "Chọn câu đúng quy tắc danh từ đếm được trong chủ đề Công việc:",
+      "options": [
+        "Employees often face tight deadlines in competitive industries.",
+        "Employee often face tight deadline in competitive industry.",
+        "Employee often faces tight deadline in competitive industries.",
+        "Employees often faces tight deadlines in competitive industry."
+      ],
+      "answer": "Employees often face tight deadlines in competitive industries.",
+      "rationaleVi": "Các danh từ đếm được nói chung (Employees, deadlines, industries) đều chia số nhiều đồng bộ."
+    },
+    {
+      "id": "ed-65-7",
+      "track": "6.5",
+      "errorKey": "6.5:an new adult / an talent artist",
+      "category": "Writing · Mạo từ a/an",
+      "wrongText": "an new adult / an talent artist",
+      "rightText": "a new adult",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "culture",
+      "stem": "Chọn cụm mạo từ & tính từ chuẩn khi mô tả nghệ sĩ:",
+      "options": [
+        "A talented artist can inspire millions through visual storytelling.",
+        "An talent artist can inspire millions through visual storytelling.",
+        "An talented artist can inspire millions through visual storytelling.",
+        "Talented artist can inspire millions through visual storytelling."
+      ],
+      "answer": "A talented artist can inspire millions through visual storytelling.",
+      "rationaleVi": "'talented' bắt đầu bằng phụ âm /t/ → dùng 'A', và phải dùng tính từ 'talented' (không dùng danh từ 'talent')."
+    },
+    {
+      "id": "ed-65-8",
+      "track": "6.5",
+      "errorKey": "6.5:an new adult / an talent artist",
+      "category": "Writing · Mạo từ a/an",
+      "wrongText": "an new adult / an talent artist",
+      "rightText": "a new adult",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Chọn câu dùng đúng mạo từ a/an theo âm đầu của từ đứng ngay sau nó:",
+      "options": [
+        "Attending a university abroad is a useful step for young adults.",
+        "Attending an university abroad is an useful step for young adults.",
+        "Attending a university abroad is an useful step for young adults.",
+        "Attending an university abroad is a useful step for young adults."
+      ],
+      "answer": "Attending a university abroad is a useful step for young adults.",
+      "rationaleVi": "'university' và 'useful' phát âm bắt đầu bằng âm /j/ (phụ âm) → đều dùng 'a', không dùng 'an'!"
+    },
+    {
+      "id": "ed-65-9",
+      "track": "6.5",
+      "errorKey": "6.5:an new adult / an talent artist",
+      "category": "Writing · Mạo từ a/an",
+      "wrongText": "an new adult / an talent artist",
+      "rightText": "a new adult",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "urban",
+      "stem": "Chọn câu dùng đúng mạo từ với danh từ bắt đầu bằng âm câm / nguyên âm:",
+      "options": [
+        "An honest review helps consumers make an informed decision.",
+        "A honest review helps consumers make a informed decision.",
+        "An honest review helps consumers make a informed decision.",
+        "A honest review helps consumers make an informed decision."
+      ],
+      "answer": "An honest review helps consumers make an informed decision.",
+      "rationaleVi": "'honest' (h câm, âm /ɒ/) và 'informed' (/ɪ/) đều bắt đầu bằng nguyên âm → dùng 'An'."
+    },
+    {
+      "id": "ed-65-10",
+      "track": "6.5",
+      "errorKey": "6.5:a good change to develop",
+      "category": "Writing · Nhầm từ",
+      "wrongText": "a good change to develop",
+      "rightText": "a good chance to develop",
+      "drillMode": "TYPING",
+      "contextTag": "education",
+      "stem": "Studying abroad gives young people a good ________ to develop independence. (điền 1 từ: cơ hội)",
+      "options": [],
+      "answer": "chance",
+      "rationaleVi": "chance = cơ hội (a good chance to do sth); change = sự thay đổi."
+    },
+    {
+      "id": "ed-65-11",
+      "track": "6.5",
+      "errorKey": "6.5:a good change to develop",
+      "category": "Writing · Nhầm từ",
+      "wrongText": "a good change to develop",
+      "rightText": "a good chance to develop",
+      "drillMode": "TYPING",
+      "contextTag": "work",
+      "stem": "Internships offer graduates a valuable ________ to gain hands-on experience. (điền 1 từ: cơ hội)",
+      "options": [],
+      "answer": "chance",
+      "rationaleVi": "Collocation chuẩn: 'a valuable chance to...' (cơ hội quý giá để...)."
+    },
+    {
+      "id": "ed-65-12",
+      "track": "6.5",
+      "errorKey": "6.5:a good change to develop",
+      "category": "Writing · Nhầm từ",
+      "wrongText": "a good change to develop",
+      "rightText": "a good chance to develop",
+      "drillMode": "TYPING",
+      "contextTag": "urban",
+      "stem": "Remote work brought a dramatic ________ in how companies design office spaces. (điền 1 từ: sự thay đổi)",
+      "options": [],
+      "answer": "change",
+      "rationaleVi": "Ở đây mang nghĩa 'sự thay đổi lớn' (a dramatic change in...) → dùng 'change'."
+    },
+    {
+      "id": "ed-65-13",
+      "track": "6.5",
+      "errorKey": "6.5:can effect our lives",
+      "category": "Writing · Effect/Affect",
+      "wrongText": "can effect our lives",
+      "rightText": "can affect our lives",
+      "drillMode": "TYPING",
+      "contextTag": "health",
+      "stem": "Excessive screen time can seriously ________ teenagers' sleep quality. (điền 1 động từ: tác động)",
+      "options": [],
+      "answer": "affect",
+      "rationaleVi": "Sau 'can' cần ĐỘNG TỪ → dùng 'affect' (tác động); 'effect' là danh từ."
+    },
+    {
+      "id": "ed-65-14",
+      "track": "6.5",
+      "errorKey": "6.5:can effect our lives",
+      "category": "Writing · Effect/Affect",
+      "wrongText": "can effect our lives",
+      "rightText": "can affect our lives",
+      "drillMode": "TYPING",
+      "contextTag": "environment",
+      "stem": "Plastic pollution has a devastating ________ on marine wildlife. (điền 1 danh từ: tác động)",
+      "options": [],
+      "answer": "effect",
+      "rationaleVi": "Sau mạo từ + tính từ ('a devastating...') cần DANH TỪ → dùng 'effect' (have an effect on)."
+    },
+    {
+      "id": "ed-65-15",
+      "track": "6.5",
+      "errorKey": "6.5:can effect our lives",
+      "category": "Writing · Effect/Affect",
+      "wrongText": "can effect our lives",
+      "rightText": "can affect our lives",
+      "drillMode": "TYPING",
+      "contextTag": "economy",
+      "stem": "Rising inflation will inevitably ________ low-income households first. (điền 1 động từ: ảnh hưởng)",
+      "options": [],
+      "answer": "affect",
+      "rationaleVi": "Sau trợ động từ 'will' cần ĐỘNG TỪ → 'affect'."
+    },
+    {
+      "id": "ed-65-16",
+      "track": "6.5",
+      "errorKey": "6.5:harmfully effects",
+      "category": "Writing · Từ loại",
+      "wrongText": "harmfully effects",
+      "rightText": "harmful effects",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Chọn cụm từ loại chuẩn (Tính từ + Danh từ) về ô nhiễm:",
+      "options": [
+        "Air pollution has harmful effects on children's respiratory health.",
+        "Air pollution has harmfully effects on children's respiratory health.",
+        "Air pollution has harm effects on children's respiratory health.",
+        "Air pollution has harmful affect on children's respiratory health."
+      ],
+      "answer": "Air pollution has harmful effects on children's respiratory health.",
+      "rationaleVi": "Trước danh từ 'effects' phải dùng tính từ 'harmful', tuyệt đối không dùng trạng từ 'harmfully'."
+    },
+    {
+      "id": "ed-65-17",
+      "track": "6.5",
+      "errorKey": "6.5:harmfully effects",
+      "category": "Writing · Từ loại",
+      "wrongText": "harmfully effects",
+      "rightText": "harmful effects",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "media",
+      "stem": "Chọn câu dùng đúng từ loại khi chuyển ý (In addition vs additionally):",
+      "options": [
+        "In addition, strict age checks can protect teenagers online.",
+        "In additionally, strict age checks can protect teenagers online.",
+        "Additionally to that, strict age checks can protect teenagers online.",
+        "In additional, strict age checks can protect teenagers online."
+      ],
+      "answer": "In addition, strict age checks can protect teenagers online.",
+      "rationaleVi": "Dùng 'In addition,' hoặc 'Additionally,' — KHÔNG ghép sai thành 'In additionally'."
+    },
+    {
+      "id": "ed-65-18",
+      "track": "6.5",
+      "errorKey": "6.5:harmfully effects",
+      "category": "Writing · Từ loại",
+      "wrongText": "harmfully effects",
+      "rightText": "harmful effects",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "economy",
+      "stem": "Chọn câu dùng đúng cặp Động từ + Trạng từ bổ nghĩa:",
+      "options": [
+        "Targeted subsidies can boost local businesses significantly.",
+        "Targeted subsidies can boost local businesses significant.",
+        "Targeted subsidies can significant boost local businesses.",
+        "Targeted subsidies can significance boost local businesses."
+      ],
+      "answer": "Targeted subsidies can boost local businesses significantly.",
+      "rationaleVi": "Bổ nghĩa cho động từ 'boost' phải dùng trạng từ 'significantly'."
+    },
+    {
+      "id": "ed-65-19",
+      "track": "6.5",
+      "errorKey": "6.5:...students, they are...",
+      "category": "Writing · Comma splice",
+      "wrongText": "...students, they are...",
+      "rightText": "...students, as they are...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Câu nào KHÔNG mắc lỗi Comma Splice (nối 2 mệnh đề độc lập bằng dấu phẩy)?",
+      "options": [
+        "Many students work part-time, as they need extra income for tuition.",
+        "Many students work part-time, they need extra income for tuition.",
+        "Many students work part-time, however, they still earn high grades.",
+        "Many students work part-time, therefore they learn time management."
+      ],
+      "answer": "Many students work part-time, as they need extra income for tuition.",
+      "rationaleVi": "'however' và 'therefore' KHÔNG nối được 2 mệnh đề bằng dấu phẩy; phải dùng liên từ ('as', 'because') hoặc chấm phẩy ';'."
+    },
+    {
+      "id": "ed-65-20",
+      "track": "6.5",
+      "errorKey": "6.5:...students, they are...",
+      "category": "Writing · Comma splice",
+      "wrongText": "...students, they are...",
+      "rightText": "...students, as they are...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "transport",
+      "stem": "Sửa lỗi Comma Splice trong câu về giao thông đô thị:",
+      "options": [
+        "Traffic congestion wastes valuable hours; consequently, public rail must expand.",
+        "Traffic congestion wastes valuable hours, consequently, public rail must expand.",
+        "Traffic congestion wastes valuable hours, it harms air quality.",
+        "Traffic congestion wastes valuable hours, moreover it increases fuel costs."
+      ],
+      "answer": "Traffic congestion wastes valuable hours; consequently, public rail must expand.",
+      "rationaleVi": "Trước trạng từ liên kết 'consequently / however / moreover' phải dùng dấu chấm phẩy ';' hoặc tách câu mới."
+    },
+    {
+      "id": "ed-65-21",
+      "track": "6.5",
+      "errorKey": "6.5:...students, they are...",
+      "category": "Writing · Comma splice",
+      "wrongText": "...students, they are...",
+      "rightText": "...students, as they are...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "technology",
+      "stem": "Chọn câu nối 2 mệnh đề hoàn chỉnh đúng ngữ pháp:",
+      "options": [
+        "Online platforms save commuting time, yet they cannot replace live teamwork.",
+        "Online platforms save commuting time, they cannot replace live teamwork.",
+        "Online platforms save commuting time, nevertheless they lack face-to-face warmth.",
+        "Online platforms save commuting time, thus employees feel isolated."
+      ],
+      "answer": "Online platforms save commuting time, yet they cannot replace live teamwork.",
+      "rationaleVi": "Dùng liên từ kết hợp FANBOYS ('and, but, yet, so') sau dấu phẩy để nối 2 mệnh đề độc lập."
+    },
+    {
+      "id": "ed-65-22",
+      "track": "6.5",
+      "errorKey": "6.5:Firstly, positive point about students...",
+      "category": "Writing · Câu cụt",
+      "wrongText": "Firstly, positive point about students...",
+      "rightText": "One advantage is that students...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Chọn câu hoàn chỉnh (có đủ Chủ ngữ + Động từ chính), tránh lỗi Câu cụt (Fragment):",
+      "options": [
+        "One clear advantage is that gap-year students develop greater maturity.",
+        "Firstly, a positive point about gap-year students who learn maturity.",
+        "Because gap-year students working abroad and gaining independence.",
+        "For example, learning a new language while traveling alone."
+      ],
+      "answer": "One clear advantage is that gap-year students develop greater maturity.",
+      "rationaleVi": "Mỗi câu phải có ít nhất 1 mệnh đề chính đủ Chủ ngữ + Động từ chia thì (không để 'Because...' hay cụm danh từ đứng trơ)."
+    },
+    {
+      "id": "ed-65-23",
+      "track": "6.5",
+      "errorKey": "6.5:Firstly, positive point about students...",
+      "category": "Writing · Câu cụt",
+      "wrongText": "Firstly, positive point about students...",
+      "rightText": "One advantage is that students...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Phương án nào KHÔNG bị lỗi câu cụt (Sentence Fragment)?",
+      "options": [
+        "Although solar panels require high upfront costs, they cut bills long-term.",
+        "Although solar panels requiring high upfront costs and maintenance.",
+        "Such as installing solar panels on public school rooftops.",
+        "Which significantly reduces household electricity bills over ten years."
+      ],
+      "answer": "Although solar panels require high upfront costs, they cut bills long-term.",
+      "rationaleVi": "Mệnh đề phụ ('Although...', 'Which...', 'Such as...') đứng một mình là câu cụt → phải nối với mệnh đề chính."
+    },
+    {
+      "id": "ed-65-24",
+      "track": "6.5",
+      "errorKey": "6.5:Firstly, positive point about students...",
+      "category": "Writing · Câu cụt",
+      "wrongText": "Firstly, positive point about students...",
+      "rightText": "One advantage is that students...",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "work",
+      "stem": "Chọn câu topic sentence đầy đủ cấu trúc ngữ pháp:",
+      "options": [
+        "Flexible scheduling helps working parents balance career and family duties.",
+        "Flexible scheduling which helps working parents with family duties.",
+        "Working from home with flexible hours and lower stress.",
+        "In order to help working parents balance their career and family duties."
+      ],
+      "answer": "Flexible scheduling helps working parents balance career and family duties.",
+      "rationaleVi": "Mệnh đề có 'which...' hoặc 'In order to...' đứng một mình thiếu động từ chính của câu."
+    },
+    {
+      "id": "ed-65-25",
+      "track": "6.5",
+      "errorKey": "6.5:Bỏ qua từ tuyệt đối every/all/only",
+      "category": "Reading · T/F/NG",
+      "wrongText": "Bỏ qua từ tuyệt đối every/all/only",
+      "rightText": "Soi kỹ từ tuyệt đối",
+      "drillMode": "MINI_CASE",
+      "contextTag": "urban",
+      "stem": "Passage: \"Following the 2018 tram expansion, most inner-city districts recorded lower car usage, though several outer suburbs saw little change.\"\nClaim: \"Every district in the city experienced a drop in car usage after 2018.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "Bài đọc ghi 'most' (phần lớn) và 'several outer suburbs saw little change' → mâu thuẫn trực tiếp với từ tuyệt đối 'Every' → FALSE."
+    },
+    {
+      "id": "ed-65-26",
+      "track": "6.5",
+      "errorKey": "6.5:Bỏ qua từ tuyệt đối every/all/only",
+      "category": "Reading · T/F/NG",
+      "wrongText": "Bỏ qua từ tuyệt đối every/all/only",
+      "rightText": "Soi kỹ từ tuyệt đối",
+      "drillMode": "MINI_CASE",
+      "contextTag": "technology",
+      "stem": "Passage: \"Solar-powered desalination provides fresh water for coastal farms and is also used by emergency clinics.\"\nClaim: \"Solar-powered desalination is used only for agricultural irrigation.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "Bài đọc nêu còn dùng cho 'emergency clinics' → bác bỏ trực tiếp từ tuyệt đối 'only' → FALSE."
+    },
+    {
+      "id": "ed-65-27",
+      "track": "6.5",
+      "errorKey": "6.5:Bỏ qua từ tuyệt đối every/all/only",
+      "category": "Reading · T/F/NG",
+      "wrongText": "Bỏ qua từ tuyệt đối every/all/only",
+      "rightText": "Soi kỹ từ tuyệt đối",
+      "drillMode": "MINI_CASE",
+      "contextTag": "culture",
+      "stem": "Passage: \"Traditional silk weavers in the valley pass down dyeing techniques orally within family workshops.\"\nClaim: \"All silk weavers in the country learn dyeing through written manuals.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "'pass down orally' (truyền miệng) trái ngược với 'written manuals' → FALSE."
+    },
+    {
+      "id": "ed-65-28",
+      "track": "6.5",
+      "errorKey": "6.5:Nhầm were delivering ↔ introduce",
+      "category": "Reading · Paraphrase",
+      "wrongText": "Nhầm were delivering ↔ introduce",
+      "rightText": "Soi nghĩa đối lập thật",
+      "drillMode": "MINI_CASE",
+      "contextTag": "transport",
+      "stem": "Passage: \"Electric buses were already delivering passengers across the downtown loop two years before the mayor's green-transit bill took effect.\"\nClaim: \"Electric buses were first introduced to downtown routes by the mayor's green-transit bill.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "Xe buýt điện đã chạy ('were already delivering') 2 năm TRƯỚC khi đạo luật có hiệu lực → không phải do đạo luật mới đưa vào → FALSE."
+    },
+    {
+      "id": "ed-65-29",
+      "track": "6.5",
+      "errorKey": "6.5:Nhầm were delivering ↔ introduce",
+      "category": "Reading · Paraphrase",
+      "wrongText": "Nhầm were delivering ↔ introduce",
+      "rightText": "Soi nghĩa đối lập thật",
+      "drillMode": "MINI_CASE",
+      "contextTag": "health",
+      "stem": "Passage: \"Hospital admissions for seasonal flu declined slightly last winter, yet clinic waiting times remained unchanged.\"\nClaim: \"Patients experienced shorter waiting times at clinics last winter.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "Đừng bị lừa bởi 'declined slightly' của ca nhập viện; câu hỏi hỏi 'waiting times' mà bài ghi 'remained unchanged' → FALSE."
+    },
+    {
+      "id": "ed-65-30",
+      "track": "6.5",
+      "errorKey": "6.5:Nhầm were delivering ↔ introduce",
+      "category": "Reading · Paraphrase",
+      "wrongText": "Nhầm were delivering ↔ introduce",
+      "rightText": "Soi nghĩa đối lập thật",
+      "drillMode": "MINI_CASE",
+      "contextTag": "education",
+      "stem": "Passage: \"The university waived library late fees in 2023 to encourage students to return overdue books.\"\nClaim: \"The policy led to a sharp increase in book donations from alumni.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "NOT GIVEN",
+      "rationaleVi": "Bài chỉ nói mục đích khuyến khích trả sách quá hạn, hoàn toàn không nhắc tới 'book donations from alumni' → NOT GIVEN."
+    },
+    {
+      "id": "ed-80-1",
+      "track": "8.0",
+      "errorKey": "8.0:All people will definitely cause",
+      "category": "Writing · Thiếu Hedging",
+      "wrongText": "All people will definitely cause",
+      "rightText": "Many people tend to cause",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "technology",
+      "stem": "Chọn câu sử dụng Hedging học thuật Band 8.0 (tránh khẳng định tuyệt đối):",
+      "options": [
+        "Prolonged screen exposure tends to disrupt adolescents' sleep patterns.",
+        "All teenagers will definitely suffer severe insomnia from using phones.",
+        "Smartphones always destroy every student's academic performance completely.",
+        "Social media proves without a doubt that young people never read books."
+      ],
+      "answer": "Prolonged screen exposure tends to disrupt adolescents' sleep patterns.",
+      "rationaleVi": "Dùng 'tends to', 'arguably', 'to a considerable extent' thay cho 'all / always / definitely' để đạt chuẩn Band 8.0."
+    },
+    {
+      "id": "ed-80-2",
+      "track": "8.0",
+      "errorKey": "8.0:All people will definitely cause",
+      "category": "Writing · Thiếu Hedging",
+      "wrongText": "All people will definitely cause",
+      "rightText": "Many people tend to cause",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "economy",
+      "stem": "Phương án nào thể hiện lập luận có chừng mực (Academic Hedging)?",
+      "options": [
+        "Higher minimum wages may, to some extent, incentivize workforce retention.",
+        "Raising minimum wages will certainly bankrupt every small business overnight.",
+        "Every employer always fires staff whenever wages increase slightly.",
+        "Higher wages guarantee total economic prosperity in all countries."
+      ],
+      "answer": "Higher minimum wages may, to some extent, incentivize workforce retention.",
+      "rationaleVi": "Kết hợp 'may' + 'to some extent' giúp lập luận khách quan, tránh lỗi over-generalization."
+    },
+    {
+      "id": "ed-80-3",
+      "track": "8.0",
+      "errorKey": "8.0:All people will definitely cause",
+      "category": "Writing · Thiếu Hedging",
+      "wrongText": "All people will definitely cause",
+      "rightText": "Many people tend to cause",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Chọn câu viết lại đạt chuẩn Hedging Band 8.0:",
+      "options": [
+        "Congestion pricing is arguably an effective tool, though by no means a panacea.",
+        "Congestion pricing completely solves traffic pollution in every city forever.",
+        "No commuter will ever drive a car again once congestion fees begin.",
+        "Public transport always eliminates air pollution immediately without exception."
+      ],
+      "answer": "Congestion pricing is arguably an effective tool, though by no means a panacea.",
+      "rationaleVi": "Cụm 'arguably' + 'by no means a panacea' thể hiện tư duy phản biện sắc sảo Band 8.0."
+    },
+    {
+      "id": "ed-80-4",
+      "track": "8.0",
+      "errorKey": "8.0:Firstly, Moreover, In conclusion",
+      "category": "Writing · Linker máy móc",
+      "wrongText": "Firstly, Moreover, In conclusion",
+      "rightText": "This disparity shows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Thay linker máy móc ('Moreover') bằng Semantic Referencing (liên kết mạch ý tự nhiên):",
+      "options": [
+        "Sentence 1: Rural schools often lack broadband access. Sentence 2: This infrastructural deficit inevitably widens the attainment gap.",
+        "Sentence 1: Rural schools often lack broadband access. Sentence 2: Moreover, it is bad for students.",
+        "Sentence 1: Rural schools often lack broadband access. Sentence 2: Secondly, students cannot study well.",
+        "Sentence 1: Rural schools often lack broadband access. Sentence 2: Besides that, broadband is expensive."
+      ],
+      "answer": "Sentence 1: Rural schools often lack broadband access. Sentence 2: This infrastructural deficit inevitably widens the attainment gap.",
+      "rationaleVi": "Dùng 'This + danh từ tóm tắt (This infrastructural deficit)' đạt điểm CC 8.0 cao hơn hẳn 'Firstly / Moreover'."
+    },
+    {
+      "id": "ed-80-5",
+      "track": "8.0",
+      "errorKey": "8.0:Firstly, Moreover, In conclusion",
+      "category": "Writing · Linker máy móc",
+      "wrongText": "Firstly, Moreover, In conclusion",
+      "rightText": "This disparity shows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "urban",
+      "stem": "Chọn câu nối ý mượt bằng đại từ chỉ định + danh từ học thuật:",
+      "options": [
+        "Sentence 1: Housing costs outpace entry-level salaries. Sentence 2: Such affordability pressures force young workers into long commutes.",
+        "Sentence 1: Housing costs outpace entry-level salaries. Sentence 2: In addition to this, young workers commute far.",
+        "Sentence 1: Housing costs outpace entry-level salaries. Sentence 2: On the other hand, commuting is tiring.",
+        "Sentence 1: Housing costs outpace entry-level salaries. Sentence 2: Last but not least, traffic gets worse."
+      ],
+      "answer": "Sentence 1: Housing costs outpace entry-level salaries. Sentence 2: Such affordability pressures force young workers into long commutes.",
+      "rationaleVi": "'Such affordability pressures' gói trọn ý câu trước và đẩy mạch nhân–quả tự nhiên."
+    },
+    {
+      "id": "ed-80-6",
+      "track": "8.0",
+      "errorKey": "8.0:Firstly, Moreover, In conclusion",
+      "category": "Writing · Linker máy móc",
+      "wrongText": "Firstly, Moreover, In conclusion",
+      "rightText": "This disparity shows",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "work",
+      "stem": "Chọn cách chuyển đoạn Band 8.0 không lạm dụng 'In conclusion / Furthermore':",
+      "options": [
+        "Beyond immediate wage gains, autonomous work arrangements foster sustained intrinsic motivation.",
+        "Furthermore, another good point about autonomous work is motivation.",
+        "Secondly, motivation is also very important for workers.",
+        "What is more, workers feel happy when they have freedom."
+      ],
+      "answer": "Beyond immediate wage gains, autonomous work arrangements foster sustained intrinsic motivation.",
+      "rationaleVi": "Cấu trúc 'Beyond [ý đoạn trước], [ý đoạn mới]...' liên kết hai đoạn mượt mà ở Band 8.0."
+    },
+    {
+      "id": "ed-80-7",
+      "track": "8.0",
+      "errorKey": "8.0:make a research",
+      "category": "Writing · Collocation C1",
+      "wrongText": "make a research",
+      "rightText": "conduct empirical research",
+      "drillMode": "TYPING",
+      "contextTag": "education",
+      "stem": "Universities should ________ empirical research before overhauling national curricula. (điền 1 động từ C1 thay 'make')",
+      "options": [],
+      "answer": "conduct",
+      "rationaleVi": "Collocation chuẩn: 'conduct empirical research' (không dùng 'make a research'; research không đếm được)."
+    },
+    {
+      "id": "ed-80-8",
+      "track": "8.0",
+      "errorKey": "8.0:make a research",
+      "category": "Writing · Collocation C1",
+      "wrongText": "make a research",
+      "rightText": "conduct empirical research",
+      "drillMode": "TYPING",
+      "contextTag": "health",
+      "stem": "Independent institutes need to ________ longitudinal studies on preventive well-being. (điền 1 động từ C1)",
+      "options": [],
+      "answer": "conduct",
+      "rationaleVi": "'conduct longitudinal studies / trials' là collocation chuẩn học thuật Band 8.0."
+    },
+    {
+      "id": "ed-80-9",
+      "track": "8.0",
+      "errorKey": "8.0:make a research",
+      "category": "Writing · Collocation C1",
+      "wrongText": "make a research",
+      "rightText": "conduct empirical research",
+      "drillMode": "TYPING",
+      "contextTag": "environment",
+      "stem": "Governments must ________ stringent regulations on single-use industrial packaging. (điền 1 động từ: áp đặt)",
+      "options": [],
+      "answer": "impose",
+      "rationaleVi": "Collocation C1: 'impose stringent regulations on...' (áp đặt quy định nghiêm ngặt lên...)."
+    },
+    {
+      "id": "ed-80-10",
+      "track": "8.0",
+      "errorKey": "8.0:Technology only brings benefits",
+      "category": "Writing · Thiếu Concession",
+      "wrongText": "Technology only brings benefits",
+      "rightText": "Admittedly, technology has drawbacks; however, benefits prevail",
+      "drillMode": "MINI_CASE",
+      "contextTag": "technology",
+      "stem": "Prompt: \"To what extent do AI tools improve workplace efficiency?\"\nChọn câu mở thân bài có Nhượng bộ + Phản biện (Concession & Rebuttal) đạt Band 8.0:",
+      "options": [
+        "Admittedly, AI tools entail initial retraining costs; however, their long-term productivity dividends arguably prevail.",
+        "AI tools only bring huge benefits to every company and have zero disadvantages.",
+        "On one hand AI is good, on the other hand AI is bad, so both are equal.",
+        "AI tools are useful because employees finish tasks faster and save money."
+      ],
+      "answer": "Admittedly, AI tools entail initial retraining costs; however, their long-term productivity dividends arguably prevail.",
+      "rationaleVi": "Cấu trúc 'Admittedly..., however... arguably prevail' giúp Task Response sắc bén và cân bằng."
+    },
+    {
+      "id": "ed-80-11",
+      "track": "8.0",
+      "errorKey": "8.0:Technology only brings benefits",
+      "category": "Writing · Thiếu Concession",
+      "wrongText": "Technology only brings benefits",
+      "rightText": "Admittedly, technology has drawbacks; however, benefits prevail",
+      "drillMode": "MINI_CASE",
+      "contextTag": "globalization",
+      "stem": "Prompt: \"Does global trade benefit developing economies?\"\nChọn câu thể hiện sự nhượng bộ tinh tế thay vì nhìn 1 chiều:",
+      "options": [
+        "While unrestricted imports can undermine fledgling domestic industries, export integration generally catalyzes job creation.",
+        "Global trade always destroys local factories and never helps poor nations.",
+        "Every developing nation becomes rich quickly once tariffs are removed.",
+        "Global trade has many advantages and also some disadvantages for people."
+      ],
+      "answer": "While unrestricted imports can undermine fledgling domestic industries, export integration generally catalyzes job creation.",
+      "rationaleVi": "'While [mặt trái cụ thể], [mặt tích cực + hedging]' tránh khẳng định cực đoan."
+    },
+    {
+      "id": "ed-80-12",
+      "track": "8.0",
+      "errorKey": "8.0:Technology only brings benefits",
+      "category": "Writing · Thiếu Concession",
+      "wrongText": "Technology only brings benefits",
+      "rightText": "Admittedly, technology has drawbacks; however, benefits prevail",
+      "drillMode": "MINI_CASE",
+      "contextTag": "media",
+      "stem": "Prompt: \"Should governments regulate online news platforms?\"\nChọn câu phản biện đạt chuẩn Band 8.0:",
+      "options": [
+        "Granted, state oversight carries potential censorship risks; nonetheless, transparent accountability rules can curb misinformation.",
+        "Governments must censor every website immediately without worrying about free speech.",
+        "Online platforms should never follow any rules because freedom is absolute.",
+        "Fake news is a problem, so governments should stop it right now."
+      ],
+      "answer": "Granted, state oversight carries potential censorship risks; nonetheless, transparent accountability rules can curb misinformation.",
+      "rationaleVi": "'Granted..., nonetheless...' thừa nhận rủi ro hợp lý trước khi bảo vệ giải pháp cốt lõi."
+    },
+    {
+      "id": "ed-80-13",
+      "track": "8.0",
+      "errorKey": "8.0:Walking into the city, the pollution was severe.",
+      "category": "Writing · Dangling Participle",
+      "wrongText": "Walking into the city, the pollution was severe.",
+      "rightText": "Walking into the city, commuters saw severe pollution.",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "urban",
+      "stem": "Chọn câu KHÔNG mắc lỗi Dangling Participle (chủ ngữ sau dấu phẩy phải là người/vật thực hiện hành động đầu câu):",
+      "options": [
+        "Walking into the city center, commuters encountered severe exhaust fumes.",
+        "Walking into the city center, the exhaust fumes were overwhelming.",
+        "Walking into the city center, air pollution immediately worsened.",
+        "Having arrived at the station, the metro schedule was confusing."
+      ],
+      "answer": "Walking into the city center, commuters encountered severe exhaust fumes.",
+      "rationaleVi": "Người thực hiện hành động 'Walking' là 'commuters' → 'commuters' bắt buộc đứng ngay sau dấu phẩy."
+    },
+    {
+      "id": "ed-80-14",
+      "track": "8.0",
+      "errorKey": "8.0:Walking into the city, the pollution was severe.",
+      "category": "Writing · Dangling Participle",
+      "wrongText": "Walking into the city, the pollution was severe.",
+      "rightText": "Walking into the city, commuters saw severe pollution.",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Sửa lỗi mệnh đề phân từ bị động (Past Participle Clause) trong câu sau:",
+      "options": [
+        "Deprived of federal subsidies, rural clinics struggled to retain medical staff.",
+        "Deprived of federal subsidies, staff retention became an urgent problem.",
+        "Depriving of federal subsidies, rural clinics struggled to retain staff.",
+        "Deprived of federal subsidies, the healthcare budget dropped sharply."
+      ],
+      "answer": "Deprived of federal subsidies, rural clinics struggled to retain medical staff.",
+      "rationaleVi": "Đối tượng bị 'Deprived of subsidies' là 'rural clinics' (phải đứng ngay sau dấu phẩy)."
+    },
+    {
+      "id": "ed-80-15",
+      "track": "8.0",
+      "errorKey": "8.0:Walking into the city, the pollution was severe.",
+      "category": "Writing · Dangling Participle",
+      "wrongText": "Walking into the city, the pollution was severe.",
+      "rightText": "Walking into the city, commuters saw severe pollution.",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "education",
+      "stem": "Chọn câu dùng mệnh đề phân từ rút gọn chuẩn GRA 8.0:",
+      "options": [
+        "Equipped with transferable digital skills, graduates adapt far more swiftly to market shifts.",
+        "Equipped with transferable digital skills, the job market welcomes graduates.",
+        "Equipping with transferable digital skills, graduates adapt swiftly.",
+        "Equipped with transferable digital skills, career transitions become easier."
+      ],
+      "answer": "Equipped with transferable digital skills, graduates adapt far more swiftly to market shifts.",
+      "rationaleVi": "'graduates' là đối tượng được 'Equipped' → phải làm chủ ngữ ngay sau dấu phẩy."
+    },
+    {
+      "id": "ed-80-16",
+      "track": "8.0",
+      "errorKey": "8.0:Because people consume too much plastic",
+      "category": "Writing · Nominalization",
+      "wrongText": "Because people consume too much plastic",
+      "rightText": "Excessive plastic consumption",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "environment",
+      "stem": "Chọn bản nâng cấp dùng Danh từ hóa (Nominalization) từ 'Because people consume too much plastic, oceans are polluted':",
+      "options": [
+        "Excessive plastic consumption inevitably accelerates marine degradation.",
+        "Because people consume too much plastic, so the oceans get dirty.",
+        "People consuming too much plastic makes oceans very polluted.",
+        "The fact of people consume much plastic pollutes oceans."
+      ],
+      "answer": "Excessive plastic consumption inevitably accelerates marine degradation.",
+      "rationaleVi": "Biến mệnh đề 'people consume too much plastic' thành cụm danh từ 'Excessive plastic consumption' giúp văn phong súc tích C1–C2."
+    },
+    {
+      "id": "ed-80-17",
+      "track": "8.0",
+      "errorKey": "8.0:Because people consume too much plastic",
+      "category": "Writing · Nominalization",
+      "wrongText": "Because people consume too much plastic",
+      "rightText": "Excessive plastic consumption",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "urban",
+      "stem": "Danh từ hóa ý 'When cities expand too fast, housing becomes unaffordable':",
+      "options": [
+        "Unrestrained urban expansion frequently exacerbates housing unaffordability.",
+        "When cities expand too fast, it makes houses too expensive to buy.",
+        "Fast city expanding causes people cannot afford houses.",
+        "Expanding fast of cities makes housing cost a lot."
+      ],
+      "answer": "Unrestrained urban expansion frequently exacerbates housing unaffordability.",
+      "rationaleVi": "'Unrestrained urban expansion' + 'exacerbates' + 'housing unaffordability' nén thông tin chuẩn học thuật."
+    },
+    {
+      "id": "ed-80-18",
+      "track": "8.0",
+      "errorKey": "8.0:Because people consume too much plastic",
+      "category": "Writing · Nominalization",
+      "wrongText": "Because people consume too much plastic",
+      "rightText": "Excessive plastic consumption",
+      "drillMode": "GRAMMAR_MCQ",
+      "contextTag": "health",
+      "stem": "Chọn câu sử dụng Nominalization chuẩn Band 8.0:",
+      "options": [
+        "Chronic sleep deprivation can take a heavy toll on cognitive performance.",
+        "When people do not sleep enough, their brains work badly.",
+        "Lacking of sleeping enough harms how people think.",
+        "Not sleep enough is bad for people's thinking ability."
+      ],
+      "answer": "Chronic sleep deprivation can take a heavy toll on cognitive performance.",
+      "rationaleVi": "'Chronic sleep deprivation' & 'cognitive performance' thay thế cấu trúc nói miệng dài dòng."
+    },
+    {
+      "id": "ed-80-19",
+      "track": "8.0",
+      "errorKey": "8.0:Suy luận quá đà giữa False và Not Given",
+      "category": "Reading · T/F/NG P3",
+      "wrongText": "Suy luận quá đà giữa False và Not Given",
+      "rightText": "Chỉ chọn False khi bài đọc phủ định trực tiếp",
+      "drillMode": "MINI_CASE",
+      "contextTag": "science",
+      "stem": "Passage: \"Dr. Patel's team found that coral larvae settled more readily near healthy reefs playing natural reef acoustics than near silent degraded reefs.\"\nClaim: \"Healthy reefs emit louder sounds than artificial underwater speakers.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "NOT GIVEN",
+      "rationaleVi": "Bài chỉ so sánh rạn san hô khỏe với rạn suy thoái im lặng, KHÔNG hề so sánh độ lớn âm thanh với loa nhân tạo → NOT GIVEN (đừng tự suy diễn!)."
+    },
+    {
+      "id": "ed-80-20",
+      "track": "8.0",
+      "errorKey": "8.0:Suy luận quá đà giữa False và Not Given",
+      "category": "Reading · T/F/NG P3",
+      "wrongText": "Suy luận quá đà giữa False và Not Given",
+      "rightText": "Chỉ chọn False khi bài đọc phủ định trực tiếp",
+      "drillMode": "MINI_CASE",
+      "contextTag": "history",
+      "stem": "Passage: \"Although medieval guild records list over forty stone quarries, none specify the exact wages paid to apprentice carvers.\"\nClaim: \"Apprentice carvers earned significantly less than master masons in medieval guilds.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "NOT GIVEN",
+      "rationaleVi": "Ngoài đời thực có vẻ đúng, nhưng bài đọc nói rõ 'none specify the exact wages' → không có thông tin so sánh lương → NOT GIVEN!"
+    },
+    {
+      "id": "ed-80-21",
+      "track": "8.0",
+      "errorKey": "8.0:Suy luận quá đà giữa False và Not Given",
+      "category": "Reading · T/F/NG P3",
+      "wrongText": "Suy luận quá đà giữa False và Not Given",
+      "rightText": "Chỉ chọn False khi bài đọc phủ định trực tiếp",
+      "drillMode": "MINI_CASE",
+      "contextTag": "economy",
+      "stem": "Passage: \"Contrary to early forecasts, remote-first firms reported a slight uptick in voluntary staff turnover during 2023.\"\nClaim: \"Remote-first firms retained more employees in 2023 than analysts had anticipated.\"",
+      "options": [
+        "TRUE",
+        "FALSE",
+        "NOT GIVEN"
+      ],
+      "answer": "FALSE",
+      "rationaleVi": "'uptick in voluntary turnover' (tăng tỷ lệ nghỉ việc) 'contrary to forecasts' → trái ngược trực tiếp với 'retained more employees' → FALSE."
+    },
+    {
+      "id": "ed-80-22",
+      "track": "8.0",
+      "errorKey": "8.0:Nhầm lẫn thái độ tác giả",
+      "category": "Reading · MC Attitude",
+      "wrongText": "Nhầm lẫn thái độ tác giả",
+      "rightText": "Bám sát từ chỉ thái độ",
+      "drillMode": "MINI_CASE",
+      "contextTag": "education",
+      "stem": "Passage: \"While gamified learning apps undeniably capture initial attention, longitudinal trials demonstrating durable exam gains remain strikingly scarce.\"\nWhat is the author's attitude toward gamified learning apps?",
+      "options": [
+        "Cautiously skeptical about their long-term effectiveness",
+        "Entirely dismissive of their ability to engage students",
+        "Enthusiastically supportive of replacing textbooks with apps",
+        "Indifferent to whether students use digital tools"
+      ],
+      "answer": "Cautiously skeptical about their long-term effectiveness",
+      "rationaleVi": "Tác giả công nhận sức hút ban đầu ('undeniably capture initial attention') nhưng hoài nghi hiệu quả dài hạn ('strikingly scarce') → Cautiously skeptical."
+    },
+    {
+      "id": "ed-80-23",
+      "track": "8.0",
+      "errorKey": "8.0:Nhầm lẫn thái độ tác giả",
+      "category": "Reading · MC Attitude",
+      "wrongText": "Nhầm lẫn thái độ tác giả",
+      "rightText": "Bám sát từ chỉ thái độ",
+      "drillMode": "MINI_CASE",
+      "contextTag": "technology",
+      "stem": "Passage: \"Predictive policing software promises objective efficiency, yet embedding biased historical arrest logs merely launders human prejudice through mathematics.\"\nHow does the author view predictive policing software?",
+      "options": [
+        "Critical of its reliance on flawed historical data",
+        "Optimistic that algorithms eliminate human bias",
+        "Uncertain about how fast the software operates",
+        "Supportive if police departments upgrade hardware"
+      ],
+      "answer": "Critical of its reliance on flawed historical data",
+      "rationaleVi": "Cụm 'merely launders human prejudice' thể hiện thái độ phê phán rõ rệt với dữ liệu đầu vào thiên lệch."
+    },
+    {
+      "id": "ed-80-24",
+      "track": "8.0",
+      "errorKey": "8.0:Nhầm lẫn thái độ tác giả",
+      "category": "Reading · MC Attitude",
+      "wrongText": "Nhầm lẫn thái độ tác giả",
+      "rightText": "Bám sát từ chỉ thái độ",
+      "drillMode": "MINI_CASE",
+      "contextTag": "environment",
+      "stem": "Passage: \"Carbon-offset credits may offer interim breathing room for aviation, provided regulators verify additionality—a standard rarely met in practice today.\"\nWhat is the author's stance on current carbon-offset credits?",
+      "options": [
+        "Doubtful that current schemes meet necessary verification standards",
+        "Convinced that aviation has already achieved net-zero emissions",
+        "Hostile toward any form of environmental regulation",
+        "Surprised by how inexpensive offset credits have become"
+      ],
+      "answer": "Doubtful that current schemes meet necessary verification standards",
+      "rationaleVi": "'a standard rarely met in practice today' cho thấy tác giả hoài nghi tính thực chất của cơ chế hiện tại."
+    },
+    {
+      "id": "ed-80-25",
+      "track": "8.0",
+      "errorKey": "8.0:Đồng thuận giả trước yet/however",
+      "category": "Listening · Part 3 Trap",
+      "wrongText": "Đồng thuận giả trước yet/however",
+      "rightText": "Nghe hết câu phản hồi sau yet",
+      "drillMode": "MINI_CASE",
+      "contextTag": "education",
+      "stem": "Dialogue (Part 3):\nMaya: \"Should we include the 1990 census table in our slide deck?\"\nLiam: \"The layout is super clear, yet those figures predate the city boundary change—better drop it.\"\nWhat do the speakers decide about the 1990 census table?",
+      "options": [
+        "To exclude it from the presentation",
+        "To enlarge the table layout on slide one",
+        "To compare it with 1980 census records",
+        "To check the boundary figures with the tutor first"
+      ],
+      "answer": "To exclude it from the presentation",
+      "rationaleVi": "Bẫy đồng thuận giả 'The layout is super clear' bị đảo ngược ngay sau 'yet... better drop it' → quyết định bỏ."
+    },
+    {
+      "id": "ed-80-26",
+      "track": "8.0",
+      "errorKey": "8.0:Đồng thuận giả trước yet/however",
+      "category": "Listening · Part 3 Trap",
+      "wrongText": "Đồng thuận giả trước yet/however",
+      "rightText": "Nghe hết câu phản hồi sau yet",
+      "drillMode": "MINI_CASE",
+      "contextTag": "work",
+      "stem": "Dialogue (Part 3):\nTutor: \"Your methodology section reads smoothly. Have you tested the microphone placement outdoors?\"\nNoah: \"We assumed the foam cover would block wind noise, though in yesterday's trial gusty air ruined half the track.\"\nWhat problem occurred during Noah's trial?",
+      "options": [
+        "Wind interference damaged much of the recording",
+        "The methodology section had grammatical errors",
+        "The microphone foam cover went missing",
+        "The tutor rejected the outdoor location"
+      ],
+      "answer": "Wind interference damaged much of the recording",
+      "rationaleVi": "Nghe kỹ vế sau 'though': 'gusty air ruined half the track' (đừng mắc bẫy 'assumed foam cover would block wind')."
+    },
+    {
+      "id": "ed-80-27",
+      "track": "8.0",
+      "errorKey": "8.0:Đồng thuận giả trước yet/however",
+      "category": "Listening · Part 3 Trap",
+      "wrongText": "Đồng thuận giả trước yet/however",
+      "rightText": "Nghe hết câu phản hồi sau yet",
+      "drillMode": "MINI_CASE",
+      "contextTag": "environment",
+      "stem": "Dialogue (Part 3):\nAnna: \"So we're sticking with soil acidity as our main variable?\"\nBen: \"That was my initial preference; however, after reading Dr. Lin's paper, water salinity seems far more decisive.\"\nWhich factor does Ben now favor?",
+      "options": [
+        "Water salinity",
+        "Soil acidity",
+        "Air humidity",
+        "Dr. Lin's lab equipment"
+      ],
+      "answer": "Water salinity",
+      "rationaleVi": "'initial preference' chỉ là bẫy; quyết định hiện tại nằm sau 'however' → 'water salinity'."
+    },
+    {
+      "id": "ed-80-28",
+      "track": "8.0",
+      "errorKey": "8.0:Sa đà kể chuyện cá nhân",
+      "category": "Speaking · Part 3",
+      "wrongText": "Sa đà kể chuyện cá nhân",
+      "rightText": "Phân tích vĩ mô theo A.R.E.A",
+      "drillMode": "MINI_CASE",
+      "contextTag": "work",
+      "stem": "Examiner (Part 3): \"Why do many graduates switch careers within their first five years?\"\nChọn câu trả lời đạt Band 8.0 (vĩ mô + A.R.E.A + hedging, tránh kể chuyện cá nhân):",
+      "options": [
+        "To a large extent, early career shifts stem from a mismatch between university theory and market realities; for instance, graduates often discover faster growth in emerging tech roles.",
+        "Last year my cousin quit his accounting job because his boss yelled at him every Monday morning.",
+        "Because people want more money. Everyone wants a high salary nowadays.",
+        "I am not sure, maybe I will change my job next year if I get bored."
+      ],
+      "answer": "To a large extent, early career shifts stem from a mismatch between university theory and market realities; for instance, graduates often discover faster growth in emerging tech roles.",
+      "rationaleVi": "Part 3 đòi hỏi góc nhìn xã hội khái quát (A.R.E.A + hedging) thay vì kể chuyện anh họ/bản thân."
+    },
+    {
+      "id": "ed-80-29",
+      "track": "8.0",
+      "errorKey": "8.0:Sa đà kể chuyện cá nhân",
+      "category": "Speaking · Part 3",
+      "wrongText": "Sa đà kể chuyện cá nhân",
+      "rightText": "Phân tích vĩ mô theo A.R.E.A",
+      "drillMode": "MINI_CASE",
+      "contextTag": "urban",
+      "stem": "Examiner (Part 3): \"Should historic buildings be preserved when cities face housing shortages?\"\nChọn phản hồi Part 3 cân bằng hai chiều chuẩn Band 8.0:",
+      "options": [
+        "Municipalities must strike a delicate balance: while affordable housing warrants urgent expansion, adaptive reuse of heritage sites sustains civic identity and tourism.",
+        "Yes, I took many selfies in front of the old post office last Sunday with my friends.",
+        "No, old buildings are ugly and useless, so demolish all of them immediately.",
+        "I think houses are very expensive in my hometown."
+      ],
+      "answer": "Municipalities must strike a delicate balance: while affordable housing warrants urgent expansion, adaptive reuse of heritage sites sustains civic identity and tourism.",
+      "rationaleVi": "So sánh hai lợi ích vĩ mô ('affordable housing' vs 'adaptive reuse & civic identity') ghi trọn điểm FC & LR."
+    },
+    {
+      "id": "ed-80-30",
+      "track": "8.0",
+      "errorKey": "8.0:Sa đà kể chuyện cá nhân",
+      "category": "Speaking · Part 3",
+      "wrongText": "Sa đà kể chuyện cá nhân",
+      "rightText": "Phân tích vĩ mô theo A.R.E.A",
+      "drillMode": "MINI_CASE",
+      "contextTag": "media",
+      "stem": "Examiner (Part 3): \"How has short-form video altered people's attention spans?\"\nChọn câu trả lời Part 3 phân tích cơ chế rõ nét:",
+      "options": [
+        "Arguably, rapid algorithmic feeds condition viewers to expect instant stimulation, making sustained analytical reading feel more effortful, though structured study habits can still counter this.",
+        "I watch TikTok for two hours before sleeping and sometimes I forget my homework.",
+        "Short videos are fun and everyone loves watching cats and cooking clips.",
+        "Yes, attention span is very short now. That's all."
+      ],
+      "answer": "Arguably, rapid algorithmic feeds condition viewers to expect instant stimulation, making sustained analytical reading feel more effortful, though structured study habits can still counter this.",
+      "rationaleVi": "Trả lời nêu cơ chế tâm lý ('condition viewers... instant stimulation') + phản biện nhẹ ('though...')."
+    }
+  ],
+  "paraphrases": [
+    {
+      "id": "p65-1",
+      "track": "6.5",
+      "questionTerm": "decline",
+      "passageParaphrase": "fall off, dwindle, shrink",
+      "sourceType": "Cam 18 T2 · T/F/NG",
+      "trapNote": "Phân biệt giảm giá (price) ≠ giảm nhu cầu (demand)"
+    },
+    {
+      "id": "p65-2",
+      "track": "6.5",
+      "questionTerm": "children",
+      "passageParaphrase": "youngsters, minors, juveniles",
+      "sourceType": "Cam 17 T1 · Matching",
+      "trapNote": "Cẩn thận bẫy teenager ≠ primary pupil"
+    },
+    {
+      "id": "p65-3",
+      "track": "6.5",
+      "questionTerm": "harmful",
+      "passageParaphrase": "detrimental to, adverse effects",
+      "sourceType": "Study4 #12 · MCQ",
+      "trapNote": "Hay gặp trong câu hỏi Not Given / Yes-No"
+    },
+    {
+      "id": "p65-4",
+      "track": "6.5",
+      "questionTerm": "urban areas",
+      "passageParaphrase": "metropolitan centers, densely populated cities",
+      "sourceType": "Cam 16 T3 · Heading",
+      "trapNote": "Tránh nhầm với suburban / rural outskirts"
+    },
+    {
+      "id": "p65-5",
+      "track": "6.5",
+      "questionTerm": "unexpectedly",
+      "passageParaphrase": "took researchers by surprise, unforeseen",
+      "sourceType": "Cam 18 T1 · Summary",
+      "trapNote": "Kiểm tra xem có từ phủ định ở câu trước không"
+    },
+    {
+      "id": "p65-6",
+      "track": "6.5",
+      "questionTerm": "solve the problem",
+      "passageParaphrase": "alleviate the issue, remedy the situation",
+      "sourceType": "Study4 P3 · Completion",
+      "trapNote": "alleviate = giảm bớt ≠ loại bỏ hoàn toàn"
+    },
+    {
+      "id": "p65-7",
+      "track": "6.5",
+      "questionTerm": "affordable",
+      "passageParaphrase": "inexpensive, reasonably priced, within reach",
+      "sourceType": "Cam 15 T3 · T/F/NG",
+      "trapNote": "Khác với free (miễn phí hoàn toàn)"
+    },
+    {
+      "id": "p65-8",
+      "track": "6.5",
+      "questionTerm": "ancient",
+      "passageParaphrase": "centuries-old, prehistoric, dating back to",
+      "sourceType": "Cam 14 T1 · Completion",
+      "trapNote": "Soi kỹ mốc thời gian BC/AD"
+    },
+    {
+      "id": "p65-9",
+      "track": "6.5",
+      "questionTerm": "reject",
+      "passageParaphrase": "dismiss, turn down, rule out",
+      "sourceType": "Study4 #15 · MCQ",
+      "trapNote": "Phân biệt delay (trì hoãn) ≠ reject (bác bỏ)"
+    },
+    {
+      "id": "p65-10",
+      "track": "6.5",
+      "questionTerm": "a lack of",
+      "passageParaphrase": "shortage of, scarcity of, insufficient",
+      "sourceType": "Cam 16 T2 · Summary",
+      "trapNote": "Cẩn thận absence of (hoàn toàn không có) vs shortage"
+    },
+    {
+      "id": "p65-11",
+      "track": "6.5",
+      "questionTerm": "reliable",
+      "passageParaphrase": "dependable, consistent, trustworthy",
+      "sourceType": "Cam 17 T4 · Matching",
+      "trapNote": "Hay bị bẫy bởi appealing/popular (thu hút ≠ đáng tin)"
+    },
+    {
+      "id": "p65-12",
+      "track": "6.5",
+      "questionTerm": "improve productivity",
+      "passageParaphrase": "boost output, enhance efficiency",
+      "sourceType": "Study4 #18 · T/F/NG",
+      "trapNote": "Kiểm tra tăng sản lượng hay chỉ giảm chi phí"
+    },
+    {
+      "id": "p80-1",
+      "track": "8.0",
+      "questionTerm": "ubiquitous",
+      "passageParaphrase": "omnipresent, pervasive, found everywhere",
+      "sourceType": "Cam 18 P3 · MCQ",
+      "trapNote": "Khác với popular (được ưa chuộng)"
+    },
+    {
+      "id": "p80-2",
+      "track": "8.0",
+      "questionTerm": "unprecedented",
+      "passageParaphrase": "never previously recorded, unparalleled",
+      "sourceType": "Cam 17 P3 · Y/N/NG",
+      "trapNote": "Chỉ TRUE nếu bài đọc nói rõ chưa từng có tiền lệ"
+    },
+    {
+      "id": "p80-3",
+      "track": "8.0",
+      "questionTerm": "exacerbate",
+      "passageParaphrase": "aggravate, compound, intensify",
+      "sourceType": "Cam 16 P3 · Summary",
+      "trapNote": "Trái nghĩa hoàn toàn với mitigate/alleviate"
+    },
+    {
+      "id": "p80-4",
+      "track": "8.0",
+      "questionTerm": "skeptical",
+      "passageParaphrase": "dubious, unconvinced, cautious about",
+      "sourceType": "Study4 P3 · Attitude",
+      "trapNote": "Skeptical (hoài nghi) ≠ hostile (thù địch)"
+    },
+    {
+      "id": "p80-5",
+      "track": "8.0",
+      "questionTerm": "transient",
+      "passageParaphrase": "ephemeral, short-lived, fleeting",
+      "sourceType": "Cam 19 P3 · T/F/NG",
+      "trapNote": "Đối lập với enduring / permanent"
+    },
+    {
+      "id": "p80-6",
+      "track": "8.0",
+      "questionTerm": "catalyze",
+      "passageParaphrase": "precipitate, accelerate, trigger",
+      "sourceType": "Cam 18 P3 · Matching",
+      "trapNote": "Kiểm tra nguyên nhân trực tiếp vs chất xúc tác"
+    },
+    {
+      "id": "p80-7",
+      "track": "8.0",
+      "questionTerm": "ambiguous",
+      "passageParaphrase": "equivocal, open to interpretation, unclear",
+      "sourceType": "Study4 P3 · Heading",
+      "trapNote": "Khác với controversial (gây tranh cãi)"
+    },
+    {
+      "id": "p80-8",
+      "track": "8.0",
+      "questionTerm": "obsolete",
+      "passageParaphrase": "outmoded, superseded, redundant",
+      "sourceType": "Cam 15 P3 · Completion",
+      "trapNote": "Không đồng nghĩa với broken (bị hỏng)"
+    },
+    {
+      "id": "p80-9",
+      "track": "8.0",
+      "questionTerm": "empirical evidence",
+      "passageParaphrase": "experimental data, observed findings",
+      "sourceType": "Cam 17 P3 · MCQ",
+      "trapNote": "Đối lập với anecdotal / theoretical claims"
+    },
+    {
+      "id": "p80-10",
+      "track": "8.0",
+      "questionTerm": "consensus",
+      "passageParaphrase": "broad agreement, shared view among experts",
+      "sourceType": "Cam 16 P3 · Y/N/NG",
+      "trapNote": "Một vài nhà khoa học đồng ý ≠ consensus"
+    },
+    {
+      "id": "p80-11",
+      "track": "8.0",
+      "questionTerm": "inadvertently",
+      "passageParaphrase": "unintentionally, unwittingly, by oversight",
+      "sourceType": "Cam 19 P3 · MCQ",
+      "trapNote": "Trái nghĩa với deliberately (cố ý)"
+    },
+    {
+      "id": "p80-12",
+      "track": "8.0",
+      "questionTerm": "disparity",
+      "passageParaphrase": "gulf, divergence, uneven distribution",
+      "sourceType": "Study4 P3 · Summary",
+      "trapNote": "Disparity nhấn mạnh chênh lệch bất công"
+    }
+  ]
+}
