@@ -1,13 +1,14 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getServerEnv } from "@/lib/env";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { getPaymentGatewayConfig } from "@/lib/payments/config";
 import {
   AnyObj,
   constantTimeTokenEqual,
   extractWebhookBearerOrApiKey,
   parseSePayWebhookPayload,
   verifyDestinationAccount,
+  verifyPayPersonalHmacSignature,
 } from "@/lib/payments/sepay";
 import { settleBankTransactionInFirestore } from "@/lib/payments/settle";
 
@@ -16,6 +17,7 @@ function collectDiagnosticHeaders(req: NextRequest): Record<string, string> {
     "content-type",
     "user-agent",
     "x-provider",
+    "x-sepay-timestamp",
     "x-forwarded-for",
     "x-real-ip",
     "cf-connecting-ip",
@@ -35,11 +37,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "FIREBASE_ADMIN_NOT_CONFIGURED" }, { status: 500 });
   }
 
-  const env = getServerEnv();
-  if (!env.bankWebhookSecret) {
+  const gw = await getPaymentGatewayConfig();
+  if (!gw.webhookSecret) {
     return NextResponse.json({ ok: false, error: "WEBHOOK_SECRET_NOT_CONFIGURED" }, { status: 500 });
   }
 
+  let rawBody = "";
+  try {
+    rawBody = await req.text();
+  } catch {
+    return NextResponse.json({ ok: false, error: "INVALID_BODY" }, { status: 400 });
+  }
+
+  // Authenticate via either Bearer / X-Api-Key token OR ptn1411/pay-personal HMAC-SHA256 signature
   const token = extractWebhookBearerOrApiKey({
     authorization: req.headers.get("authorization"),
     xSecretKey: req.headers.get("x-secret-key"),
@@ -48,13 +58,26 @@ export async function POST(req: NextRequest) {
     xApiKey: req.headers.get("x-api-key"),
   });
 
-  if (!constantTimeTokenEqual(token, env.bankWebhookSecret)) {
+  const tokenAuthenticated = Boolean(token && constantTimeTokenEqual(token, gw.webhookSecret));
+
+  const hmacHeader =
+    req.headers.get("x-sepay-signature") || req.headers.get("x-webhook-signature");
+  const timestampHeader = req.headers.get("x-sepay-timestamp");
+
+  const hmacAuthenticated = verifyPayPersonalHmacSignature({
+    secret: gw.webhookSecret,
+    rawBody,
+    signatureHeader: hmacHeader,
+    timestampHeader,
+  });
+
+  if (!tokenAuthenticated && !hmacAuthenticated) {
     return NextResponse.json({ ok: false, error: "UNAUTHORIZED" }, { status: 401 });
   }
 
   let payload: AnyObj;
   try {
-    payload = (await req.json()) as AnyObj;
+    payload = JSON.parse(rawBody) as AnyObj;
   } catch {
     return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 });
   }
@@ -69,6 +92,7 @@ export async function POST(req: NextRequest) {
   await db.collection("bank_webhook_events").doc(eventId).set({
     provider: parsed.provider,
     txnKey,
+    authMode: hmacAuthenticated ? "hmac_sha256" : "bearer_token",
     headers: collectDiagnosticHeaders(req),
     payload,
     receivedAtMs: nowMs,
@@ -78,7 +102,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ignored: true, reason: "OUTGOING_TRANSFER" });
   }
 
-  if (!verifyDestinationAccount(parsed.destinationAccount, env.sepayQrAcc)) {
+  if (!verifyDestinationAccount(parsed.destinationAccount, gw.accountNumber)) {
     await db.collection("bank_transactions").doc(txnKey).set(
       {
         txnKey,

@@ -2,32 +2,41 @@ import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
 import { computeSubscriptionActivation } from "@/lib/entitlements";
-import { getServerEnv } from "@/lib/env";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { buildSepayQrUrl } from "@/lib/payments/sepay";
+import { getPaymentGatewayConfig, PaymentGatewayConfig } from "@/lib/payments/config";
+import { buildSepayQrUrl, buildVietQrPayloadForOrder } from "@/lib/payments/sepay";
 import { isPaidPlanId, SUBSCRIPTION_PLANS } from "@/lib/plans";
 
 export async function OPTIONS(req: NextRequest) {
   return handleOptions(req);
 }
 
-function attachQr(order: Record<string, unknown>) {
-  const env = getServerEnv();
+function attachQr(order: Record<string, unknown>, gw: PaymentGatewayConfig) {
   const amount = Number(order.amountVnd || 0);
   const transferContent = String(order.transferContent || "");
   const qrUrl = buildSepayQrUrl({
-    accountNumber: env.sepayQrAcc,
-    bankCode: env.sepayQrBank,
+    accountNumber: gw.accountNumber,
+    bankCode: gw.bankCode,
+    amountVnd: amount,
+    transferContent,
+    accountName: gw.accountName,
+  });
+  const vietQrPayload = buildVietQrPayloadForOrder({
+    accountNumber: gw.accountNumber,
+    bankCode: gw.bankCode,
     amountVnd: amount,
     transferContent,
   });
   return {
     ...order,
     qrUrl,
+    vietQrPayload,
     qrConfigured: Boolean(qrUrl),
-    bankName: env.sepayQrBank === "MB" ? "MB Bank" : env.sepayQrBank,
-    accountNumber: env.sepayQrAcc || null,
-    accountName: env.sepayAccountName || null,
+    bankCode: gw.bankCode,
+    bankName: gw.bankShortName,
+    bankLogo: gw.bankLogo,
+    accountNumber: gw.accountNumber || null,
+    accountName: gw.accountName || null,
   };
 }
 
@@ -35,7 +44,11 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuthenticatedUser(req);
   if (!auth.ok) return auth.response;
 
-  const db = getAdminDb();
+  const [db, gw] = await Promise.all([
+    Promise.resolve(getAdminDb()),
+    getPaymentGatewayConfig(),
+  ]);
+
   const snap = await db
     .collection("orders")
     .where("uid", "==", auth.ctx.uid)
@@ -48,11 +61,14 @@ export async function GET(req: NextRequest) {
     const d = doc.data();
     const status =
       d.status === "pending" && Number(d.expiresAtMs || 0) <= nowMs ? "expired" : d.status;
-    return attachQr({
-      refCode: doc.id,
-      ...d,
-      status,
-    });
+    return attachQr(
+      {
+        refCode: doc.id,
+        ...d,
+        status,
+      },
+      gw,
+    );
   });
 
   return apiJson(req, { ok: true, orders });
@@ -85,7 +101,10 @@ export async function POST(req: NextRequest) {
     return apiJson(req, { ok: false, error: activationCheck.reason }, 409);
   }
 
-  const db = getAdminDb();
+  const [db, gw] = await Promise.all([
+    Promise.resolve(getAdminDb()),
+    getPaymentGatewayConfig(),
+  ]);
 
   // Reuse active pending order for same (uid, planId, amountVnd)
   const existingSnap = await db
@@ -109,7 +128,7 @@ export async function POST(req: NextRequest) {
     return apiJson(req, {
       ok: true,
       reused: true,
-      order: attachQr({ refCode: activePending.id, ...activePending.data() }),
+      order: attachQr({ refCode: activePending.id, ...activePending.data() }, gw),
     });
   }
 
@@ -163,6 +182,6 @@ export async function POST(req: NextRequest) {
   return apiJson(req, {
     ok: true,
     reused: false,
-    order: attachQr(createdOrder),
+    order: attachQr(createdOrder, gw),
   });
 }

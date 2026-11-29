@@ -19,17 +19,22 @@ function baseProfile(overrides: Partial<UserEntitlementProfile> = {}): UserEntit
 }
 
 describe("Free 10-document quota & tier entitlements", () => {
-  it("grants full unrestricted access to every user when FREE_OPEN_ACCESS_MODE is enabled", () => {
-    const profile = baseProfile({ freeDownloadsUsed: 10 });
-    const perms = getEffectivePermissions(profile);
-    expect(perms.isPaidActive).toBe(true);
-    expect(perms.capabilities.downloadAnswerPdf).toBe(true);
-    expect(perms.capabilities.downloadAudioMp3).toBe(true);
-    expect(perms.capabilities.splitView).toBe(true);
-    expect(perms.capabilities.darkReader).toBe(true);
+  it("enforces 10 free document quota for regular users while granting full access to admins", () => {
+    const regularExhausted = baseProfile({ freeDownloadsUsed: 10 });
+    const regularPerms = getEffectivePermissions(regularExhausted);
+    expect(regularPerms.isPaidActive).toBe(false);
+    expect(regularPerms.freeDownloadsRemaining).toBe(0);
+
+    const adminProfile = baseProfile({ role: "admin", freeDownloadsUsed: 10 });
+    const adminPerms = getEffectivePermissions(adminProfile);
+    expect(adminPerms.isPaidActive).toBe(true);
+    expect(adminPerms.capabilities.downloadAnswerPdf).toBe(true);
+    expect(adminPerms.capabilities.downloadAudioMp3).toBe(true);
+    expect(adminPerms.capabilities.splitView).toBe(true);
+    expect(adminPerms.capabilities.darkReader).toBe(true);
 
     const decision = evaluateExamAccess({
-      profile,
+      profile: adminProfile,
       isUnlockedByUser: false,
       examAccessGroup: "early_access",
       kind: "answer",

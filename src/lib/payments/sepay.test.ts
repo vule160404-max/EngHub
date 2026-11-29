@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   constantTimeTokenEqual,
@@ -7,9 +8,11 @@ import {
   parseSePayDateToMs,
   parseSePayWebhookPayload,
   verifyDestinationAccount,
+  verifyPayPersonalHmacSignature,
 } from "./sepay";
+import { buildVietQRImageUrl, crc16, findBank, generateVietQRPayload } from "./vietqr";
 
-describe("SePay Security & Reconciliation Engine", () => {
+describe("SePay & Pay-Personal Security & Reconciliation Engine", () => {
   it("validates webhook secret in constant time and handles Apikey prefix", () => {
     const tok = extractWebhookBearerOrApiKey({
       authorization: "Apikey super_secret_token_32_chars_long_1234",
@@ -19,6 +22,49 @@ describe("SePay Security & Reconciliation Engine", () => {
     expect(constantTimeTokenEqual(tok, "super_secret_token_32_chars_long_1235")).toBe(false);
     expect(constantTimeTokenEqual(tok, "short")).toBe(false);
     expect(constantTimeTokenEqual("", "")).toBe(false);
+  });
+
+  it("verifies ptn1411/pay-personal HMAC-SHA256 signatures (timestamped and raw)", () => {
+    const secret = "eh_pp_test_secret_123";
+    const rawBody = JSON.stringify({ order_id: "PM1A2B3C4D5E", amount: 79000 });
+    const nowMs = 1_760_000_000_000;
+    const ts = String(Math.floor(nowMs / 1000));
+
+    const tsSig = crypto
+      .createHmac("sha256", secret)
+      .update(`${ts}.${rawBody}`, "utf8")
+      .digest("hex");
+
+    expect(
+      verifyPayPersonalHmacSignature({
+        secret,
+        rawBody,
+        signatureHeader: tsSig,
+        timestampHeader: ts,
+        nowMs,
+      }),
+    ).toBe(true);
+
+    // Expired timestamp (>600s skew) must fail
+    expect(
+      verifyPayPersonalHmacSignature({
+        secret,
+        rawBody,
+        signatureHeader: tsSig,
+        timestampHeader: String(Number(ts) - 1000),
+        nowMs,
+      }),
+    ).toBe(false);
+
+    // Raw body sha256=<hex> header without timestamp
+    const rawSig = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+    expect(
+      verifyPayPersonalHmacSignature({
+        secret,
+        rawBody,
+        signatureHeader: `sha256=${rawSig}`,
+      }),
+    ).toBe(true);
   });
 
   it("extracts PM<10hex> refCode even when banks strip all spaces", () => {
@@ -46,10 +92,61 @@ describe("SePay Security & Reconciliation Engine", () => {
     expect(p1.providerTxnId).toBe(p2.providerTxnId);
     expect(p1.isIncoming).toBe(true);
     expect(verifyDestinationAccount(p1.destinationAccount, "688616046886")).toBe(true);
+    // Masked account number from pay-personal email parser (e.g. Cake/ACB xxxx16046886)
+    expect(verifyDestinationAccount("xxxx16046886", "688616046886")).toBe(true);
     expect(verifyDestinationAccount(p1.destinationAccount, "999999999")).toBe(false);
 
     const outgoing = parseSePayWebhookPayload({ ...base, transferType: "out" });
     expect(outgoing.isIncoming).toBe(false);
+  });
+
+  it("parses ptn1411/pay-personal Standard JSON webhook payload cleanly", () => {
+    const payPersonalJson = {
+      id: "txn_cake_9912",
+      order_id: "PM1A2B3C4D5E",
+      reference_code: "CAKE9912",
+      amount: 79000,
+      bank_code: "CAKE",
+      bank_name: "CAKE by VPBank",
+      account_number: "xxxx5202",
+      sender_name: "NGUYEN VAN A",
+      transaction_type: "credit",
+      transaction_date: "2026-11-26T14:45:00.000Z",
+      description: "Chuyen tien ENGHUB PM1A2B3C4D5E G3M",
+    };
+    const parsed = parseSePayWebhookPayload(payPersonalJson);
+    expect(parsed.provider).toBe("cake");
+    expect(parsed.providerTxnId).toBe("txn_cake_9912");
+    expect(parsed.isIncoming).toBe(true);
+    expect(parsed.amountVnd).toBe(79000);
+    expect(parsed.refCode).toBe("PM1A2B3C4D5E");
+    expect(parsed.payerName).toBe("NGUYEN VAN A");
+    expect(verifyDestinationAccount(parsed.destinationAccount, "0916045202")).toBe(true);
+  });
+
+  it("generates valid EMVCo NAPAS 247 VietQR payload and VietQR image URL", () => {
+    const cake = findBank("CAKE by VPBank");
+    expect(cake?.bin).toBe("546034");
+
+    const emv = generateVietQRPayload({
+      bin: "970422",
+      accountNumber: "0916045202",
+      amount: 79000,
+      addInfo: "ENGHUB PM1A2B3C4D5E G3M",
+    });
+    expect(emv.startsWith("00020101021238")).toBe(true);
+    expect(emv.includes("A000000727")).toBe(true);
+    expect(emv.slice(-4)).toBe(crc16(emv.slice(0, -4)));
+
+    const imgUrl = buildVietQRImageUrl({
+      bankCode: "MB",
+      accountNumber: "0916045202",
+      accountHolder: "VU LE",
+      amount: 79000,
+      addInfo: "ENGHUB PM1A2B3C4D5E G3M",
+    });
+    expect(imgUrl).toContain("https://img.vietqr.io/image/MB-0916045202-compact2.png");
+    expect(imgUrl).toContain("amount=79000");
   });
 
   it("blocks duplicate txn settlement, amount mismatch, and late arrivals cleanly", () => {

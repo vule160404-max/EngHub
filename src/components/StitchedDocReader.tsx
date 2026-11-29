@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Clock,
   Columns2,
+  Crown,
   Download,
   ExternalLink,
   FileArchive,
@@ -218,6 +219,7 @@ export function StitchedDocReader({
   // Mobile Answer Comparison Drawer (Bottom Sheet on phones/tablets)
   const [mobileAnswerDrawerOpen, setMobileAnswerDrawerOpen] = useState<boolean>(false);
   const [guestPromptReason, setGuestPromptReason] = useState<string | null>(null);
+  const [upgradePromptReason, setUpgradePromptReason] = useState<string | null>(null);
 
   // Study timer
   const defaultMinutes =
@@ -384,6 +386,14 @@ export function StitchedDocReader({
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
+        if (res.status === 403) {
+          setUpgradePromptReason(
+            kind === "answer"
+              ? "Tải file Đáp án PDF về máy (mở khóa từ gói Bứt Phá 79.000đ / 3 tháng — chỉ 870đ/ngày)"
+              : "Bạn đã dùng hết 10 lượt tải đề miễn phí đầu tiên. Nâng cấp để tải tới 60 đề/ngày kèm Đáp án PDF & Audio MP3",
+          );
+          return;
+        }
         showToast(data.error || "Không tạo được liên kết tải PDF.", "warning");
         return;
       }
@@ -410,6 +420,12 @@ export function StitchedDocReader({
         body: JSON.stringify({ examIds: [exam.id] }),
       });
       if (!res.ok) {
+        if (res.status === 403) {
+          setUpgradePromptReason(
+            "Tải gộp trọn bộ ZIP (Đề + Đáp án + Audio) trong 1 chạm dành cho gói Chuyên Sâu & Giáo Viên",
+          );
+          return;
+        }
         showToast("Không tạo được file ZIP lúc này.", "warning");
         return;
       }
@@ -1280,7 +1296,7 @@ export function StitchedDocReader({
               Đăng nhập miễn phí để {guestPromptReason}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-              Tài khoản Google trên EngHub hoàn toàn miễn phí, mở khóa ngay toàn bộ trang đề thi, đáp án chi tiết, file nghe và tải PDF/ZIP.
+              Tài khoản mới được tặng sẵn <strong>10 lượt tải đề PDF miễn phí</strong> đầu tiên, mở khóa đọc toàn bộ trang đề và xem đáp án trực tuyến.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <button
@@ -1300,6 +1316,52 @@ export function StitchedDocReader({
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Để sau
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* High-Converting Upgrade Hook Modal for Logged-in Free / Starter Users */}
+      {upgradePromptReason && !isGuest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          onClick={() => setUpgradePromptReason(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mở khóa toàn bộ kho đề & đáp án"
+            className="eh-pop-in w-full max-w-md rounded-2xl border border-blue-200 bg-white p-6 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <Crown className="h-6 w-6" />
+            </div>
+            <span className="inline-block rounded-full bg-blue-50 px-3 py-0.5 text-[11px] font-extrabold text-blue-700">
+              Chỉ 870đ/ngày · Bằng 1 cốc trà sữa
+            </span>
+            <h3 className="mt-2 text-base font-extrabold text-slate-900 sm:text-lg">
+              Mở khóa tải Đáp án PDF, Audio MP3 &amp; 500+ Đề thi
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              {upgradePromptReason}. Quét mã VietQR tự động kích hoạt chỉ sau <strong>10 giây</strong>.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Link
+                href="/pricing"
+                onClick={() => setUpgradePromptReason(null)}
+                className="eh-press inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
+              >
+                <span>Xem gói 49k – 79k ngay</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setUpgradePromptReason(null)}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Đóng
               </button>
             </div>
           </div>

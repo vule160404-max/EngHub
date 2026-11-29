@@ -12,6 +12,7 @@ import {
   FolderOpen,
   KeyRound,
   Loader2,
+  QrCode,
   RefreshCw,
   ShieldAlert,
   Sparkles,
@@ -24,6 +25,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useToast } from "@/components/ToastProvider";
 import { renderPdfFileToWebpPages } from "@/lib/admin/browser-render";
+import { buildVietQRImageUrl, VIETQR_BANKS } from "@/lib/payments/vietqr";
 import { ENGHUB_RENAME_PROMPT } from "@/lib/r2/rename-prompt";
 
 interface PreviewParsedItem {
@@ -138,6 +140,14 @@ export default function AdminPage() {
   const [adminMsg, setAdminMsg] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  // Payment & ptn1411/pay-personal configuration state
+  const [payBankCode, setPayBankCode] = useState("MB");
+  const [payAccountNumber, setPayAccountNumber] = useState("");
+  const [payAccountName, setPayAccountName] = useState("");
+  const [payWebhookSecret, setPayWebhookSecret] = useState("");
+  const [payPersonalUrl, setPayPersonalUrl] = useState("");
+  const [paySaving, setPaySaving] = useState(false);
+
   useEffect(() => {
     if (!authLoading && !profile) router.replace("/login");
   }, [authLoading, profile, router]);
@@ -152,16 +162,18 @@ export default function AdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!profile || profile.role !== "admin") return;
-    const [oRes, uRes, rRes, aiRes] = await Promise.all([
+    const [oRes, uRes, rRes, aiRes, payRes] = await Promise.all([
       authFetch("/api/admin/orders"),
       authFetch("/api/admin/users"),
       authFetch("/api/requests"),
       authFetch("/api/admin/ai-config"),
+      authFetch("/api/admin/payment-config"),
     ]);
     const oData = await oRes.json();
     const uData = await uRes.json();
     const rData = await rRes.json().catch(() => ({ ok: false }));
     const aiData = await aiRes.json().catch(() => ({ ok: false }));
+    const payData = await payRes.json().catch(() => ({ ok: false }));
     if (oData.ok) {
       setOrders(oData.orders || []);
       setTxns(oData.transactions || []);
@@ -176,6 +188,13 @@ export default function AdminPage() {
       setNvidiaKeyMasked(aiData.config.nvidiaKeyMasked || "");
       setHasGeminiKey(Boolean(aiData.config.hasGeminiKey));
       setGeminiKeyMasked(aiData.config.geminiKeyMasked || "");
+    }
+    if (payData.ok && payData.config) {
+      setPayBankCode(payData.config.bankCode || "MB");
+      setPayAccountNumber(payData.config.accountNumber || "");
+      setPayAccountName(payData.config.accountName || "");
+      setPayWebhookSecret(payData.config.webhookSecret || "");
+      setPayPersonalUrl(payData.config.payPersonalUrl || "");
     }
   }, [profile, authFetch]);
 
@@ -468,6 +487,45 @@ export default function AdminPage() {
       showToast("Đã cập nhật khóa API chấm điểm AI trên hệ thống!", "success");
     } finally {
       setAiSaving(false);
+    }
+  }
+
+  async function handleSavePaymentConfig(
+    e: React.FormEvent,
+    opts?: { regenerateSecret?: boolean },
+  ) {
+    e.preventDefault();
+    setPaySaving(true);
+    setAdminMsg(null);
+    try {
+      const res = await authFetch("/api/admin/payment-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bankCode: payBankCode,
+          accountNumber: payAccountNumber,
+          accountName: payAccountName,
+          webhookSecret: payWebhookSecret,
+          payPersonalUrl,
+          regenerateSecret: opts?.regenerateSecret,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || "Lưu cấu hình thanh toán thất bại.", "error");
+        return;
+      }
+      setPayBankCode(data.config.bankCode || "MB");
+      setPayAccountNumber(data.config.accountNumber || "");
+      setPayAccountName(data.config.accountName || "");
+      setPayWebhookSecret(data.config.webhookSecret || "");
+      setPayPersonalUrl(data.config.payPersonalUrl || "");
+      setAdminMsg(
+        `Đã lưu cấu hình VietQR & Pay-Personal (${data.config.bankShortName} · ${data.config.accountNumber || "Chưa gắn STK"}).`,
+      );
+      showToast("Đã lưu cấu hình cổng thanh toán VietQR & Pay-Personal!", "success");
+    } finally {
+      setPaySaving(false);
     }
   }
 
@@ -1230,9 +1288,210 @@ export default function AdminPage() {
 
         {tab === "orders" && (
           <div className="mt-6 space-y-6">
+            {/* Pay-Personal & VietQR Gateway Configuration Card */}
+            <section className="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                    <QrCode className="h-5 w-5 text-blue-600" />
+                    Cấu hình Cổng Thanh Toán VietQR &amp; Kết Nối Pay-Personal (Tự động 24/7)
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Tích hợp trực tiếp với repo{" "}
+                    <a
+                      href="https://github.com/ptn1411/pay-personal"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-blue-700 underline"
+                    >
+                      ptn1411/pay-personal
+                    </a>{" "}
+                    (Cloudflare Worker + Email Routing / Shortcuts / SePay). Chọn ngân hàng nhận tiền để hiển thị mã VietQR chuẩn NAPAS 247 ở trang <code>/pricing</code>.
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    payAccountNumber
+                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
+                      : "bg-amber-50 text-amber-800 ring-1 ring-amber-600/20"
+                  }`}
+                >
+                  {payAccountNumber
+                    ? `VietQR đang bật: ${payBankCode} · ${payAccountNumber}`
+                    : "Chưa nhập Số tài khoản nhận tiền"}
+                </span>
+              </div>
+
+              <div className="mt-5 grid gap-6 lg:grid-cols-12">
+                <form
+                  onSubmit={(e) => void handleSavePaymentConfig(e)}
+                  className="space-y-4 lg:col-span-7"
+                >
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700">
+                        1. Ngân hàng nhận tiền (40+ ngân hàng VietQR)
+                      </label>
+                      <select
+                        value={payBankCode}
+                        onChange={(e) => setPayBankCode(e.target.value)}
+                        className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                      >
+                        {VIETQR_BANKS.map((b) => (
+                          <option key={b.code} value={b.code}>
+                            {b.shortName} ({b.code}) — {b.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700">
+                        2. Số tài khoản nhận tiền
+                      </label>
+                      <input
+                        type="text"
+                        value={payAccountNumber}
+                        onChange={(e) => setPayAccountNumber(e.target.value)}
+                        placeholder="VD: 0916045202 hoặc 688616046886"
+                        className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700">
+                        3. Tên chủ tài khoản (Không dấu, in hoa)
+                      </label>
+                      <input
+                        type="text"
+                        value={payAccountName}
+                        onChange={(e) => setPayAccountName(e.target.value)}
+                        placeholder="VD: VU LE"
+                        className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold uppercase text-slate-900 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700">
+                        4. Secret Token (Dùng chung với Pay-Personal)
+                      </label>
+                      <div className="mt-1.5 flex gap-1.5">
+                        <input
+                          type="text"
+                          value={payWebhookSecret}
+                          onChange={(e) => setPayWebhookSecret(e.target.value)}
+                          placeholder="Secret xác thực HMAC / Bearer..."
+                          className="h-10 flex-1 rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => void handleSavePaymentConfig(e, { regenerateSecret: true })}
+                          className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          title="Tạo mã bí mật ngẫu nhiên mới"
+                        >
+                          Tạo mới
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Copy Integration Box for ptn1411/pay-personal */}
+                  <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-xs text-slate-700 space-y-2.5">
+                    <div className="font-extrabold text-slate-900">
+                      Thông số điền vào mục &ldquo;Cấu hình Webhook&rdquo; trên Pay-Personal:
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2">
+                        <div>
+                          <div className="text-[10px] font-semibold text-slate-400">Target URL (Endpoint)</div>
+                          <div className="font-mono text-[11px] font-bold text-slate-800 truncate max-w-[200px]">
+                            {typeof window !== "undefined" ? `${window.location.origin}/api/webhooks/sepay` : "/api/webhooks/sepay"}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyText(
+                              `${window.location.origin}/api/webhooks/sepay`,
+                              "pp_url",
+                              "Target Webhook URL",
+                            )
+                          }
+                          className="rounded border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2">
+                        <div>
+                          <div className="text-[10px] font-semibold text-slate-400">Secret Token (HMAC-SHA256)</div>
+                          <div className="font-mono text-[11px] font-bold text-slate-800 truncate max-w-[200px]">
+                            {payWebhookSecret || "Chưa thiết lập"}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyText(payWebhookSecret, "pp_secret", "Webhook Secret Token")
+                          }
+                          className="rounded border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-slate-600">
+                      • <strong>Định dạng Payload:</strong> Hỗ trợ cả <code>SePay (12 trường)</code> lẫn <code>Standard JSON</code> của Pay-Personal.{" "}
+                      • <strong>Tiền tố mã đơn (Code Prefix):</strong> điền <code>PM</code> (hoặc <code>ENGHUB</code>).
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="submit"
+                      disabled={paySaving}
+                      className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                    >
+                      <Check className="h-4 w-4" />
+                      {paySaving ? "Đang lưu cấu hình..." : "Lưu cấu hình VietQR & Pay-Personal"}
+                    </button>
+                  </div>
+                </form>
+
+                {/* Live VietQR Card Preview */}
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-[#f8fafc] p-4 text-center lg:col-span-5">
+                  <span className="text-xs font-bold text-slate-700">
+                    Xem trước thẻ VietQR hiển thị cho học sinh (Gói 79.000đ)
+                  </span>
+                  {payAccountNumber.trim() ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={buildVietQRImageUrl({
+                        bankCode: payBankCode,
+                        accountNumber: payAccountNumber,
+                        accountHolder: payAccountName,
+                        amount: 79000,
+                        addInfo: "ENGHUB PM1A2B3C4D5E G3M",
+                        template: "compact2",
+                      })}
+                      alt="Xem trước VietQR"
+                      className="mt-3 h-64 w-auto rounded-xl border border-slate-200 bg-white object-contain p-2 shadow-xs"
+                    />
+                  ) : (
+                    <div className="mt-3 flex h-56 w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">
+                      Nhập Số tài khoản ở cột bên trái để xem trước mã QR NAPAS 247 trực tiếp.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
-                Đơn nâng cấp gói
+                Đơn nâng cấp gói ({orders.length})
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">

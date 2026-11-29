@@ -26,38 +26,41 @@ export interface SubscriptionPlan {
   rank: number;
   durationDays: number;
   priceVnd: number;
+  originalPriceVnd?: number;
+  dailyCostVnd: number;
   planTag: string;
   dailyDownloadLimit: number | null; // null for free (uses freeQuotaLimit=10 lifetime unique unlocks)
   monthlyEquivalentVnd: number;
   savingsPercent: number;
   summary: string;
+  hookLine: string;
   highlights: string[];
   capabilities: PlanCapabilities;
 }
 
 export const FREE_QUOTA_LIMIT = 10;
 
-// Set to true to grant all logged-in users full unrestricted access to every feature for free.
-// Flip back to false when you want to re-enable paid subscription tiers & checkout.
-export const FREE_OPEN_ACCESS_MODE = true;
+// Paid subscription tiers & VietQR / Pay-Personal checkout are active when false.
+export const FREE_OPEN_ACCESS_MODE = false;
 
 export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   free: {
     id: "free",
-    name: "Free",
+    name: "Dùng thử",
     rank: 0,
     durationDays: 0,
     priceVnd: 0,
+    dailyCostVnd: 0,
     planTag: "FREE",
     dailyDownloadLimit: null,
     monthlyEquivalentVnd: 0,
     savingsPercent: 0,
-    summary: "Trải nghiệm kho đề với 10 lượt tải đề miễn phí đầu tiên.",
+    summary: "Tặng sẵn 10 đề mở khóa miễn phí đầu tiên.",
+    hookLine: "Trải nghiệm ngay không cần thẻ",
     highlights: [
-      "10 lượt tải đề PDF miễn phí đầu tiên (tải lại đề cũ không tốn lượt)",
-      "Xem trước 2–3 trang đầu của mọi đề thi",
+      "Mở khóa miễn phí 10 đề đầu tiên (tải lại không trừ lượt)",
+      "Đọc thử 2 trang đầu của toàn bộ 500+ đề thi",
       "Nghe thử 30 giây đầu file nghe luyện tập",
-      "Lưu tối đa 5 tài liệu yêu thích",
     ],
     capabilities: {
       fullPreview: false,
@@ -79,20 +82,22 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   },
   starter_1m: {
     id: "starter_1m",
-    name: "Khởi Động · 1 Tháng",
+    name: "Nước Rút · 1 Tháng",
     rank: 1,
     durationDays: 30,
     priceVnd: 49000,
+    originalPriceVnd: 69000,
+    dailyCostVnd: 1600,
     planTag: "G1M",
     dailyDownloadLimit: 30,
     monthlyEquivalentVnd: 49000,
     savingsPercent: 0,
-    summary: "Phù hợp ôn tập cấp tốc 30 ngày trước kỳ thi vào 10 hoặc tốt nghiệp THPT.",
+    summary: "Ôn cấp tốc 30 ngày trước kỳ thi vào 10 & THPT.",
+    hookLine: "Chỉ 1.600đ/ngày · Bằng 1 bữa sáng",
     highlights: [
-      "Tải thoải mái tới 30 đề thi PDF mỗi ngày",
-      "Đọc trọn vẹn 100% trang đề thi và đối chiếu đáp án chi tiết",
-      "Xem đáp án chi tiết & nghe trọn bài Audio ngay trên web",
-      "Luyện IELTS Studio (Writing, Từ vựng SM-2, Sửa lỗi, Nghe chép) đồng bộ đám mây",
+      "Đọc trọn đề & xem Đáp án chi tiết trực tuyến",
+      "Tải 30 đề PDF/ngày + Nghe trọn bài Audio trên web",
+      "Chấm điểm IELTS Writing AI & đồng bộ tiến độ ôn tập",
     ],
     capabilities: {
       fullPreview: true,
@@ -114,21 +119,24 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   },
   focus_3m: {
     id: "focus_3m",
-    name: "Vượt Vũ Môn · 3 Tháng",
+    name: "Bứt Phá · 3 Tháng",
     badge: "Phổ biến nhất",
     rank: 2,
     durationDays: 90,
     priceVnd: 79000,
+    originalPriceVnd: 147000,
+    dailyCostVnd: 870,
     planTag: "G3M",
     dailyDownloadLimit: 60,
     monthlyEquivalentVnd: 26300,
     savingsPercent: 46,
-    summary: "Lựa chọn tối ưu cho học kỳ nước rút: tải trọn cả Đáp án PDF & File nghe MP3.",
+    summary: "Thêm 30k so với gói 1 tháng — Được gấp 3 thời gian + Tải Đáp án PDF & MP3.",
+    hookLine: "Chỉ 870đ/ngày · 82% học sinh chọn gói này",
     highlights: [
-      "Toàn bộ quyền lợi gói Khởi Động (tải tới 60 đề/ngày)",
-      "Tải xuống file Đáp án PDF & File nghe MP3 về máy để in ấn, ôn offline",
-      "Lưu không giới hạn + tạo tối đa 10 thư mục môn học / chuyên đề",
-      "Chế độ đọc ban đêm (nền tối) bảo vệ mắt khi cày đề buổi tối",
+      "Tải trọn cả Đề PDF, Đáp án PDF & File nghe MP3 về máy",
+      "Tải 60 đề/ngày + Chế độ Tập trung (làm tối xung quanh)",
+      "Lưu đề không giới hạn & tạo 10 thư mục chuyên đề",
+      "Trọn quyền phòng luyện IELTS AI (Chấm Writing, SM-2)",
     ],
     capabilities: {
       fullPreview: true,
@@ -150,20 +158,22 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   },
   pro_6m: {
     id: "pro_6m",
-    name: "Tăng Tốc · 6 Tháng",
+    name: "Chuyên Sâu · 6 Tháng",
     rank: 3,
     durationDays: 180,
     priceVnd: 129000,
+    originalPriceVnd: 294000,
+    dailyCostVnd: 710,
     planTag: "G6M",
     dailyDownloadLimit: 120,
     monthlyEquivalentVnd: 21500,
     savingsPercent: 56,
-    summary: "Luyện đề chuyên sâu: chia đôi màn hình Đề – Đáp án & tải gộp ZIP nhiều đề.",
+    summary: "Cày đề cả học kỳ: chia đôi màn hình Đề | Đáp án & tải gộp ZIP.",
+    hookLine: "Chỉ 710đ/ngày · Tiết kiệm 56%",
     highlights: [
-      "Toàn bộ quyền lợi gói Vượt Vũ Môn (tải tới 120 đề/ngày)",
-      "Xem song song Đề bên trái – Đáp án bên phải + ngăn đáp án di động",
-      "Tải trọn bộ 1 lần tới 10 đề kèm đáp án & file nghe (file nén ZIP)",
-      "Không giới hạn thư mục + ghi chú cá nhân trên từng đề thi",
+      "Xem song song Đề bên trái | Đáp án bên phải cực nhanh",
+      "Tải gộp 1 lần 10 đề kèm Đáp án & Audio (file ZIP)",
+      "Tải 120 đề/ngày + Ghi chú cá nhân ngay trên từng đề",
     ],
     capabilities: {
       fullPreview: true,
@@ -185,21 +195,23 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
   },
   master_1y: {
     id: "master_1y",
-    name: "Toàn Diện & Giáo Viên · 1 Năm",
+    name: "Cả Năm & Giáo Viên · 1 Năm",
     badge: "Tiết kiệm nhất",
     rank: 4,
     durationDays: 365,
     priceVnd: 229000,
+    originalPriceVnd: 588000,
+    dailyCostVnd: 620,
     planTag: "G12M",
     dailyDownloadLimit: 300,
     monthlyEquivalentVnd: 19000,
     savingsPercent: 61,
-    summary: "Dành cho học sinh ôn xuyên năm và giáo viên/gia sư cần tải bộ đề ZIP cho lớp học.",
+    summary: "Ôn xuyên năm hoặc Giáo viên/Gia sư tải bộ đề ZIP cho cả lớp.",
+    hookLine: "Chỉ 620đ/ngày · Tiết kiệm 359.000đ",
     highlights: [
-      "Toàn bộ quyền lợi gói Tăng Tốc (tải tới 300 đề/ngày)",
-      "Tải hàng loạt tới 30 đề/lần (ZIP) theo Tỉnh/Thành hoặc Thầy/Cô",
-      "Đánh dấu tiến độ (Chưa làm / Đã làm / Cần ôn lại) trên từng đề",
-      "Ưu tiên gửi yêu cầu bổ sung đề thi mới của Sở hoặc trường chuyên",
+      "Tải hàng loạt 30 đề/lần (ZIP) theo Tỉnh hoặc Thầy/Cô",
+      "Tải 300 đề/ngày + Theo dõi trạng thái Đã làm / Cần ôn lại",
+      "Ưu tiên yêu cầu Admin bổ sung đề mới của Sở / Trường chuyên",
     ],
     capabilities: {
       fullPreview: true,
