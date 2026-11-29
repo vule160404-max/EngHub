@@ -14,10 +14,7 @@ import {
   Minus,
   QrCode,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
   X,
-  Zap,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
@@ -211,39 +208,24 @@ export default function PricingPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-9 sm:px-6 sm:py-12">
-        {/* Minimalist Editorial Header + Value Hook */}
-        <div className="eh-animate-in mx-auto max-w-3xl text-center">
+        {/* Minimalist Header */}
+        <div className="eh-animate-in mx-auto max-w-2xl text-center">
           <div className="eh-mono inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#E6E1D8] bg-white px-3.5 py-1 text-[11px] font-medium text-[#57544E]">
             <Crown className="h-3.5 w-3.5 text-[#C6613F]" />
             <span>
-              Gói hiện tại: <strong className="text-[#141413]">{currentPlan?.name || "Dùng thử"}</strong>
+              Gói hiện tại: <strong className="text-[#141413]">{currentPlan?.tierLabel || "Basic"}</strong>
               {!entitlements?.isPaidActive &&
-                ` · Còn ${entitlements?.freeDownloadsRemaining ?? 10}/10 lượt mở đề miễn phí`}
+                ` · Còn ${entitlements?.freeDownloadsRemaining ?? 10}/10 lượt mở miễn phí`}
             </span>
           </div>
 
-          <h1 className="eh-serif mt-4 text-3xl font-semibold tracking-tight text-[#141413] sm:text-5xl">
-            Đầu tư nhỏ như một cốc trà sữa. Mở khóa trọn bộ kho đề &amp; IELTS AI.
+          <h1 className="eh-serif mt-3.5 text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+            Chọn gói học phù hợp với bạn
           </h1>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#57544E]">
-            Thanh toán một lần duy nhất qua mã VietQR. Hệ thống tự động nhận diện giao dịch và kích hoạt đúng gói cước của bạn chỉ sau <strong>10 giây</strong>.
+          <p className="mx-auto mt-2 text-xs text-[#57544E] sm:text-sm">
+            Thanh toán 1 lần qua VietQR · Tự động mở khóa sau 10 giây · Không tự gia hạn.
           </p>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#57544E]">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-white px-2.5 py-1">
-              <Zap className="h-3.5 w-3.5 text-[#C6613F]" />
-              Kích hoạt tự động 24/7
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-white px-2.5 py-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#23633D]" />
-              Không tự động gia hạn
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-white px-2.5 py-1">
-              <Sparkles className="h-3.5 w-3.5 text-[#C6613F]" />
-              Rẻ hơn photo 2 tập đề giấy
-            </span>
-          </div>
         </div>
 
         {error && (
@@ -252,8 +234,8 @@ export default function PricingPage() {
           </div>
         )}
 
-        {/* 4 Minimalist Editorial Pricing Cards */}
-        <div className="mt-10 grid items-stretch gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Clean Professional Pricing Cards */}
+        <div className="mt-9 grid items-stretch gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
           {PAID_PLAN_LIST.map((plan, idx) => {
             const isPopular = plan.id === "focus_3m";
             const isCurrent =
@@ -263,67 +245,62 @@ export default function PricingPage() {
               <div
                 key={plan.id}
                 style={{ animationDelay: `${idx * 35}ms` }}
-                className={`eh-animate-in eh-card relative flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
+                className={`eh-animate-in eh-card relative flex flex-col justify-between rounded-2xl border p-5 ${
                   isPopular
-                    ? "border-2 border-[#141413] bg-white shadow-md lg:-translate-y-1.5"
+                    ? "border-2 border-[#141413] bg-white shadow-sm"
                     : "border-[#E6E1D8] bg-white"
                 }`}
               >
                 {plan.badge && (
                   <span
-                    className={`eh-mono absolute -top-3 left-5 rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                    className={`eh-mono absolute -top-3 left-5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                       isPopular
                         ? "bg-[#141413] text-[#FAF8F5]"
                         : "border border-[#E5C1B5] bg-[#FDF2EE] text-[#9E3F20]"
                     }`}
                   >
-                    {isPopular ? "★ Phổ biến nhất · 82% chọn" : plan.badge}
+                    {plan.badge}
                   </span>
                 )}
 
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-[#141413]">
-                      {plan.name}
-                    </h2>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-bold text-[#141413] whitespace-nowrap">
+                        {plan.tierLabel}
+                      </h2>
+                      <span className="eh-mono text-[11px] text-[#858178] whitespace-nowrap">
+                        {plan.periodLabel}
+                      </span>
+                    </div>
                     {plan.savingsPercent > 0 && (
-                      <span className="eh-mono rounded bg-[#EEF5F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#23633D]">
+                      <span className="eh-mono whitespace-nowrap rounded bg-[#EEF5F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#23633D]">
                         -{plan.savingsPercent}%
                       </span>
                     )}
                   </div>
 
-                  {/* Price + Strikethrough Anchor */}
+                  {/* Price */}
                   <div className="mt-3 flex items-baseline gap-2">
-                    <span className="eh-serif text-3xl font-semibold tracking-tight text-[#141413]">
+                    <span className="eh-serif text-3xl font-semibold tracking-tight text-[#141413] whitespace-nowrap">
                       {plan.priceVnd.toLocaleString("vi-VN")}đ
                     </span>
                     {plan.originalPriceVnd && (
-                      <span className="eh-mono text-xs text-[#858178] line-through">
+                      <span className="eh-mono text-xs text-[#858178] line-through whitespace-nowrap">
                         {plan.originalPriceVnd.toLocaleString("vi-VN")}đ
                       </span>
                     )}
-                    <span className="eh-mono text-[11px] text-[#858178]">
-                      / {plan.durationDays}d
-                    </span>
                   </div>
 
-                  {/* Daily Cost Hook Pill */}
-                  <div
-                    className={`mt-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                      isPopular
-                        ? "bg-[#FDF2EE] text-[#9E3F20]"
-                        : "bg-[#F3F0EA] text-[#57544E]"
-                    }`}
-                  >
-                    <span>{plan.hookLine}</span>
+                  <div className="eh-mono mt-1 text-[11px] font-medium text-[#C6613F]">
+                    {plan.hookLine}
                   </div>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-[#57544E]">
                     {plan.summary}
                   </p>
 
-                  <ul className="mt-4 space-y-2.5 border-t border-[#EFECE6] pt-4 text-xs text-[#141413]">
+                  <ul className="mt-4 space-y-2 border-t border-[#EFECE6] pt-3.5 text-xs text-[#141413]">
                     {plan.highlights.map((h) => (
                       <li key={h} className="flex items-start gap-2">
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C6613F]" />
@@ -333,7 +310,7 @@ export default function PricingPage() {
                   </ul>
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-5">
                   <button
                     type="button"
                     disabled={creating !== null}
@@ -345,16 +322,14 @@ export default function PricingPage() {
                     }`}
                   >
                     {creating === plan.id ? (
-                      "Đang tạo mã VietQR..."
+                      "Đang tạo QR..."
                     ) : isCurrent ? (
-                      "Gia hạn thêm gói này"
-                    ) : isPopular ? (
+                      "Gia hạn gói này"
+                    ) : (
                       <>
-                        <span>Mở khóa ngay · 79.000đ</span>
+                        <span>Chọn gói {plan.tierLabel}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </>
-                    ) : (
-                      `Chọn gói ${plan.priceVnd / 1000}k`
                     )}
                   </button>
                 </div>
@@ -363,28 +338,21 @@ export default function PricingPage() {
           })}
         </div>
 
-        {/* Minimalist Decoy Callout */}
-        <div className="mt-7 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E6E1D8] bg-white px-6 py-4 sm:flex-row">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5C1B5] bg-[#FDF2EE] text-[#C6613F]">
-              <QrCode className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#141413] sm:text-sm">
-                Gợi ý tối ưu: Gói Bứt Phá 3 Tháng (79.000đ) chỉ chênh 30.000đ so với gói 1 tháng
-              </p>
-              <p className="mt-0.5 text-xs text-[#57544E]">
-                Bạn nhận được <strong>gấp 3 thời gian (90 ngày)</strong> + mở khóa tải <strong>Đáp án PDF, Audio MP3 &amp; Chế độ Tập trung</strong>.
-              </p>
-            </div>
+        {/* Short Comparison Note */}
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-white px-5 py-3.5 sm:flex-row">
+          <div className="flex items-center gap-3">
+            <QrCode className="h-4 w-4 shrink-0 text-[#C6613F]" />
+            <p className="text-xs text-[#57544E]">
+              <strong className="text-[#141413]">Gói Plus (79.000đ / 3 tháng)</strong> chỉ chênh 30.000đ so với gói 1 tháng nhưng có gấp 3 thời gian + quyền tải Đáp án PDF &amp; Audio MP3.
+            </p>
           </div>
           <button
             type="button"
             disabled={creating !== null}
             onClick={() => void handleCheckout("focus_3m")}
-            className="eh-press shrink-0 rounded-xl bg-[#C6613F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#AE5233]"
+            className="eh-press shrink-0 rounded-lg bg-[#C6613F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#AE5233]"
           >
-            Quét QR gói 79k
+            Chọn Plus · 79k
           </button>
         </div>
 
@@ -411,13 +379,13 @@ export default function PricingPage() {
                 <thead className="border-b border-[#E6E1D8] bg-[#F3F0EA] text-[#57544E]">
                   <tr>
                     <th className="px-5 py-3 font-semibold text-[#141413]">Quyền lợi</th>
-                    <th className="px-3 py-3 text-center font-medium">Dùng thử (0đ)</th>
-                    <th className="px-3 py-3 text-center font-medium">1 Tháng (49k)</th>
+                    <th className="px-3 py-3 text-center font-medium">Basic (0đ)</th>
+                    <th className="px-3 py-3 text-center font-medium">Standard (49k)</th>
                     <th className="bg-[#FDF2EE] px-3 py-3 text-center font-semibold text-[#9E3F20]">
-                      3 Tháng (79k) ★
+                      Plus (79k) ★
                     </th>
-                    <th className="px-3 py-3 text-center font-medium">6 Tháng (129k)</th>
-                    <th className="px-3 py-3 text-center font-medium">1 Năm (229k)</th>
+                    <th className="px-3 py-3 text-center font-medium">Pro (129k)</th>
+                    <th className="px-3 py-3 text-center font-medium">Max (229k)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFECE6]">

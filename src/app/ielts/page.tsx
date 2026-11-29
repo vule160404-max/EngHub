@@ -317,22 +317,22 @@ export default function IeltsStudioPage() {
       {/* Studio Header */}
       <section className="border-b border-[#E6E1D8] bg-[#FAF8F5]">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="eh-serif text-2xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-                  Phòng luyện IELTS mỗi ngày
+                <h1 className="eh-serif text-2xl font-semibold tracking-tight text-[#141413] sm:text-3xl">
+                  Luyện IELTS
                 </h1>
                 {profile && (
                   <span className="eh-mono inline-flex items-center gap-1 rounded-full border border-[#E6E1D8] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#23633D]">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    {cloudSynced ? "Đã đồng bộ đám mây" : "Đang đồng bộ..."}
+                    {cloudSynced ? "Đã đồng bộ" : "Đang đồng bộ..."}
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 text-sm text-[#57544E]">
-                Chọn một kỹ năng bên dưới. Tiến độ bài làm được tự động ghi nhớ và đồng bộ giữa máy tính và điện thoại.
-                {dailyTotalActions > 0 ? ` Hôm nay bạn đã hoàn thành ${dailyTotalActions} lượt luyện.` : ""}
+              <p className="mt-1 text-xs text-[#57544E]">
+                Tự động lưu nháp &amp; tiến độ bài làm.
+                {dailyTotalActions > 0 ? ` Hôm nay: ${dailyTotalActions} lượt luyện.` : ""}
               </p>
             </div>
 
@@ -366,14 +366,13 @@ export default function IeltsStudioPage() {
           </div>
 
           {/* 4 minimalist skill cards */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {(
               [
                 {
                   id: "writing" as const,
-                  code: "01",
-                  label: "Viết bài (Writing)",
-                  desc: "Làm đề Task 1 & 2, AI chấm 4 tiêu chí",
+                  label: "Writing AI",
+                  desc: "Task 1 & 2 · Chấm 4 tiêu chí",
                   done: trackWriting.filter((w) => (progress.writingHistory[w.id]?.wordCount ?? 0) > 0).length,
                   count: trackWriting.length,
                   unit: "đề",
@@ -382,9 +381,8 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "vocab" as const,
-                  code: "02",
-                  label: "Từ vựng (SM-2)",
-                  desc: "Thẻ từ học thuật, tự nhắc ôn đúng lúc",
+                  label: "Từ vựng SM-2",
+                  desc: "Thẻ từ học thuật theo chủ đề",
                   done: trackVocab.filter((v) => (progress.sm2[v.id]?.reps ?? 0) >= 1).length,
                   count: trackVocab.length,
                   unit: "thẻ",
@@ -393,20 +391,18 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "errors" as const,
-                  code: "03",
                   label: "Sửa lỗi sai",
-                  desc: "Luyện 30 lỗi ngữ pháp hay mất điểm",
+                  desc: "30 lỗi ngữ pháp thường gặp",
                   done: trackDrills.filter((d) => progress.drillResults?.[d.id]?.correct).length,
                   count: trackDrills.length,
-                  unit: "bài",
+                  unit: "câu",
                   icon: ShieldAlert,
                   keyHint: "Alt+3",
                 },
                 {
                   id: "dictation" as const,
-                  code: "04",
                   label: "Nghe chép",
-                  desc: "Nghe câu chuẩn bản xứ rồi gõ lại",
+                  desc: "Nghe câu chuẩn & gõ lại",
                   done: trackDictations.filter((d) => (progress.dictationBestPct[d.id] ?? 0) > 0).length,
                   count: trackDictations.length,
                   unit: "câu",
@@ -424,27 +420,22 @@ export default function IeltsStudioPage() {
                   aria-pressed={active}
                   title={`Phím tắt ${item.keyHint}`}
                   onClick={() => handleTabChange(item.id)}
-                  className={`eh-press flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                  className={`eh-press flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
                     active
                       ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
-                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#C7C0B3]"
+                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#BDB6A8]"
                   }`}
                 >
-                  <div className="flex w-full items-center justify-between">
-                    <span className={`eh-mono text-[11px] ${active ? "text-[#C6613F]" : "text-[#858178]"}`}>
-                      /{item.code}
-                    </span>
-                    <Icon className={`h-4 w-4 ${active ? "text-[#C6613F]" : "text-[#858178]"}`} />
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="text-sm font-semibold whitespace-nowrap">{item.label}</span>
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#C6613F]" : "text-[#858178]"}`} />
                   </div>
-                  <div className="mt-2.5">
-                    <span className="block text-sm font-semibold">{item.label}</span>
-                    <span className={`mt-0.5 block text-xs leading-snug ${active ? "text-[#D4CEC3]" : "text-[#57544E]"}`}>
-                      {item.desc}
-                    </span>
-                  </div>
-                  <span className="eh-mono mt-3 block text-[11px] font-medium tabular-nums">
+                  <span className={`mt-1 block truncate text-xs ${active ? "text-[#D4CEC3]" : "text-[#858178]"}`}>
+                    {item.desc}
+                  </span>
+                  <span className="eh-mono mt-2.5 block text-[11px] font-medium tabular-nums whitespace-nowrap">
                     <span className={active ? "text-[#FAF8F5]" : item.done > 0 ? "text-[#23633D]" : "text-[#858178]"}>
-                      Đã hoàn thành {item.done}/{item.count} {item.unit}
+                      {item.done}/{item.count} {item.unit}
                     </span>
                   </span>
                 </button>

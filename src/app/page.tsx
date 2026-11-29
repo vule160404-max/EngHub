@@ -14,7 +14,6 @@ import {
   GraduationCap,
   RotateCcw,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
@@ -41,19 +40,18 @@ const GOALS = [
     id: "entrance_10",
     code: "01",
     title: "Thi vào lớp 10",
-    desc: "Đề các Sở GD&ĐT tỉnh, thành phố",
+    desc: "Đề các Sở GD&ĐT toàn quốc",
     icon: GraduationCap,
   },
   {
     id: "university",
     code: "02",
     title: "Tốt nghiệp THPT",
-    desc: "Đề chính thức & thi thử toàn quốc",
+    desc: "Đề chính thức & thi thử",
     icon: BookMarked,
   },
 ] as const;
 
-const SEARCH_HINTS = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Chuyên"];
 const PAGE_SIZE = 24;
 
 export default function HomePage() {
@@ -305,15 +303,17 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col bg-[#FAF8F5]">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-9 sm:px-6">
-        {/* 1. Editorial Minimalist Greeting + Command Search */}
-        <section className="max-w-2xl">
-          <p className="eh-mono text-[11px] font-medium uppercase tracking-widest text-[#858178]">
-            Không gian ôn luyện · EngHub Archive
-          </p>
-          <h1 className="eh-serif mt-1.5 text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-            Xin chào {givenName}, hôm nay bạn muốn luyện đề nào?
-          </h1>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-7 sm:px-6">
+        {/* 1. Compact Header + Search */}
+        <section className="flex flex-col justify-between gap-4 border-b border-[#E6E1D8] pb-6 md:flex-row md:items-end">
+          <div>
+            <h1 className="eh-serif text-2xl font-semibold tracking-tight text-[#141413] sm:text-3xl">
+              Kho đề Tiếng Anh
+            </h1>
+            <p className="mt-1 text-xs text-[#57544E]">
+              Xin chào {givenName} · Chọn cấp thi hoặc tìm theo tỉnh, trường chuyên, thầy cô.
+            </p>
+          </div>
 
           <form
             onSubmit={(e) => {
@@ -321,48 +321,30 @@ export default function HomePage() {
               setDebouncedSearch(searchQuery.trim());
               setPage(1);
             }}
-            className="mt-5 flex gap-2"
+            className="flex w-full max-w-md gap-2"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#858178]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#858178]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm tỉnh/thành, trường chuyên, thầy cô (VD: Hà Nội, Vũ Mai Phương)…"
+                placeholder="Tìm tỉnh, trường, thầy cô (VD: Hà Nội)…"
                 aria-label="Tìm đề thi"
-                className="h-11 w-full rounded-lg border border-[#D4CEC3] bg-white pl-10 pr-4 text-sm text-[#141413] placeholder:text-[#858178] focus:border-[#141413] focus:outline-none"
+                className="h-10 w-full rounded-lg border border-[#D4CEC3] bg-white pl-9 pr-3 text-xs text-[#141413] placeholder:text-[#858178] focus:border-[#141413] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="eh-press h-11 shrink-0 rounded-lg bg-[#141413] px-5 text-sm font-semibold text-[#FAF8F5] hover:bg-[#2C2B28]"
+              className="eh-press h-10 shrink-0 rounded-lg bg-[#141413] px-4 text-xs font-semibold text-[#FAF8F5] hover:bg-[#2C2B28]"
             >
-              Tìm đề
+              Tìm
             </button>
           </form>
-
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="eh-mono text-[11px] text-[#858178]">Gợi ý nhanh:</span>
-            {SEARCH_HINTS.map((hint) => (
-              <button
-                key={hint}
-                type="button"
-                onClick={() => {
-                  setSearchQuery(hint);
-                  setDebouncedSearch(hint);
-                  setPage(1);
-                }}
-                className="eh-press rounded-md border border-[#E6E1D8] bg-white px-2.5 py-1 text-xs font-medium text-[#57544E] hover:border-[#141413] hover:text-[#141413]"
-              >
-                {hint}
-              </button>
-            ))}
-          </div>
         </section>
 
         {/* 2. Minimalist Track Switcher */}
-        <section className="mt-8" aria-labelledby="goal-heading">
+        <section className="mt-5" aria-labelledby="goal-heading">
           <div className="grid gap-3 sm:grid-cols-3">
             {GOALS.map((goal) => {
               const Icon = goal.icon;
@@ -378,34 +360,39 @@ export default function HomePage() {
                     setProvinceCode("");
                     setPage(1);
                   }}
-                  className={`eh-press eh-card flex items-start justify-between rounded-xl border p-4 text-left ${
+                  className={`eh-press eh-card flex items-center justify-between rounded-xl border px-4 py-3.5 text-left ${
                     active
                       ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
-                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#C7C0B3]"
+                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#BDB6A8]"
                   }`}
                 >
-                  <div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold whitespace-nowrap">
+                        {goal.title}
+                      </span>
+                      {typeof count === "number" && (
+                        <span
+                          className={`eh-mono rounded px-1.5 py-0.5 text-[11px] whitespace-nowrap ${
+                            active
+                              ? "bg-white/15 text-[#FAF8F5]"
+                              : "bg-[#F3F0EA] text-[#57544E]"
+                          }`}
+                        >
+                          {count} đề
+                        </span>
+                      )}
+                    </div>
                     <span
-                      className={`eh-mono text-[11px] ${
+                      className={`mt-0.5 block truncate text-xs ${
                         active ? "text-[#D4CEC3]" : "text-[#858178]"
                       }`}
                     >
-                      /{goal.code}
-                    </span>
-                    <span className="mt-1 block text-base font-semibold">
-                      {goal.title}
-                    </span>
-                    <span
-                      className={`mt-0.5 block text-xs ${
-                        active ? "text-[#E6E1D8]" : "text-[#57544E]"
-                      }`}
-                    >
                       {goal.desc}
-                      {typeof count === "number" ? ` · ${count} đề` : ""}
                     </span>
                   </div>
                   <Icon
-                    className={`h-5 w-5 shrink-0 ${
+                    className={`h-4 w-4 shrink-0 ${
                       active ? "text-[#C6613F]" : "text-[#858178]"
                     }`}
                   />
@@ -415,18 +402,22 @@ export default function HomePage() {
 
             <Link
               href="/ielts"
-              className="eh-press eh-card group flex items-start justify-between rounded-xl border border-[#E6E1D8] bg-white p-4 text-left hover:border-[#C6613F]"
+              className="eh-press eh-card group flex items-center justify-between rounded-xl border border-[#E6E1D8] bg-white px-4 py-3.5 text-left hover:border-[#C6613F]"
             >
-              <div>
-                <span className="eh-mono text-[11px] text-[#C6613F]">/03 · AI STUDIO</span>
-                <span className="mt-1 block text-base font-semibold text-[#141413] group-hover:text-[#C6613F]">
-                  Phòng luyện IELTS
-                </span>
-                <span className="mt-0.5 block text-xs text-[#57544E]">
-                  Chấm Writing AI, từ vựng SM-2, sửa lỗi, nghe chép
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-[#141413] whitespace-nowrap group-hover:text-[#C6613F]">
+                    Luyện IELTS
+                  </span>
+                  <span className="eh-mono rounded bg-[#FDF2EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#9E3F20] whitespace-nowrap">
+                    AI Studio
+                  </span>
+                </div>
+                <span className="mt-0.5 block truncate text-xs text-[#858178]">
+                  Writing AI · Từ vựng · Sửa lỗi · Nghe chép
                 </span>
               </div>
-              <ArrowUpRight className="h-5 w-5 shrink-0 text-[#C6613F]" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C6613F]" />
             </Link>
           </div>
         </section>

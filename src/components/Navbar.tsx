@@ -110,8 +110,8 @@ export function Navbar() {
               <Crown className="h-3.5 w-3.5 text-[#C6613F]" />
               <span>
                 {entitlements.isPaidActive
-                  ? `${plan?.name}${daysLeft ? ` · ${daysLeft} ngày` : ""}`
-                  : `Miễn phí · Còn ${entitlements.freeDownloadsRemaining}/10 lượt`}
+                  ? `${plan?.tierLabel || plan?.name}${daysLeft ? ` · ${daysLeft} ngày` : ""}`
+                  : `Basic · Còn ${entitlements.freeDownloadsRemaining}/10 lượt`}
               </span>
               {!entitlements.isPaidActive && <ArrowRight className="h-3 w-3 opacity-70" />}
             </Link>

@@ -20,20 +20,20 @@ const BENEFITS = [
   {
     code: "01",
     icon: FileCheck2,
-    title: "500+ Đề thi vào 10 & THPT Quốc Gia",
-    desc: "Tuyển chọn từ các Sở GD&ĐT và trường chuyên toàn quốc, kèm đáp án đối chiếu.",
+    title: "500+ Đề vào 10 & THPT",
+    desc: "Đề chính thức và thi thử các tỉnh, kèm đáp án chi tiết.",
   },
   {
     code: "02",
     icon: Headphones,
-    title: "Trình đọc tập trung & File nghe đi kèm",
-    desc: "Đọc đề sắc nét như trên giấy thật, bấm nghe Audio trực tiếp ngay trên trang đề.",
+    title: "Đọc đề & Nghe Audio trực tiếp",
+    desc: "Hiển thị sắc nét trên mọi thiết bị, tích hợp sẵn file nghe.",
   },
   {
     code: "03",
     icon: GraduationCap,
-    title: "Phòng luyện IELTS AI đồng bộ đám mây",
-    desc: "Chấm bài Writing Task 1 & 2 bằng AI, ôn từ vựng SM-2, sửa lỗi ngữ pháp & nghe chép.",
+    title: "Luyện IELTS AI",
+    desc: "Chấm Writing tự động, thẻ từ SM-2, sửa lỗi & nghe chép.",
   },
 ];
 
@@ -88,13 +88,13 @@ export default function LoginPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-20">
           <section className="eh-animate-in lg:col-span-7">
             <span className="eh-mono inline-block rounded border border-[#E6E1D8] bg-[#F3F0EA] px-2.5 py-1 text-[11px] font-medium text-[#57544E]">
-              ENGHUB · WORKSPACE ÔN THI TIẾNG ANH
+              ENGHUB
             </span>
-            <h1 className="eh-serif mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#141413] sm:text-5xl">
-              Không gian luyện đề tối giản, tập trung tuyệt đối vào điểm số.
+            <h1 className="eh-serif mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#141413] sm:text-4xl">
+              Kho đề Tiếng Anh &amp; Phòng luyện IELTS
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#57544E] sm:text-base">
-              Tặng ngay <strong>10 lượt mở khóa đề PDF miễn phí</strong> khi đăng nhập lần đầu. Không quảng cáo làm xao nhãng, lưu trọn lịch sử bài làm giữa máy tính và điện thoại.
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#57544E]">
+              Tặng <strong>10 lượt mở đề PDF miễn phí</strong> khi đăng nhập lần đầu. Đồng bộ lịch sử ôn tập giữa máy tính và điện thoại.
             </p>
 
             <div className="mt-8 divide-y divide-[#E6E1D8] border-y border-[#E6E1D8]">
