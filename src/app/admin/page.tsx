@@ -423,6 +423,28 @@ export default function AdminPage() {
     await loadAdminData();
   }
 
+  async function handleSimulateOrderWebhook(refCode: string) {
+    const res = await authFetch("/api/admin/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "simulate_webhook",
+        refCode,
+        note: "Mô phỏng webhook Pay-Personal tự động",
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      setAdminMsg(
+        `Đã giả lập giao dịch chuyển khoản Pay-Personal cho đơn ${refCode} -> Hệ thống đã TỰ ĐỘNG kích hoạt đúng gói (${data.settlement?.planId || ""})!`,
+      );
+      showToast(`Đã tự động kích hoạt đơn ${refCode} qua luồng Webhook!`, "success");
+    } else {
+      setAdminMsg(`Lỗi mô phỏng webhook: ${data.error || data.settlement?.reason || "Không xác định"}`);
+    }
+    await loadAdminData();
+  }
+
   async function handleGrantUserPlan(uid: string, planId: string) {
     const note = window.prompt(`Ghi chú cấp gói ${planId} cho user ${uid}:`, "Admin hỗ trợ kích hoạt");
     if (!note) return;
@@ -1531,13 +1553,23 @@ export default function AdminPage() {
                         </td>
                         <td className="px-4 py-2.5">
                           {o.status !== "paid" && (
-                            <button
-                              type="button"
-                              onClick={() => handleApproveOrder(String(o.id))}
-                              className="rounded bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
-                            >
-                              Duyệt kích hoạt
-                            </button>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => void handleSimulateOrderWebhook(String(o.id))}
+                                className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                                title="Bắn gói tin Webhook Pay-Personal giả lập để kiểm tra luồng tự động kích hoạt gói"
+                              >
+                                Giả lập CK tự động
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleApproveOrder(String(o.id))}
+                                className="rounded bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+                              >
+                                Duyệt tay
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

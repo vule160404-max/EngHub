@@ -200,10 +200,23 @@ export function StitchedDocReader({
   onProgressChange,
   onSaveDetails,
 }: StitchedDocReaderProps) {
-  const { authFetch, entitlements, profile, signInGoogle } = useAuth();
+  const { authFetch, entitlements, profile, signInGoogle, unlockedIds, refreshProfile } = useAuth();
   const { showToast } = useToast();
 
   const isGuest = !profile;
+  const isAdmin = profile?.role === "admin";
+  const isExamUnlocked = isAdmin || Boolean(entitlements?.isPaidActive) || unlockedIds.has(exam.id);
+  const canViewFullPages = isAdmin || Boolean(entitlements?.capabilities.fullPreview) || isExamUnlocked;
+  const canViewInlineAnswer = isAdmin || Boolean(entitlements?.capabilities.viewAnswerInline) || isExamUnlocked;
+  const canStreamFullAudio = isAdmin || Boolean(entitlements?.capabilities.streamAudioFull) || isExamUnlocked;
+  const canDownloadAudioMp3 = isAdmin || Boolean(entitlements?.capabilities.downloadAudioMp3);
+  const canDownloadAnswerPdf = isAdmin || Boolean(entitlements?.capabilities.downloadAnswerPdf);
+  const canUseSplitView = isAdmin || Boolean(entitlements?.capabilities.splitView);
+  const canUseFocusMode = isAdmin || Boolean(entitlements?.capabilities.darkReader);
+  const canUseZipBundle = isAdmin || (entitlements?.capabilities.zipBundleLimit ?? 0) > 0;
+  const canUseFolders = isAdmin || entitlements?.capabilities.maxFolders === null || (entitlements?.capabilities.maxFolders ?? 0) > 0;
+  const canUsePersonalNotes = isAdmin || Boolean(entitlements?.capabilities.personalNotes);
+  const canUseProgressTracking = isAdmin || Boolean(entitlements?.capabilities.progressTracking);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -315,11 +328,11 @@ export function StitchedDocReader({
   }, [exam.id, exam.examPageCount, exam.pagesVersion, hasWebpExam]);
 
   const visibleExamUrls = useMemo(() => {
-    if (!isGuest) return examUrls;
+    if (canViewFullPages) return examUrls;
     return examUrls.slice(0, GUEST_PREVIEW_PAGES);
-  }, [examUrls, isGuest]);
+  }, [examUrls, canViewFullPages]);
 
-  const hiddenGuestPageCount = Math.max(0, examUrls.length - visibleExamUrls.length);
+  const hiddenPreviewPageCount = Math.max(0, examUrls.length - visibleExamUrls.length);
 
   const answerUrls = useMemo(() => {
     if (!hasWebpAnswer || !exam.answerPageCount) return [];
@@ -364,9 +377,56 @@ export function StitchedDocReader({
     return false;
   }
 
+  async function handleUnlockFreeExam() {
+    if (isGuest) {
+      await requireAuthAction("mở khóa đọc toàn bộ trang đề & đáp án");
+      return;
+    }
+    setDownloadBusy(true);
+    try {
+      const res = await authFetch(`/api/exams/${exam.id}/access`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "exam", disposition: "inline" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 403 || data.code === "FREE_QUOTA_EXHAUSTED") {
+          setUpgradePromptReason(
+            "Bạn đã dùng hết 10 lượt mở khóa đề miễn phí đầu tiên. Nâng cấp gói (chỉ từ 49.000đ) để mở khóa trọn bộ 500+ đề thi & đáp án không giới hạn",
+          );
+          return;
+        }
+        showToast(data.error || "Không thể mở khóa đề thi lúc này.", "warning");
+        return;
+      }
+      await refreshProfile();
+      showToast("Đã mở khóa toàn bộ trang đề & đáp án (trừ 1 lượt miễn phí)!", "success");
+    } finally {
+      setDownloadBusy(false);
+    }
+  }
+
   async function handleSelectViewTab(nextTab: ViewTab) {
     if (nextTab !== "exam" && isGuest) {
       await requireAuthAction("xem Đáp án & lời giải chi tiết");
+      return;
+    }
+    if (nextTab === "split" && !canUseSplitView) {
+      setUpgradePromptReason(
+        "Tính năng Chia đôi màn hình (Xem song song Đề bên trái | Đáp án bên phải) tự động kích hoạt khi bạn đăng ký từ gói Chuyên Sâu 6 Tháng (129.000đ) trở lên",
+      );
+      return;
+    }
+    if ((nextTab === "answer" || nextTab === "combined") && !canViewInlineAnswer) {
+      if ((entitlements?.freeDownloadsRemaining ?? 0) > 0) {
+        await handleUnlockFreeExam();
+        setViewTab(nextTab);
+        return;
+      }
+      setUpgradePromptReason(
+        "Xem Đáp án & Lời giải chi tiết của toàn bộ 500+ đề thi tự động kích hoạt từ gói Nước Rút 1 Tháng (49.000đ) hoặc Bứt Phá 3 Tháng (79.000đ)",
+      );
       return;
     }
     setViewTab(nextTab);
@@ -375,6 +435,12 @@ export function StitchedDocReader({
   async function handleDownloadPdf(kind: "exam" | "answer") {
     if (isGuest) {
       await requireAuthAction(kind === "answer" ? "tải file Đáp án PDF" : "tải file Đề thi PDF");
+      return;
+    }
+    if (kind === "answer" && !canDownloadAnswerPdf) {
+      setUpgradePromptReason(
+        "Tải file Đáp án PDF về máy tự động mở khóa từ gói Bứt Phá 3 Tháng (79.000đ — chỉ 870đ/ngày)",
+      );
       return;
     }
     setDownloadBusy(true);
@@ -389,13 +455,16 @@ export function StitchedDocReader({
         if (res.status === 403) {
           setUpgradePromptReason(
             kind === "answer"
-              ? "Tải file Đáp án PDF về máy (mở khóa từ gói Bứt Phá 79.000đ / 3 tháng — chỉ 870đ/ngày)"
+              ? "Tải file Đáp án PDF về máy tự động mở khóa từ gói Bứt Phá 3 Tháng (79.000đ — chỉ 870đ/ngày)"
               : "Bạn đã dùng hết 10 lượt tải đề miễn phí đầu tiên. Nâng cấp để tải tới 60 đề/ngày kèm Đáp án PDF & Audio MP3",
           );
           return;
         }
         showToast(data.error || "Không tạo được liên kết tải PDF.", "warning");
         return;
+      }
+      if (data.newlyUnlocked) {
+        await refreshProfile();
       }
       showToast(
         kind === "answer" ? "Đang tải xuống file Đáp án PDF..." : "Đang tải xuống file Đề thi PDF...",
@@ -412,6 +481,12 @@ export function StitchedDocReader({
       await requireAuthAction("tải trọn bộ ZIP (Đề + Đáp án)");
       return;
     }
+    if (!canUseZipBundle) {
+      setUpgradePromptReason(
+        "Tải gộp trọn bộ ZIP (Đề + Đáp án + Audio) trong 1 chạm tự động kích hoạt ở gói Chuyên Sâu 6 Tháng (129.000đ) và Cả Năm (229.000đ)",
+      );
+      return;
+    }
     setDownloadBusy(true);
     try {
       const res = await authFetch("/api/exams/bundle", {
@@ -422,7 +497,7 @@ export function StitchedDocReader({
       if (!res.ok) {
         if (res.status === 403) {
           setUpgradePromptReason(
-            "Tải gộp trọn bộ ZIP (Đề + Đáp án + Audio) trong 1 chạm dành cho gói Chuyên Sâu & Giáo Viên",
+            "Tải gộp trọn bộ ZIP (Đề + Đáp án + Audio) trong 1 chạm tự động kích hoạt ở gói Chuyên Sâu 6 Tháng (129.000đ) và Cả Năm (229.000đ)",
           );
           return;
         }
@@ -615,7 +690,7 @@ export function StitchedDocReader({
 
         {canShowExtras && onSaveDetails && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
-            {folders && onSavedFolderChange && (
+            {folders && onSavedFolderChange && canUseFolders && (
               <select
                 value={savedFolderId || ""}
                 onChange={(e) => onSavedFolderChange(e.target.value)}
@@ -629,7 +704,7 @@ export function StitchedDocReader({
                 ))}
               </select>
             )}
-            {onProgressChange && (
+            {onProgressChange && canUseProgressTracking && (
               <select
                 value={progressStatus || ""}
                 onChange={(e) => onProgressChange(e.target.value)}
@@ -641,7 +716,7 @@ export function StitchedDocReader({
                 <option value="review">Cần ôn lại</option>
               </select>
             )}
-            {onNoteChange && (
+            {onNoteChange && canUsePersonalNotes && (
               <div className="flex min-w-[200px] flex-1 gap-1.5">
                 <input
                   type="text"
@@ -664,7 +739,11 @@ export function StitchedDocReader({
       </div>
 
       {exam.hasAudio && !isGuest && (
-        <AudioBar examId={exam.id} canStreamFull canDownloadAudio />
+        <AudioBar
+          examId={exam.id}
+          canStreamFull={canStreamFullAudio}
+          canDownloadAudio={canDownloadAudioMp3}
+        />
       )}
 
       {/* Main Content Area: Stitched WebP Mode (Option B) OR PDF Fallback */}
@@ -917,7 +996,15 @@ export function StitchedDocReader({
 
               <button
                 type="button"
-                onClick={() => setDarkReader((v) => !v)}
+                onClick={() => {
+                  if (!canUseFocusMode) {
+                    setUpgradePromptReason(
+                      "Chế độ Tập trung (Làm tối vùng xung quanh để tờ đề thi sáng rõ bảo vệ mắt) tự động kích hoạt khi bạn đăng ký từ gói Bứt Phá 3 Tháng (79.000đ) trở lên",
+                    );
+                    return;
+                  }
+                  setDarkReader((v) => !v);
+                }}
                 className={`eh-press inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium ${
                   darkReader
                     ? "border-amber-400 bg-amber-500 text-slate-950 font-bold"
@@ -1050,36 +1137,89 @@ export function StitchedDocReader({
                       />
                     ))}
 
-                    {/* Guest 2-Page Preview Gate Card */}
-                    {isGuest && (
+                    {/* Guest or Un-unlocked Free User 2-Page Preview Gate Card */}
+                    {!canViewFullPages && (
                       <div className="rounded-2xl border-2 border-blue-200 bg-gradient-to-b from-white to-blue-50/80 p-6 text-center shadow-sm">
                         <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
                           <Lock className="h-5 w-5" />
                         </div>
-                        <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                          {hiddenGuestPageCount > 0
-                            ? `Đăng nhập miễn phí để đọc tiếp ${hiddenGuestPageCount} trang còn lại & xem Đáp án`
-                            : "Đăng nhập miễn phí để xem Đáp án chi tiết & tải PDF"}
-                        </h3>
-                        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
-                          Bạn đang xem trước {visibleExamUrls.length} trang đầu của đề thi. Đăng nhập 1 chạm bằng Google để mở khóa toàn bộ đề, đáp án chi tiết và tải PDF không giới hạn.
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => void signInGoogle()}
-                            className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
-                          >
-                            <LogIn className="h-4 w-4" />
-                            Đăng nhập Google miễn phí (1 chạm)
-                          </button>
-                        </div>
+                        {isGuest ? (
+                          <>
+                            <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                              {hiddenPreviewPageCount > 0
+                                ? `Đăng nhập miễn phí để đọc tiếp ${hiddenPreviewPageCount} trang còn lại & xem Đáp án`
+                                : "Đăng nhập miễn phí để xem Đáp án chi tiết & tải PDF"}
+                            </h3>
+                            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                              Bạn đang xem trước {visibleExamUrls.length} trang đầu của đề thi. Đăng nhập 1 chạm bằng Google để nhận ngay 10 lượt mở khóa đề miễn phí đầu tiên.
+                            </p>
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => void signInGoogle()}
+                                className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
+                              >
+                                <LogIn className="h-4 w-4" />
+                                Đăng nhập Google miễn phí (1 chạm)
+                              </button>
+                            </div>
+                          </>
+                        ) : (entitlements?.freeDownloadsRemaining ?? 0) > 0 ? (
+                          <>
+                            <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                              {hiddenPreviewPageCount > 0
+                                ? `Mở khóa đề này để đọc tiếp ${hiddenPreviewPageCount} trang còn lại & Đáp án chi tiết`
+                                : "Mở khóa đề này để xem Đáp án chi tiết & nghe trọn bài Audio"}
+                            </h3>
+                            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                              Bạn còn <strong>{entitlements?.freeDownloadsRemaining ?? 0}/10 lượt miễn phí</strong>. Đề đã mở khóa có thể xem và tải lại vĩnh viễn không tốn thêm lượt.
+                            </p>
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                              <button
+                                type="button"
+                                disabled={downloadBusy}
+                                onClick={() => void handleUnlockFreeExam()}
+                                className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                              >
+                                <FileCheck2 className="h-4 w-4" />
+                                {downloadBusy ? "Đang mở khóa..." : "Mở khóa đề này miễn phí (-1 lượt)"}
+                              </button>
+                              <Link
+                                href="/pricing"
+                                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                              >
+                                <Crown className="h-3.5 w-3.5" />
+                                Mở khóa 500+ đề (chỉ từ 49k)
+                              </Link>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                              Bạn đã dùng hết 10/10 lượt mở khóa đề miễn phí
+                            </h3>
+                            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                              Chỉ bằng 1 cốc trà sữa (từ <strong>870đ/ngày</strong>), quét mã VietQR để hệ thống tự động mở khóa toàn bộ 500+ đề thi, đáp án chi tiết, file nghe MP3 &amp; phòng luyện IELTS AI trong 10 giây.
+                            </p>
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                              <Link
+                                href="/pricing"
+                                className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
+                              >
+                                <Crown className="h-4 w-4" />
+                                Nâng cấp mở khóa ngay (49k – 79k)
+                              </Link>
+                            </div>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
                 )}
 
-                {(viewTab === "answer" || viewTab === "combined") && exam.hasAnswer && !isGuest && (
+                {(viewTab === "answer" || viewTab === "combined") &&
+                  exam.hasAnswer &&
+                  canViewInlineAnswer && (
                   <div className="space-y-3.5">
                     <div
                       className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${
@@ -1227,7 +1367,7 @@ export function StitchedDocReader({
       )}
 
       {/* Mobile Floating Button + Bottom Sheet for Answer Comparison */}
-      {exam.hasAnswer && hasWebpAnswer && !isGuest && viewTab === "exam" && (
+      {exam.hasAnswer && hasWebpAnswer && canViewInlineAnswer && viewTab === "exam" && (
         <>
           <div className="fixed bottom-4 left-4 z-30 md:hidden">
             <button

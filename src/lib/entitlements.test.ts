@@ -192,4 +192,50 @@ describe("Free 10-document quota & tier entitlements", () => {
       expect(upgrade.nextSubscription.expiresAtMs).toBe(now + remainingMs + 180 * 86_400_000);
     }
   });
+
+  it("activates exact plan-specific capabilities for starter_1m, focus_3m, pro_6m, and master_1y", () => {
+    const now = 1_700_000_000_000;
+    const makePaid = (planId: "starter_1m" | "focus_3m" | "pro_6m" | "master_1y") =>
+      getEffectivePermissions(
+        baseProfile({
+          subscription: {
+            planId,
+            status: "active",
+            startedAtMs: now - 1000,
+            expiresAtMs: now + 30 * 86_400_000,
+          },
+        }),
+        now,
+      );
+
+    const starter = makePaid("starter_1m");
+    expect(starter.capabilities.fullPreview).toBe(true);
+    expect(starter.capabilities.viewAnswerInline).toBe(true);
+    expect(starter.capabilities.streamAudioFull).toBe(true);
+    expect(starter.capabilities.downloadAnswerPdf).toBe(false);
+    expect(starter.capabilities.downloadAudioMp3).toBe(false);
+    expect(starter.capabilities.darkReader).toBe(false);
+    expect(starter.capabilities.splitView).toBe(false);
+    expect(starter.capabilities.zipBundleLimit).toBe(0);
+
+    const focus = makePaid("focus_3m");
+    expect(focus.capabilities.downloadAnswerPdf).toBe(true);
+    expect(focus.capabilities.downloadAudioMp3).toBe(true);
+    expect(focus.capabilities.darkReader).toBe(true);
+    expect(focus.capabilities.maxFolders).toBe(10);
+    expect(focus.capabilities.splitView).toBe(false);
+    expect(focus.capabilities.zipBundleLimit).toBe(0);
+
+    const pro = makePaid("pro_6m");
+    expect(pro.capabilities.splitView).toBe(true);
+    expect(pro.capabilities.personalNotes).toBe(true);
+    expect(pro.capabilities.zipBundleLimit).toBe(10);
+    expect(pro.capabilities.progressTracking).toBe(false);
+    expect(pro.capabilities.priorityExamRequest).toBe(false);
+
+    const master = makePaid("master_1y");
+    expect(master.capabilities.zipBundleLimit).toBe(30);
+    expect(master.capabilities.progressTracking).toBe(true);
+    expect(master.capabilities.priorityExamRequest).toBe(true);
+  });
 });

@@ -1,14 +1,16 @@
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
+import { getEffectivePermissions } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { parseSePayWebhookPayload } from "@/lib/payments/sepay";
+import { extractOrderRefCode, parseSePayWebhookPayload } from "@/lib/payments/sepay";
 import { settleBankTransactionInFirestore } from "@/lib/payments/settle";
+import { SUBSCRIPTION_PLANS } from "@/lib/plans";
 
 export async function OPTIONS(req: NextRequest) {
   return handleOptions(req);
 }
 
-const RECHECK_COOLDOWN_MS = 3000;
+const RECHECK_COOLDOWN_MS = 2000;
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuthenticatedUser(req);
@@ -40,6 +42,33 @@ export async function POST(req: NextRequest) {
   }
 
   const nowMs = Date.now();
+
+  if (order.status === "paid") {
+    const userSnap = await db.collection("users").doc(String(order.uid)).get();
+    const u = userSnap.data() || {};
+    const entitlements = getEffectivePermissions({
+      uid: String(order.uid),
+      role: u.role === "admin" ? "admin" : "user",
+      freeQuotaLimit: Number(u.freeQuotaLimit ?? 10),
+      freeDownloadsUsed: Number(u.freeDownloadsUsed ?? 0),
+      subscription: u.subscription || null,
+      dailyDownloadTracker: u.dailyDownloadTracker || null,
+    });
+    const plan = SUBSCRIPTION_PLANS[entitlements.effectivePlanId];
+
+    return apiJson(req, {
+      ok: true,
+      status: "paid",
+      refCode,
+      paidAtMs: order.paidAtMs ?? null,
+      activatedPlanId: entitlements.effectivePlanId,
+      activatedPlanName: plan?.name || order.planName,
+      expiresAtMs: entitlements.expiresAtMs,
+      unlockedHighlights: plan?.highlights || [],
+      entitlements,
+    });
+  }
+
   const lastRecheck = Number(order.lastRecheckAtMs || 0);
   if (nowMs - lastRecheck < RECHECK_COOLDOWN_MS) {
     return apiJson(req, {
@@ -52,7 +81,7 @@ export async function POST(req: NextRequest) {
 
   await orderRef.update({ lastRecheckAtMs: nowMs }).catch(() => undefined);
 
-  if (order.status !== "pending") {
+  if (order.status !== "pending" && order.status !== "needs_review") {
     return apiJson(req, {
       ok: true,
       status: order.status,
@@ -61,33 +90,100 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Look for any unapplied matching bank transaction (delayed webhook / retry recovery)
-  const txnSnap = await db
+  // 1) Look for any bank transaction matched by refCode
+  const byRefSnap = await db
     .collection("bank_transactions")
     .where("refCode", "==", refCode)
     .limit(5)
     .get();
 
-  const candidate = txnSnap.docs.find((d) => {
+  let candidate = byRefSnap.docs.find((d) => {
     const data = d.data();
     return (
-      (data.status === "pending" || data.status === "needs_review") &&
-      Number(data.amountVnd) === Number(order.amountVnd)
+      data.status !== "applied" &&
+      Number(data.amountVnd) >= Number(order.amountVnd)
     );
   });
+
+  // 2) Fallback: scan recent webhook events in case refCode was embedded in raw description
+  if (!candidate) {
+    const recentEventsSnap = await db
+      .collection("bank_webhook_events")
+      .orderBy("receivedAtMs", "desc")
+      .limit(20)
+      .get();
+
+    for (const evDoc of recentEventsSnap.docs) {
+      const evData = evDoc.data();
+      const rawPayload = (evData.payload || {}) as Record<string, unknown>;
+      const parsed = parseSePayWebhookPayload(rawPayload, Number(evData.receivedAtMs || nowMs));
+      const matchedCode =
+        parsed.refCode ||
+        extractOrderRefCode(JSON.stringify(rawPayload));
+
+      if (
+        parsed.isIncoming &&
+        matchedCode === refCode &&
+        parsed.amountVnd >= Number(order.amountVnd)
+      ) {
+        parsed.refCode = refCode;
+        const txnKey =
+          String(evData.txnKey || `${parsed.provider}_${parsed.providerTxnId}`)
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 120);
+
+        const settled = await settleBankTransactionInFirestore({
+          txnKey,
+          parsed,
+          rawPayload,
+        });
+
+        if (settled.ok) {
+          const userSnap = await db.collection("users").doc(String(order.uid)).get();
+          const u = userSnap.data() || {};
+          const entitlements = getEffectivePermissions({
+            uid: String(order.uid),
+            role: u.role === "admin" ? "admin" : "user",
+            freeQuotaLimit: Number(u.freeQuotaLimit ?? 10),
+            freeDownloadsUsed: Number(u.freeDownloadsUsed ?? 0),
+            subscription: u.subscription || null,
+            dailyDownloadTracker: u.dailyDownloadTracker || null,
+          });
+          const plan = SUBSCRIPTION_PLANS[entitlements.effectivePlanId];
+
+          return apiJson(req, {
+            ok: true,
+            matched: true,
+            rechecked: true,
+            settlement: settled,
+            status: "paid",
+            refCode,
+            activatedPlanId: entitlements.effectivePlanId,
+            activatedPlanName: plan?.name || order.planName,
+            expiresAtMs: entitlements.expiresAtMs,
+            unlockedHighlights: plan?.highlights || [],
+            entitlements,
+          });
+        }
+      }
+    }
+  }
 
   if (!candidate) {
     const expired = Number(order.expiresAtMs || 0) <= nowMs;
     return apiJson(req, {
       ok: true,
       matched: false,
-      status: expired ? "expired" : "pending",
+      status: expired ? "expired" : order.status,
       refCode,
     });
   }
 
   const txnData = candidate.data();
-  const parsed = parseSePayWebhookPayload((txnData.rawPayload || {}) as Record<string, unknown>, nowMs);
+  const parsed = parseSePayWebhookPayload(
+    (txnData.rawPayload || {}) as Record<string, unknown>,
+    nowMs,
+  );
   parsed.refCode = refCode;
   parsed.amountVnd = Number(txnData.amountVnd);
   parsed.occurredAtMs = Number(txnData.occurredAtMs || nowMs);
@@ -99,12 +195,39 @@ export async function POST(req: NextRequest) {
   });
 
   const refreshed = await orderRef.get();
+  const newStatus = refreshed.data()?.status || order.status;
+
+  let entitlements = null;
+  let unlockedHighlights: string[] = [];
+  let activatedPlanName = String(order.planName || "");
+
+  if (newStatus === "paid") {
+    const userSnap = await db.collection("users").doc(String(order.uid)).get();
+    const u = userSnap.data() || {};
+    entitlements = getEffectivePermissions({
+      uid: String(order.uid),
+      role: u.role === "admin" ? "admin" : "user",
+      freeQuotaLimit: Number(u.freeQuotaLimit ?? 10),
+      freeDownloadsUsed: Number(u.freeDownloadsUsed ?? 0),
+      subscription: u.subscription || null,
+      dailyDownloadTracker: u.dailyDownloadTracker || null,
+    });
+    const plan = SUBSCRIPTION_PLANS[entitlements.effectivePlanId];
+    if (plan) {
+      unlockedHighlights = plan.highlights;
+      activatedPlanName = plan.name;
+    }
+  }
+
   return apiJson(req, {
     ok: true,
     matched: true,
     rechecked: true,
     settlement: settled,
-    status: refreshed.data()?.status || order.status,
+    status: newStatus,
     refCode,
+    activatedPlanName,
+    unlockedHighlights,
+    entitlements,
   });
 }

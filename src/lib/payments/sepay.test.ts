@@ -208,5 +208,16 @@ describe("SePay & Pay-Personal Security & Reconciliation Engine", () => {
         order,
       }),
     ).toEqual({ action: "APPLY_SUCCESS", reason: "PREMIUM_APPLIED" });
+
+    // Overpayment (e.g. customer transfers 80,000 VND for a 79,000 VND plan) auto-activates cleanly
+    expect(
+      evaluateOrderSettlement({
+        existingTxn: null,
+        txnKey: "sepay_5",
+        amountVnd: 80000,
+        occurredAtMs: now,
+        order,
+      }),
+    ).toEqual({ action: "APPLY_SUCCESS", reason: "PREMIUM_APPLIED" });
   });
 });

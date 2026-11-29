@@ -2,6 +2,9 @@ import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAdminUser } from "@/lib/auth/server";
 import { computeSubscriptionActivation, UserSubscriptionState } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { getPaymentGatewayConfig } from "@/lib/payments/config";
+import { parseSePayWebhookPayload } from "@/lib/payments/sepay";
+import { settleBankTransactionInFirestore } from "@/lib/payments/settle";
 import { isPaidPlanId } from "@/lib/plans";
 
 export async function OPTIONS(req: NextRequest) {
@@ -109,6 +112,54 @@ export async function POST(req: NextRequest) {
 
     if (!res.ok) return apiJson(req, { ok: false, error: res.error }, res.status);
     return apiJson(req, { ok: true, status: "paid", refCode });
+  }
+
+  if (body.action === "simulate_webhook") {
+    const orderSnap = await orderRef.get();
+    if (!orderSnap.exists) {
+      return apiJson(req, { ok: false, error: "ORDER_NOT_FOUND" }, 404);
+    }
+    const order = orderSnap.data()!;
+    const gw = await getPaymentGatewayConfig();
+    const simulatedPayload = {
+      id: `sim_${refCode}_${nowMs}`,
+      order_id: refCode,
+      reference_code: `SIM${nowMs.toString().slice(-8)}`,
+      amount: Number(order.amountVnd || 0),
+      bank_code: gw.bankCode || "MB",
+      bank_name: gw.bankShortName || "MBBank",
+      account_number: gw.accountNumber || "0916045202",
+      sender_name: "KHACH HANG TEST PAY PERSONAL",
+      transaction_type: "credit",
+      transaction_date: new Date(nowMs).toISOString(),
+      description: String(order.transferContent || `ENGHUB ${refCode}`),
+    };
+
+    const parsed = parseSePayWebhookPayload(simulatedPayload, nowMs);
+    const txnKey = `${parsed.provider}_${parsed.providerTxnId}`
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 120);
+
+    await db.collection("bank_webhook_events").doc(txnKey).set({
+      provider: parsed.provider,
+      txnKey,
+      authMode: "admin_simulator",
+      payload: simulatedPayload,
+      receivedAtMs: nowMs,
+    });
+
+    const settled = await settleBankTransactionInFirestore({
+      txnKey,
+      parsed,
+      rawPayload: simulatedPayload,
+    });
+
+    return apiJson(req, {
+      ok: settled.ok,
+      status: settled.ok ? "paid" : order.status,
+      refCode,
+      settlement: settled,
+    });
   }
 
   if (body.action === "cancel_order") {

@@ -442,7 +442,7 @@ export function evaluateOrderSettlement(params: {
     };
   }
 
-  if (params.amountVnd <= 0 || params.amountVnd !== params.order.amountVnd) {
+  if (params.amountVnd <= 0 || params.amountVnd < params.order.amountVnd) {
     return {
       action: "NEEDS_REVIEW",
       reason: "AMOUNT_MISMATCH",

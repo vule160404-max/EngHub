@@ -139,7 +139,7 @@ export default function PricingPage() {
     if (!activeOrder || activeOrder.status !== "pending") return;
     const pollTimer = setInterval(() => {
       void checkOrderStatus(activeOrder.refCode);
-    }, 5000);
+    }, 3000);
     return () => clearInterval(pollTimer);
   }, [activeOrder, checkOrderStatus]);
 
@@ -534,23 +534,38 @@ export default function PricingPage() {
             </button>
 
             {activeOrder.status === "paid" ? (
-              <div className="py-6 text-center">
+              <div className="py-4 text-center">
                 <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-                <h3 className="mt-3 text-xl font-extrabold text-slate-900">
-                  Mở khóa thành công!
+                <span className="mt-2 inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                  Đã nhận chuyển khoản · Tự động kích hoạt thành công
+                </span>
+                <h3 className="mt-2 text-xl font-extrabold text-slate-900">
+                  Đã mở khóa gói {activeOrder.planName}!
                 </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Gói <strong>{activeOrder.planName}</strong> đã được kích hoạt trên tài khoản của bạn.
+                <p className="mt-1 text-xs text-slate-600">
+                  Hệ thống đã tự động mở khóa các tính năng của gói cước trên tài khoản của bạn:
                 </p>
+
+                <ul className="mt-3.5 space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 text-left text-xs font-semibold text-slate-800">
+                  {(SUBSCRIPTION_PLANS[activeOrder.planId]?.highlights || []).map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
                 <button
                   type="button"
                   onClick={() => {
                     setActiveOrder(null);
                     router.push("/");
                   }}
-                  className="eh-press mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+                  className="eh-press mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
                 >
-                  Vào kho đề ngay
+                  Vào kho đề sử dụng ngay
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
