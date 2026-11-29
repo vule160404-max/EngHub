@@ -1,17 +1,17 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   BookOpenCheck,
   CheckCircle2,
-  ExternalLink,
   Headphones,
-  KeyRound,
   Layers,
   PenTool,
   Settings2,
   ShieldAlert,
   Sparkles,
+  Volume2,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -28,14 +28,12 @@ import type { Sm2Quality } from "@/lib/ielts/srs";
 import {
   createDefaultProgress,
   loadIeltsProgress,
-  loadLocalGeminiKey,
   mergeIeltsProgress,
   recordDictationScore,
   recordErrorDrillAttempt,
   recordVocabReview,
   recordWritingPractice,
   saveIeltsProgress,
-  saveLocalGeminiKey,
 } from "@/lib/ielts/storage";
 import type { IeltsProgressState, IeltsTrack } from "@/lib/ielts/types";
 
@@ -50,20 +48,15 @@ export default function IeltsStudioPage() {
   const [progress, setProgress] = useState<IeltsProgressState>(() => createDefaultProgress("6.5"));
   const [hydrated, setHydrated] = useState<boolean>(false);
   const [cloudSynced, setCloudSynced] = useState<boolean>(false);
-  const [geminiKey, setGeminiKey] = useState<string>("");
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [paraphraseOpen, setParaphraseOpen] = useState<boolean>(false);
-  const [keyDraft, setKeyDraft] = useState<string>("");
   const [tipDismissed, setTipDismissed] = useState<boolean>(true);
   const syncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     initTtsVoices();
     const loaded = loadIeltsProgress(uid);
-    const savedKey = loadLocalGeminiKey();
     setProgress(loaded);
-    setGeminiKey(savedKey);
-    setKeyDraft(savedKey);
     try {
       setTipDismissed(localStorage.getItem("enghub_ielts_tip_v1") === "1");
     } catch {
@@ -240,10 +233,8 @@ export default function IeltsStudioPage() {
 
   function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
-    saveLocalGeminiKey(keyDraft);
-    setGeminiKey(keyDraft.trim());
     setSettingsOpen(false);
-    showToast("Đã lưu cài đặt chấm điểm AI trên trình duyệt của bạn.", "success");
+    showToast("Đã lưu tùy chọn giọng đọc.", "success");
   }
 
   function dismissTip() {
@@ -372,15 +363,20 @@ export default function IeltsStudioPage() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className={`eh-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold ${
-                geminiKey
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
+              className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <Settings2 className="h-4 w-4" />
-              {geminiKey ? "Đã bật chấm điểm AI tự động" : "Cài đặt giọng đọc & chấm điểm AI"}
+              <Volume2 className="h-4 w-4 text-blue-600" />
+              Giọng đọc ({progress.ttsAccent === "en-US" ? "Anh – Mỹ" : "Anh – Anh"})
             </button>
+            {profile?.role === "admin" && (
+              <Link
+                href="/admin?tab=ai"
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+              >
+                <Settings2 className="h-4 w-4" />
+                Quản lý khóa AI chấm điểm (Admin)
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -417,8 +413,6 @@ export default function IeltsStudioPage() {
                 track={track}
                 prompts={trackWriting}
                 history={progress.writingHistory}
-                geminiKey={geminiKey}
-                onOpenSettings={() => setSettingsOpen(true)}
                 onSaveSubmission={handleWritingSave}
               />
             )}
@@ -522,7 +516,7 @@ export default function IeltsStudioPage() {
         </div>
       )}
 
-      {/* Student-Friendly AI Grading & Accent Settings Modal */}
+      {/* Voice Accent Settings Modal (Student-facing; API Keys are Admin-only in /admin) */}
       {settingsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
@@ -531,14 +525,14 @@ export default function IeltsStudioPage() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Cài đặt chấm điểm AI và giọng đọc"
+            aria-label="Cài đặt giọng đọc luyện nghe"
             className="eh-pop-in w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-base font-extrabold text-slate-900">
-                <KeyRound className="h-4 w-4 text-blue-600" />
-                Cài đặt chấm điểm AI &amp; giọng đọc
+                <Volume2 className="h-4 w-4 text-blue-600" />
+                Tùy chọn giọng đọc IELTS
               </h2>
               <button
                 type="button"
@@ -551,46 +545,6 @@ export default function IeltsStudioPage() {
             </div>
 
             <form onSubmit={handleSaveSettings} className="mt-4 space-y-4">
-              <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs leading-relaxed text-slate-700">
-                <div className="font-bold text-blue-900">
-                  2 cách chấm điểm bài viết IELTS Writing hoàn toàn miễn phí:
-                </div>
-                <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-                  <li>
-                    <strong>Cách nhanh nhất (không cần mã):</strong> Bấm nút{" "}
-                    <strong>Copy câu lệnh chấm miễn phí</strong> dưới khung soạn bài rồi dán vào ChatGPT hoặc Gemini.
-                  </li>
-                  <li>
-                    <strong>Chấm tự động ngay trên web:</strong> Lấy mã Gemini miễn phí của Google tại{" "}
-                    <a
-                      href="https://aistudio.google.com/apikey"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 font-bold text-blue-700 underline"
-                    >
-                      Google AI Studio <ExternalLink className="h-3 w-3" />
-                    </a>{" "}
-                    rồi dán vào ô bên dưới.
-                  </li>
-                </ol>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  Mã Google Gemini miễn phí (tùy chọn)
-                </label>
-                <input
-                  type="password"
-                  value={keyDraft}
-                  onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="Dán mã bắt đầu bằng AIzaSy..."
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-mono text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
-                />
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                  Mã này chỉ lưu riêng trên trình duyệt máy bạn, không gửi về máy chủ EngHub.
-                </p>
-              </div>
-
               <div>
                 <label className="block text-xs font-bold text-slate-700">
                   Giọng đọc luyện nghe &amp; thẻ từ vựng
@@ -624,13 +578,7 @@ export default function IeltsStudioPage() {
                   onClick={() => setSettingsOpen(false)}
                   className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
-                  Đóng
-                </button>
-                <button
-                  type="submit"
-                  className="eh-press rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
-                >
-                  Lưu cài đặt
+                  Xong
                 </button>
               </div>
             </form>

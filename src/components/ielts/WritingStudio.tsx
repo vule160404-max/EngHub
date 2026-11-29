@@ -1,22 +1,24 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   CheckCircle2,
   Copy,
-  KeyRound,
   Lightbulb,
   Maximize2,
   Pause,
   Play,
   RotateCcw,
+  Settings2,
   Sparkles,
   Timer,
   X,
 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 import { parseChartSpec, renderChartInnerHtml } from "@/lib/ielts/charts";
-import { buildWritingCopyPrompt, countWords, gradeWritingWithGemini } from "@/lib/ielts/gemini";
+import { buildWritingCopyPrompt, countWords } from "@/lib/ielts/gemini";
 import type {
   IeltsTrack,
   IeltsWritingPrompt,
@@ -29,8 +31,6 @@ interface WritingStudioProps {
   track: IeltsTrack;
   prompts: IeltsWritingPrompt[];
   history: Record<string, WritingSubmissionRecord>;
-  geminiKey: string;
-  onOpenSettings: () => void;
   onSaveSubmission: (promptId: string, essay: string, wordCount: number, overallBand?: number) => void;
 }
 
@@ -45,10 +45,9 @@ export function WritingStudio({
   track,
   prompts,
   history,
-  geminiKey,
-  onOpenSettings,
   onSaveSubmission,
 }: WritingStudioProps) {
+  const { profile, authFetch, signInGoogle } = useAuth();
   const { showToast } = useToast();
   const [modeFilter, setModeFilter] = useState<string>("all");
   const filteredPrompts = useMemo(
@@ -130,23 +129,33 @@ export function WritingStudio({
   }
 
   async function handleGradeAi() {
-    if (!geminiKey) {
-      onOpenSettings();
-      showToast("Nhập Gemini API Key miễn phí của bạn trong Cài đặt để chấm bài trực tiếp.", "info");
+    if (!profile) {
+      showToast("Đăng nhập Google miễn phí để hệ thống AI chấm điểm bài viết của bạn.", "info");
+      void signInGoogle();
       return;
     }
-    if (words < 30) {
-      showToast("Hãy viết ít nhất 30 từ để AI chấm điểm chính xác.", "warning");
+    if (words < 25) {
+      showToast("Hãy viết ít nhất 25 từ để AI chấm điểm chính xác.", "warning");
       return;
     }
     setGrading(true);
     try {
-      const { result, model } = await gradeWritingWithGemini({
-        apiKey: geminiKey,
-        prompt: activePrompt,
-        essay,
-        track,
+      const res = await authFetch("/api/ielts/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: activePrompt,
+          essay,
+          track,
+        }),
       });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || "Chấm bài AI thất bại.", "warning");
+        return;
+      }
+      const result = data.result as WritingGradeResult;
+      const model = String(data.model || "NVIDIA AI");
       setGradeResult(result);
       setGradedModel(model);
       onSaveSubmission(activePrompt.id, essay, words, result.overall);
@@ -387,15 +396,14 @@ export function WritingStudio({
               </button>
             </div>
 
-            {!geminiKey && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
+            {profile?.role === "admin" && (
+              <Link
+                href="/admin?tab=ai"
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
               >
-                <KeyRound className="h-3.5 w-3.5" />
-                Hướng dẫn bật chấm AI tự động (miễn phí)
-              </button>
+                <Settings2 className="h-3.5 w-3.5" />
+                Cấu hình khóa NVIDIA / Gemini (Admin)
+              </Link>
             )}
           </div>
         </div>

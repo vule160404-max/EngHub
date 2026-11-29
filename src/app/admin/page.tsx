@@ -99,7 +99,19 @@ export default function AdminPage() {
   const { showToast } = useToast();
   const router = useRouter();
 
-  const [tab, setTab] = useState<"upload" | "prompt" | "orders" | "users" | "requests">("upload");
+  const [tab, setTab] = useState<"upload" | "ai" | "prompt" | "orders" | "users" | "requests">("upload");
+
+  // AI Grader Configuration state (Admin-only NVIDIA NIM + Gemini)
+  const [aiProvider, setAiProvider] = useState<"nvidia" | "gemini">("nvidia");
+  const [nvidiaKeyDraft, setNvidiaKeyDraft] = useState("");
+  const [nvidiaKeyMasked, setNvidiaKeyMasked] = useState("");
+  const [hasNvidiaKey, setHasNvidiaKey] = useState(false);
+  const [nvidiaModel, setNvidiaModel] = useState("meta/llama-3.3-70b-instruct");
+  const [geminiKeyDraft, setGeminiKeyDraft] = useState("");
+  const [geminiKeyMasked, setGeminiKeyMasked] = useState("");
+  const [hasGeminiKey, setHasGeminiKey] = useState(false);
+  const [geminiModel, setGeminiModel] = useState("gemini-2.5-flash");
+  const [aiSaving, setAiSaving] = useState(false);
 
   // Upload portal state
   const [prefix, setPrefix] = useState("");
@@ -130,22 +142,41 @@ export default function AdminPage() {
     if (!authLoading && !profile) router.replace("/login");
   }, [authLoading, profile, router]);
 
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const t = sp.get("tab");
+    if (t === "ai" || t === "upload" || t === "prompt" || t === "requests" || t === "orders" || t === "users") {
+      setTab(t);
+    }
+  }, []);
+
   const loadAdminData = useCallback(async () => {
     if (!profile || profile.role !== "admin") return;
-    const [oRes, uRes, rRes] = await Promise.all([
+    const [oRes, uRes, rRes, aiRes] = await Promise.all([
       authFetch("/api/admin/orders"),
       authFetch("/api/admin/users"),
       authFetch("/api/requests"),
+      authFetch("/api/admin/ai-config"),
     ]);
     const oData = await oRes.json();
     const uData = await uRes.json();
     const rData = await rRes.json().catch(() => ({ ok: false }));
+    const aiData = await aiRes.json().catch(() => ({ ok: false }));
     if (oData.ok) {
       setOrders(oData.orders || []);
       setTxns(oData.transactions || []);
     }
     if (uData.ok) setUsers(uData.users || []);
     if (rData.ok) setExamRequests(rData.requests || []);
+    if (aiData.ok && aiData.config) {
+      setAiProvider(aiData.config.provider === "gemini" ? "gemini" : "nvidia");
+      setNvidiaModel(aiData.config.nvidiaModel || "meta/llama-3.3-70b-instruct");
+      setGeminiModel(aiData.config.geminiModel || "gemini-2.5-flash");
+      setHasNvidiaKey(Boolean(aiData.config.hasNvidiaKey));
+      setNvidiaKeyMasked(aiData.config.nvidiaKeyMasked || "");
+      setHasGeminiKey(Boolean(aiData.config.hasGeminiKey));
+      setGeminiKeyMasked(aiData.config.geminiKeyMasked || "");
+    }
   }, [profile, authFetch]);
 
   useEffect(() => {
@@ -399,6 +430,47 @@ export default function AdminPage() {
     await loadAdminData();
   }
 
+  async function handleSaveAiConfig(
+    e: React.FormEvent,
+    opts?: { clearNvidiaKey?: boolean; clearGeminiKey?: boolean },
+  ) {
+    e.preventDefault();
+    setAiSaving(true);
+    setAdminMsg(null);
+    try {
+      const res = await authFetch("/api/admin/ai-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: aiProvider,
+          nvidiaApiKey: nvidiaKeyDraft.trim() || undefined,
+          nvidiaModel: nvidiaModel.trim(),
+          geminiApiKey: geminiKeyDraft.trim() || undefined,
+          geminiModel: geminiModel.trim(),
+          clearNvidiaKey: opts?.clearNvidiaKey,
+          clearGeminiKey: opts?.clearGeminiKey,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || "Lưu cấu hình AI thất bại.", "error");
+        return;
+      }
+      setNvidiaKeyDraft("");
+      setGeminiKeyDraft("");
+      setHasNvidiaKey(Boolean(data.config.hasNvidiaKey));
+      setNvidiaKeyMasked(data.config.nvidiaKeyMasked || "");
+      setHasGeminiKey(Boolean(data.config.hasGeminiKey));
+      setGeminiKeyMasked(data.config.geminiKeyMasked || "");
+      setAdminMsg(
+        `Đã lưu cấu hình AI chấm điểm IELTS (${data.config.provider === "nvidia" ? "NVIDIA NIM" : "Google Gemini"}).`,
+      );
+      showToast("Đã cập nhật khóa API chấm điểm AI trên hệ thống!", "success");
+    } finally {
+      setAiSaving(false);
+    }
+  }
+
   if (authLoading || bootstrapPending || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
@@ -450,6 +522,7 @@ export default function AdminPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { id: "upload", label: "Đăng tải tài liệu" },
+              { id: "ai", label: `Khóa AI Chấm IELTS (${hasNvidiaKey || hasGeminiKey ? "Đã bật" : "Chưa gắn"})` },
               { id: "prompt", label: "Prompt AI đổi tên" },
               { id: "requests", label: `Yêu cầu đề (${examRequests.length})` },
               { id: "orders", label: `Đơn nâng cấp (${orders.length})` },
@@ -874,6 +947,240 @@ export default function AdminPage() {
               </ol>
             </section>
           </div>
+        )}
+
+        {tab === "ai" && (
+          <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                  <KeyRound className="h-4 w-4 text-blue-600" />
+                  Cấu hình Khóa API AI Chấm Điểm IELTS Writing (Chỉ Admin)
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Chỉ quản trị viên mới có quyền nhập khóa API tại đây. Học viên ở trang <code>/ielts</code> chỉ cần bấm nút <strong>Chấm điểm AI tự động</strong> mà không cần tự nhập hay thấy khóa API của bạn.
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  hasNvidiaKey || hasGeminiKey
+                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
+                    : "bg-amber-50 text-amber-800 ring-1 ring-amber-600/20"
+                }`}
+              >
+                {hasNvidiaKey || hasGeminiKey
+                  ? `Đang dùng: ${aiProvider === "nvidia" ? "NVIDIA NIM" : "Google Gemini"}`
+                  : "Chưa gắn khóa API"}
+              </span>
+            </div>
+
+            <form onSubmit={(e) => void handleSaveAiConfig(e)} className="mt-6 space-y-6">
+              {/* Active Provider Selection */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                  1. Chọn nguồn AI chấm điểm ưu tiên
+                </label>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setAiProvider("nvidia")}
+                    className={`flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-colors ${
+                      aiProvider === "nvidia"
+                        ? "border-emerald-600 bg-emerald-50/50"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-sm font-extrabold text-slate-900">
+                        NVIDIA NIM API (Miễn phí · Khuyên dùng)
+                      </span>
+                      {hasNvidiaKey && (
+                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          Đã gắn key
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-1 text-xs text-slate-600">
+                      Sử dụng khóa miễn phí <code>nvapi-...</code> từ build.nvidia.com (Llama 3.3 70B, DeepSeek R1, Qwen 2.5 72B).
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAiProvider("gemini")}
+                    className={`flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-colors ${
+                      aiProvider === "gemini"
+                        ? "border-blue-600 bg-blue-50/50"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-sm font-extrabold text-slate-900">
+                        Google Gemini API (Dự phòng)
+                      </span>
+                      {hasGeminiKey && (
+                        <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
+                          Đã gắn key
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-1 text-xs text-slate-600">
+                      Sử dụng khóa <code>AIzaSy...</code> từ Google AI Studio (Gemini 2.5 Flash).
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* NVIDIA NIM Configuration Card */}
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      Cấu hình khóa NVIDIA NIM miễn phí (build.nvidia.com)
+                    </h3>
+                    <p className="text-xs text-slate-600">
+                      Lấy khóa miễn phí tại{" "}
+                      <a
+                        href="https://build.nvidia.com/explore/discover"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-emerald-700 underline"
+                      >
+                        build.nvidia.com
+                      </a>{" "}
+                      (bấm Get API Key → Generate Key bắt đầu bằng <code>nvapi-...</code>).
+                    </p>
+                  </div>
+                  {hasNvidiaKey && (
+                    <span className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-800">
+                      Key hiện tại: {nvidiaKeyMasked}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700">
+                      Nhập NVIDIA API Key mới {hasNvidiaKey ? "(để trống nếu giữ nguyên key cũ)" : ""}
+                    </label>
+                    <input
+                      type="password"
+                      value={nvidiaKeyDraft}
+                      onChange={(e) => setNvidiaKeyDraft(e.target.value)}
+                      placeholder="nvapi-..."
+                      className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700">
+                      Model NVIDIA NIM chấm bài
+                    </label>
+                    <select
+                      value={nvidiaModel}
+                      onChange={(e) => setNvidiaModel(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 focus:border-emerald-600 focus:outline-none"
+                    >
+                      <option value="meta/llama-3.3-70b-instruct">
+                        meta/llama-3.3-70b-instruct (Khuyên dùng · Nhanh &amp; Chuẩn JSON)
+                      </option>
+                      <option value="qwen/qwen2.5-72b-instruct">
+                        qwen/qwen2.5-72b-instruct (Qwen 2.5 72B)
+                      </option>
+                      <option value="deepseek-ai/deepseek-r1">
+                        deepseek-ai/deepseek-r1 (DeepSeek R1)
+                      </option>
+                      <option value="google/gemma-2-27b-it">
+                        google/gemma-2-27b-it (Gemma 2 27B)
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Google Gemini Fallback Configuration Card */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      Khóa Google Gemini API (Tùy chọn / Dự phòng)
+                    </h3>
+                    <p className="text-xs text-slate-600">
+                      Nếu bạn gắn cả 2 khóa, hệ thống sẽ ưu tiên nguồn bạn chọn ở mục 1 và tự động dự phòng sang nguồn còn lại.
+                    </p>
+                  </div>
+                  {hasGeminiKey && (
+                    <span className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 font-mono text-xs font-bold text-blue-800">
+                      Key hiện tại: {geminiKeyMasked}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700">
+                      Nhập Gemini API Key mới {hasGeminiKey ? "(để trống nếu giữ nguyên key cũ)" : ""}
+                    </label>
+                    <input
+                      type="password"
+                      value={geminiKeyDraft}
+                      onChange={(e) => setGeminiKeyDraft(e.target.value)}
+                      placeholder="AIzaSy..."
+                      className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700">
+                      Model Gemini
+                    </label>
+                    <select
+                      value={geminiModel}
+                      onChange={(e) => setGeminiModel(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  {hasNvidiaKey && (
+                    <button
+                      type="button"
+                      disabled={aiSaving}
+                      onClick={(e) => void handleSaveAiConfig(e, { clearNvidiaKey: true })}
+                      className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      Xóa key NVIDIA
+                    </button>
+                  )}
+                  {hasGeminiKey && (
+                    <button
+                      type="button"
+                      disabled={aiSaving}
+                      onClick={(e) => void handleSaveAiConfig(e, { clearGeminiKey: true })}
+                      className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      Xóa key Gemini
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={aiSaving}
+                  className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                >
+                  <Check className="h-4 w-4" />
+                  {aiSaving ? "Đang lưu cấu hình..." : "Lưu cấu hình khóa AI"}
+                </button>
+              </div>
+            </form>
+          </section>
         )}
 
         {tab === "prompt" && (
