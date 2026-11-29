@@ -31,10 +31,25 @@ export function getServerEnv() {
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
-    sepayQrBank: normalizeBankCode(process.env.SEPAY_QR_BANK || "MB"),
+    sepayQrBank: normalizeBankCode(process.env.SEPAY_QR_BANK || "CAKE"),
     sepayQrAcc: (process.env.SEPAY_QR_ACC || "").replace(/\s+/g, "").trim(),
     sepayAccountName: (process.env.SEPAY_ACCOUNT_NAME || "").trim(),
     bankWebhookSecret: (process.env.BANK_WEBHOOK_SECRET || "").trim(),
+    nvidiaApiKey: (
+      process.env.NVIDIA_API_KEY ||
+      process.env.DEFAULT_NVIDIA_API_KEY ||
+      process.env.NVIDIA_NIM_API_KEY ||
+      ""
+    ).trim(),
+    nvidiaModel: (
+      process.env.NVIDIA_MODEL ||
+      "meta/llama-3.3-70b-instruct"
+    ).trim(),
+    geminiApiKey: (
+      process.env.GEMINI_API_KEY ||
+      process.env.DEFAULT_GEMINI_API_KEY ||
+      ""
+    ).trim(),
   };
 }
 

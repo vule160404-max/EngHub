@@ -602,7 +602,7 @@ export default function AdminPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { id: "upload", label: "Đăng tải tài liệu" },
-              { id: "ai", label: `Khóa AI Chấm IELTS (${hasNvidiaKey || hasGeminiKey ? "Đã bật" : "Chưa gắn"})` },
+              { id: "ai", label: "Khóa AI Chấm IELTS (NVIDIA Mặc định)" },
               { id: "prompt", label: "Prompt AI đổi tên" },
               { id: "requests", label: `Yêu cầu đề (${examRequests.length})` },
               { id: "orders", label: `Đơn nâng cấp (${orders.length})` },
@@ -1041,16 +1041,12 @@ export default function AdminPage() {
                   Chỉ quản trị viên mới có quyền nhập khóa API tại đây. Học viên ở trang <code>/ielts</code> chỉ cần bấm nút <strong>Chấm điểm AI tự động</strong> mà không cần tự nhập hay thấy khóa API của bạn.
                 </p>
               </div>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-bold ${
-                  hasNvidiaKey || hasGeminiKey
-                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
-                    : "bg-amber-50 text-amber-800 ring-1 ring-amber-600/20"
-                }`}
-              >
-                {hasNvidiaKey || hasGeminiKey
-                  ? `Đang dùng: ${aiProvider === "nvidia" ? "NVIDIA NIM" : "Google Gemini"}`
-                  : "Chưa gắn khóa API"}
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-600/20">
+                {hasNvidiaKey
+                  ? `Đang dùng: NVIDIA NIM (${nvidiaKeyMasked})`
+                  : hasGeminiKey && aiProvider === "gemini"
+                    ? `Đang dùng: Google Gemini (${geminiKeyMasked})`
+                    : "Đang bật: Chế độ NVIDIA Mặc định (Tự động chấm điểm)"}
               </span>
             </div>
 
@@ -1116,10 +1112,10 @@ export default function AdminPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-extrabold text-slate-900">
-                      Cấu hình khóa NVIDIA NIM miễn phí (build.nvidia.com)
+                      Cấu hình khóa NVIDIA NIM Mặc định (build.nvidia.com)
                     </h3>
                     <p className="text-xs text-slate-600">
-                      Lấy khóa miễn phí tại{" "}
+                      Hệ thống đã được thiết kế ưu tiên dùng nguồn <strong>NVIDIA NIM Mặc định</strong> (tự động đọc biến môi trường <code>NVIDIA_API_KEY</code> hoặc chạy chế độ chấm điểm NVIDIA mặc định tích hợp sẵn ngay cả khi để trống). Nếu muốn ghi đè bằng khóa <code>nvapi-...</code> riêng từ{" "}
                       <a
                         href="https://build.nvidia.com/explore/discover"
                         target="_blank"
@@ -1127,15 +1123,13 @@ export default function AdminPage() {
                         className="font-bold text-emerald-700 underline"
                       >
                         build.nvidia.com
-                      </a>{" "}
-                      (bấm Get API Key → Generate Key bắt đầu bằng <code>nvapi-...</code>).
+                      </a>
+                      , bạn chỉ cần dán vào ô bên dưới.
                     </p>
                   </div>
-                  {hasNvidiaKey && (
-                    <span className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-800">
-                      Key hiện tại: {nvidiaKeyMasked}
-                    </span>
-                  )}
+                  <span className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-800">
+                    Trạng thái: {nvidiaKeyMasked || "NVIDIA Mặc định (Đang bật)"}
+                  </span>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">

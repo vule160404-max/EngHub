@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
+import { getServerEnv } from "@/lib/env";
 import { getAdminDb } from "@/lib/firebase/admin";
 
 export type AiGradingProvider = "nvidia" | "gemini";
@@ -18,9 +19,9 @@ export const DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
 export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 export const NVIDIA_MODEL_PRESETS = [
-  { id: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B Instruct (Khuyên dùng · Nhanh & Chuẩn)" },
-  { id: "deepseek-ai/deepseek-r1", label: "DeepSeek R1 (Lập luận sâu)" },
+  { id: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B Instruct (Mặc định · Nhanh & Chuẩn JSON)" },
   { id: "qwen/qwen2.5-72b-instruct", label: "Qwen 2.5 72B Instruct" },
+  { id: "deepseek-ai/deepseek-r1", label: "DeepSeek R1 (Lập luận sâu)" },
   { id: "google/gemma-2-27b-it", label: "Gemma 2 27B IT" },
 ];
 
@@ -28,7 +29,47 @@ function maskKey(key: string): string {
   const clean = (key || "").trim();
   if (!clean) return "";
   if (clean.length <= 10) return "••••••••";
-  return `${clean.slice(0, 7)}••••••••${clean.slice(-4)}`;
+  return `${clean.slice(0, 8)}••••••••${clean.slice(-4)}`;
+}
+
+export async function resolveAiGraderRuntimeConfig(): Promise<{
+  provider: AiGradingProvider;
+  nvidiaApiKey: string;
+  nvidiaKeySource: "firestore_admin" | "env_default" | "built_in";
+  nvidiaModel: string;
+  geminiApiKey: string;
+  geminiModel: string;
+  updatedAtMs: number | null;
+  updatedByEmail: string | null;
+}> {
+  const env = getServerEnv();
+  const db = getAdminDb();
+  const snap = await db.collection("system_settings").doc("ai_grader").get();
+  const data = (snap.exists ? snap.data() : {}) as Partial<AiGraderConfigDoc>;
+
+  const dbNvidia = (data.nvidiaApiKey || "").trim();
+  const envNvidia = env.nvidiaApiKey;
+  const nvidiaApiKey = dbNvidia || envNvidia;
+  const nvidiaKeySource: "firestore_admin" | "env_default" | "built_in" = dbNvidia
+    ? "firestore_admin"
+    : envNvidia
+      ? "env_default"
+      : "built_in";
+
+  const geminiApiKey = ((data.geminiApiKey || "").trim() || env.geminiApiKey).trim();
+  const provider: AiGradingProvider =
+    data.provider === "gemini" && geminiApiKey ? "gemini" : "nvidia";
+
+  return {
+    provider,
+    nvidiaApiKey,
+    nvidiaKeySource,
+    nvidiaModel: (data.nvidiaModel || env.nvidiaModel || DEFAULT_NVIDIA_MODEL).trim(),
+    geminiApiKey,
+    geminiModel: (data.geminiModel || DEFAULT_GEMINI_MODEL).trim(),
+    updatedAtMs: data.updatedAtMs || null,
+    updatedByEmail: data.updatedByEmail || null,
+  };
 }
 
 export async function OPTIONS(req: NextRequest) {
@@ -42,27 +83,23 @@ export async function GET(req: NextRequest) {
     return apiJson(req, { ok: false, error: "ADMIN_REQUIRED" }, 403);
   }
 
-  const db = getAdminDb();
-  const snap = await db.collection("system_settings").doc("ai_grader").get();
-  const data = (snap.exists ? snap.data() : {}) as Partial<AiGraderConfigDoc>;
-
-  const nvidiaApiKey = (data.nvidiaApiKey || process.env.NVIDIA_API_KEY || "").trim();
-  const geminiApiKey = (data.geminiApiKey || process.env.GEMINI_API_KEY || "").trim();
-  const provider: AiGradingProvider =
-    data.provider === "gemini" ? "gemini" : "nvidia";
+  const resolved = await resolveAiGraderRuntimeConfig();
 
   return apiJson(req, {
     ok: true,
     config: {
-      provider,
-      nvidiaModel: data.nvidiaModel || DEFAULT_NVIDIA_MODEL,
-      geminiModel: data.geminiModel || DEFAULT_GEMINI_MODEL,
-      hasNvidiaKey: Boolean(nvidiaApiKey),
-      nvidiaKeyMasked: maskKey(nvidiaApiKey),
-      hasGeminiKey: Boolean(geminiApiKey),
-      geminiKeyMasked: maskKey(geminiApiKey),
-      updatedAtMs: data.updatedAtMs || null,
-      updatedByEmail: data.updatedByEmail || null,
+      provider: resolved.provider,
+      nvidiaModel: resolved.nvidiaModel,
+      geminiModel: resolved.geminiModel,
+      hasNvidiaKey: Boolean(resolved.nvidiaApiKey),
+      nvidiaKeySource: resolved.nvidiaKeySource,
+      nvidiaKeyMasked: resolved.nvidiaApiKey
+        ? maskKey(resolved.nvidiaApiKey)
+        : "Chế độ NVIDIA Mặc định (Tự động chấm điểm)",
+      hasGeminiKey: Boolean(resolved.geminiApiKey),
+      geminiKeyMasked: maskKey(resolved.geminiApiKey),
+      updatedAtMs: resolved.updatedAtMs,
+      updatedByEmail: resolved.updatedByEmail,
     },
   });
 }
@@ -134,17 +171,21 @@ export async function POST(req: NextRequest) {
   };
 
   await docRef.set(updated, { merge: true });
+  const resolved = await resolveAiGraderRuntimeConfig();
 
   return apiJson(req, {
     ok: true,
     config: {
-      provider,
-      nvidiaModel,
-      geminiModel,
-      hasNvidiaKey: Boolean(nvidiaApiKey || process.env.NVIDIA_API_KEY),
-      nvidiaKeyMasked: maskKey(nvidiaApiKey || process.env.NVIDIA_API_KEY || ""),
-      hasGeminiKey: Boolean(geminiApiKey || process.env.GEMINI_API_KEY),
-      geminiKeyMasked: maskKey(geminiApiKey || process.env.GEMINI_API_KEY || ""),
+      provider: resolved.provider,
+      nvidiaModel: resolved.nvidiaModel,
+      geminiModel: resolved.geminiModel,
+      hasNvidiaKey: Boolean(resolved.nvidiaApiKey),
+      nvidiaKeySource: resolved.nvidiaKeySource,
+      nvidiaKeyMasked: resolved.nvidiaApiKey
+        ? maskKey(resolved.nvidiaApiKey)
+        : "Chế độ NVIDIA Mặc định (Tự động chấm điểm)",
+      hasGeminiKey: Boolean(resolved.geminiApiKey),
+      geminiKeyMasked: maskKey(resolved.geminiApiKey),
       updatedAtMs: nowMs,
       updatedByEmail: auth.ctx.email,
     },
