@@ -1,7 +1,26 @@
 import { applySm2, getTodayIsoDate, type Sm2Quality } from "./srs";
-import type { IeltsProgressState, IeltsTrack } from "./types";
+import type {
+  IeltsActivityLogEntry,
+  IeltsProgressState,
+  IeltsTrack,
+  WritingGradeResult,
+} from "./types";
 
 const GEMINI_KEY_STORAGE = "enghub_ielts_gemini_key_v1";
+const MAX_ACTIVITY_LOG = 100;
+
+function appendActivityLog(
+  existing: IeltsActivityLogEntry[] | undefined,
+  entry: Omit<IeltsActivityLogEntry, "id" | "timestampMs">,
+): IeltsActivityLogEntry[] {
+  const nowMs = Date.now();
+  const nextEntry: IeltsActivityLogEntry = {
+    ...entry,
+    id: `${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
+    timestampMs: nowMs,
+  };
+  return [nextEntry, ...(Array.isArray(existing) ? existing : [])].slice(0, MAX_ACTIVITY_LOG);
+}
 
 function progressStorageKey(uid: string): string {
   return `enghub_ielts_progress_v1_${uid || "guest"}`;
@@ -23,6 +42,7 @@ export function createDefaultProgress(track: IeltsTrack = "6.5"): IeltsProgressS
       dictationsDone: 0,
       writingDone: 0,
     },
+    activityLog: [],
   };
 }
 
@@ -56,6 +76,7 @@ export function loadIeltsProgress(uid: string): IeltsProgressState {
       errorMastery: parsed.errorMastery || {},
       dictationBestPct: parsed.dictationBestPct || {},
       writingHistory: parsed.writingHistory || {},
+      activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog.slice(0, MAX_ACTIVITY_LOG) : [],
     };
     return normalizeDaily(merged);
   } catch {
@@ -140,6 +161,14 @@ export function mergeIeltsProgress(
   const lDaily = local.daily?.date === today ? local.daily : createDefaultProgress().daily;
   const rDaily = remote.daily?.date === today ? remote.daily : createDefaultProgress().daily;
 
+  const logById = new Map<string, IeltsActivityLogEntry>();
+  for (const item of [...(local.activityLog || []), ...(remote.activityLog || [])]) {
+    if (item && item.id) logById.set(item.id, item);
+  }
+  const mergedActivityLog = Array.from(logById.values())
+    .sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0))
+    .slice(0, MAX_ACTIVITY_LOG);
+
   return normalizeDaily({
     track: remote.track === "8.0" || local.track === "8.0" ? (local.track || "6.5") : "6.5",
     ttsAccent: local.ttsAccent || (remote.ttsAccent === "en-US" ? "en-US" : "en-GB"),
@@ -155,6 +184,7 @@ export function mergeIeltsProgress(
       dictationsDone: Math.max(lDaily.dictationsDone || 0, rDaily.dictationsDone || 0),
       writingDone: Math.max(lDaily.writingDone || 0, rDaily.writingDone || 0),
     },
+    activityLog: mergedActivityLog,
   });
 }
 
@@ -162,13 +192,28 @@ export function recordVocabReview(
   state: IeltsProgressState,
   vocabId: string,
   quality: Sm2Quality,
+  meta?: { word?: string; topic?: string },
 ): IeltsProgressState {
   const fresh = normalizeDaily(state);
   const nextCard = applySm2(fresh.sm2[vocabId], quality);
+  const qualityLabels: Record<Sm2Quality, string> = {
+    0: "Quên",
+    1: "Khó (1 ngày)",
+    2: "Tốt (3 ngày+)",
+    3: "Dễ (7 ngày+)",
+  };
   return {
     ...fresh,
     sm2: { ...fresh.sm2, [vocabId]: nextCard },
     daily: { ...fresh.daily, vocabReviewed: fresh.daily.vocabReviewed + 1 },
+    activityLog: appendActivityLog(fresh.activityLog, {
+      kind: "vocab",
+      track: fresh.track,
+      itemId: vocabId,
+      title: meta?.word ? `Từ vựng: ${meta.word}` : `Thẻ từ vựng #${vocabId}`,
+      detail: meta?.topic ? `Chủ đề ${meta.topic} · Chu kỳ tiếp theo: ${nextCard.intervalDays} ngày` : `Chu kỳ ôn tiếp theo: ${nextCard.intervalDays} ngày`,
+      scoreLabel: qualityLabels[quality],
+    }),
   };
 }
 
@@ -181,6 +226,7 @@ export function recordErrorDrillAttempt(
   errorKey: string,
   contextTag: string,
   correct: boolean,
+  meta?: { category?: string; rightText?: string },
 ): { nextState: IeltsProgressState; newlyMastered: boolean } {
   const fresh = normalizeDaily(state);
   const prev = fresh.errorMastery[errorKey] || {
@@ -219,6 +265,14 @@ export function recordErrorDrillAttempt(
         },
       },
       daily: { ...fresh.daily, drillsDone: fresh.daily.drillsDone + 1 },
+      activityLog: appendActivityLog(fresh.activityLog, {
+        kind: "error_drill",
+        track: fresh.track,
+        itemId: errorKey,
+        title: meta?.rightText ? `Sửa lỗi: ${meta.rightText}` : `Sửa lỗi: ${errorKey}`,
+        detail: `${meta?.category || "Ngữ pháp"} · Ngữ cảnh: ${contextTag} · Mastery ${contextsPassed.length}/3`,
+        scoreLabel: mastered ? "Đã thuộc (3/3)" : correct ? `Đúng (${contextsPassed.length}/3)` : "Cần ôn lại",
+      }),
     },
   };
 }
@@ -227,6 +281,7 @@ export function recordDictationScore(
   state: IeltsProgressState,
   dictationId: string,
   pct: number,
+  meta?: { section?: string; sentence?: string },
 ): IeltsProgressState {
   const fresh = normalizeDaily(state);
   const prevBest = fresh.dictationBestPct[dictationId] ?? 0;
@@ -237,6 +292,14 @@ export function recordDictationScore(
       [dictationId]: Math.max(prevBest, pct),
     },
     daily: { ...fresh.daily, dictationsDone: fresh.daily.dictationsDone + 1 },
+    activityLog: appendActivityLog(fresh.activityLog, {
+      kind: "dictation",
+      track: fresh.track,
+      itemId: dictationId,
+      title: meta?.section ? `Nghe chép ${meta.section}` : `Nghe chép #${dictationId}`,
+      detail: meta?.sentence ? meta.sentence.slice(0, 90) : `Kỷ lục cao nhất: ${Math.max(prevBest, pct)}%`,
+      scoreLabel: `${pct}% chính xác`,
+    }),
   };
 }
 
@@ -246,8 +309,15 @@ export function recordWritingPractice(
   essay: string,
   wordCount: number,
   overallBand?: number,
+  meta?: {
+    title?: string;
+    gradeResult?: WritingGradeResult;
+    gradedModel?: string;
+  },
 ): IeltsProgressState {
   const fresh = normalizeDaily(state);
+  const prevEntry = fresh.writingHistory[promptId];
+  const nextBand = overallBand ?? meta?.gradeResult?.overall ?? prevEntry?.overallBand;
   return {
     ...fresh,
     writingHistory: {
@@ -257,10 +327,20 @@ export function recordWritingPractice(
         essay,
         wordCount,
         updatedAtMs: Date.now(),
-        overallBand: overallBand ?? fresh.writingHistory[promptId]?.overallBand,
+        overallBand: nextBand,
+        gradeResult: meta?.gradeResult ?? prevEntry?.gradeResult,
+        gradedModel: meta?.gradedModel ?? prevEntry?.gradedModel,
       },
     },
     daily: { ...fresh.daily, writingDone: fresh.daily.writingDone + 1 },
+    activityLog: appendActivityLog(fresh.activityLog, {
+      kind: "writing",
+      track: fresh.track,
+      itemId: promptId,
+      title: meta?.title ? `Viết bài: ${meta.title}` : `Viết bài #${promptId}`,
+      detail: `${wordCount} từ${meta?.gradedModel ? ` · Chấm bởi ${meta.gradedModel}` : " · Đã lưu bản nháp"}`,
+      scoreLabel: nextBand ? `Band ${nextBand.toFixed(1)}` : `${wordCount} từ`,
+    }),
   };
 }
 

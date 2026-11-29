@@ -14,10 +14,12 @@ export async function GET(req: NextRequest) {
   const db = getAdminDb();
   const userRef = db.collection("users").doc(auth.ctx.uid);
 
-  const [unlockedSnap, savedSnap, foldersSnap] = await Promise.all([
+  const [unlockedSnap, savedSnap, foldersSnap, attemptsSnap, ieltsSnap] = await Promise.all([
     userRef.collection("unlocked_exams").orderBy("unlockedAtMs", "desc").limit(200).get(),
     userRef.collection("saved_exams").orderBy("updatedAtMs", "desc").limit(500).get(),
     userRef.collection("folders").orderBy("createdAtMs", "asc").limit(100).get(),
+    userRef.collection("exam_attempts").orderBy("updatedAtMs", "desc").limit(200).get(),
+    userRef.collection("meta").doc("ielts_progress").get(),
   ]);
 
   return apiJson(req, {
@@ -25,6 +27,8 @@ export async function GET(req: NextRequest) {
     unlocked: unlockedSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     saved: savedSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     folders: foldersSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    attempts: attemptsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    ieltsProgress: ieltsSnap.exists ? ieltsSnap.data()?.progress || null : null,
   });
 }
 
@@ -43,9 +47,17 @@ export async function POST(req: NextRequest) {
     color?: string;
     folderId?: string | null;
     examId?: string;
+    examSlug?: string;
     titleSnapshot?: string;
     note?: string | null;
     progressStatus?: string | null;
+    totalQuestions?: number;
+    answeredCount?: number;
+    correctCount?: number;
+    gradedCount?: number;
+    score10?: number | null;
+    choices?: Record<string, string>;
+    verdicts?: Record<string, string>;
   } = {};
 
   try {
@@ -147,6 +159,38 @@ export async function POST(req: NextRequest) {
 
     await savedRef.set(payload, { merge: true });
     return apiJson(req, { ok: true, saved: { id: examId, ...payload } });
+  }
+
+  if (body.action === "save_attempt") {
+    const examId = String(body.examId || "").trim();
+    if (!examId) return apiJson(req, { ok: false, error: "EXAM_ID_REQUIRED" }, 400);
+
+    const attemptRef = userRef.collection("exam_attempts").doc(examId);
+    const totalQuestions = body.totalQuestions === 50 ? 50 : 40;
+    const answeredCount = Math.max(0, Math.min(50, Number(body.answeredCount || 0)));
+    const correctCount = Math.max(0, Math.min(50, Number(body.correctCount || 0)));
+    const gradedCount = Math.max(0, Math.min(50, Number(body.gradedCount || 0)));
+    const score10 =
+      gradedCount > 0
+        ? Number(((correctCount / totalQuestions) * 10).toFixed(2))
+        : null;
+
+    const payload = {
+      examId,
+      examSlug: String(body.examSlug || examId).slice(0, 200),
+      titleSnapshot: String(body.titleSnapshot || examId).slice(0, 200),
+      totalQuestions,
+      answeredCount,
+      correctCount,
+      gradedCount,
+      score10,
+      choices: body.choices && typeof body.choices === "object" ? body.choices : {},
+      verdicts: body.verdicts && typeof body.verdicts === "object" ? body.verdicts : {},
+      updatedAtMs: nowMs,
+    };
+
+    await attemptRef.set(payload, { merge: true });
+    return apiJson(req, { ok: true, attempt: { id: examId, ...payload } });
   }
 
   return apiJson(req, { ok: false, error: "UNKNOWN_ACTION" }, 400);

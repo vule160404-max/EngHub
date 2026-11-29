@@ -249,6 +249,7 @@ export function StitchedDocReader({
   const [timerOpen, setTimerOpen] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(defaultMinutes * 60);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
+  const attemptSyncTimerRef = useRef<number | null>(null);
 
   // Fallback PDF viewer states ONLY when rendered WebP pages don't exist yet
   const [fallbackExamUrl, setFallbackExamUrl] = useState<string | null>(null);
@@ -294,6 +295,33 @@ export function StitchedDocReader({
       window.localStorage.setItem(`enghub_exam_scores_v1_${exam.id}`, JSON.stringify(next));
     } catch {
       // ignore localStorage write errors
+    }
+
+    if (profile) {
+      if (attemptSyncTimerRef.current) {
+        window.clearTimeout(attemptSyncTimerRef.current);
+      }
+      attemptSyncTimerRef.current = window.setTimeout(() => {
+        const ansCnt = Object.keys(next.choices).length;
+        const corrCnt = Object.values(next.verdicts).filter((v) => v === "correct").length;
+        const grdCnt = Object.keys(next.verdicts).length;
+        void authFetch("/api/library", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save_attempt",
+            examId: exam.id,
+            examSlug: exam.slug,
+            titleSnapshot: exam.title,
+            totalQuestions: next.totalQuestions,
+            answeredCount: ansCnt,
+            correctCount: corrCnt,
+            gradedCount: grdCnt,
+            choices: next.choices,
+            verdicts: next.verdicts,
+          }),
+        }).catch(() => undefined);
+      }, 900);
     }
   }
 

@@ -31,7 +31,13 @@ interface WritingStudioProps {
   track: IeltsTrack;
   prompts: IeltsWritingPrompt[];
   history: Record<string, WritingSubmissionRecord>;
-  onSaveSubmission: (promptId: string, essay: string, wordCount: number, overallBand?: number) => void;
+  onSaveSubmission: (
+    promptId: string,
+    essay: string,
+    wordCount: number,
+    overallBand?: number,
+    meta?: { title?: string; gradeResult?: WritingGradeResult; gradedModel?: string },
+  ) => void;
 }
 
 const MODE_LABEL: Record<string, string> = {
@@ -76,9 +82,10 @@ export function WritingStudio({
 
   useEffect(() => {
     if (!activePrompt) return;
-    setEssay(history[activePrompt.id]?.essay || "");
-    setGradeResult(null);
-    setGradedModel("");
+    const savedRec = history[activePrompt.id];
+    setEssay(savedRec?.essay || "");
+    setGradeResult(savedRec?.gradeResult || null);
+    setGradedModel(savedRec?.gradedModel || "");
     setTimerRunning(false);
     const secs =
       activePrompt.mode === "task2" ? 40 * 60 : activePrompt.mode === "task1" ? 20 * 60 : 10 * 60;
@@ -124,8 +131,10 @@ export function WritingStudio({
       showToast("Hãy viết ít nhất 20 từ trước khi lưu tiến độ.", "warning");
       return;
     }
-    onSaveSubmission(activePrompt.id, essay, words);
-    showToast("Đã lưu bài viết và ghi nhận tiến độ hôm nay!", "success");
+    onSaveSubmission(activePrompt.id, essay, words, undefined, {
+      title: activePrompt.title,
+    });
+    showToast("Đã lưu bài viết vào lịch sử ôn tập của bạn!", "success");
   }
 
   async function handleGradeAi() {
@@ -158,7 +167,11 @@ export function WritingStudio({
       const model = String(data.model || "NVIDIA AI");
       setGradeResult(result);
       setGradedModel(model);
-      onSaveSubmission(activePrompt.id, essay, words, result.overall);
+      onSaveSubmission(activePrompt.id, essay, words, result.overall, {
+        title: activePrompt.title,
+        gradeResult: result,
+        gradedModel: model,
+      });
       showToast(`Chấm xong! Overall Band ${result.overall.toFixed(1)}`, "success");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Chấm bài AI thất bại.", "error");

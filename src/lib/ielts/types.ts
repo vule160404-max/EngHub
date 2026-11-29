@@ -89,6 +89,19 @@ export interface WritingSubmissionRecord {
   wordCount: number;
   updatedAtMs: number;
   overallBand?: number;
+  gradeResult?: WritingGradeResult;
+  gradedModel?: string;
+}
+
+export interface IeltsActivityLogEntry {
+  id: string;
+  kind: "writing" | "vocab" | "error_drill" | "dictation";
+  track: IeltsTrack;
+  itemId: string;
+  title: string;
+  detail: string;
+  scoreLabel?: string;
+  timestampMs: number;
 }
 
 export interface WritingCorrection {
@@ -126,4 +139,5 @@ export interface IeltsProgressState {
   dictationBestPct: Record<string, number>;
   writingHistory: Record<string, WritingSubmissionRecord>;
   daily: IeltsDailyActivity;
+  activityLog?: IeltsActivityLogEntry[];
 }
