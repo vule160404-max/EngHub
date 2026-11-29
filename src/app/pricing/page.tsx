@@ -39,13 +39,6 @@ interface OrderPayload {
   accountName: string | null;
 }
 
-const ORIGINAL_PRICES: Record<string, number | null> = {
-  starter_1m: null,
-  focus_3m: 147000,
-  pro_6m: 294000,
-  master_1y: 588000,
-};
-
 interface MatrixRow {
   label: string;
   tooltip?: string;
@@ -55,17 +48,22 @@ interface MatrixRow {
 const FEATURE_MATRIX: MatrixRow[] = [
   {
     label: "Tải Đề thi PDF",
-    tooltip: "Hạn mức tải mỗi ngày rất rộng rãi, chỉ nhằm chống tải tự động; học sinh ôn thi bình thường thoải mái sử dụng.",
+    tooltip: "Hạn mức tải mỗi ngày rất rộng rãi, chỉ nhằm chống tải tự động; học sinh và giáo viên ôn thi bình thường thoải mái sử dụng.",
     vals: ["10 đề đầu", "30 đề/ngày", "60 đề/ngày", "120 đề/ngày", "300 đề/ngày"],
   },
   {
-    label: "Xem trọn trang PDF (không che mờ)",
+    label: "Xem trọn trang đề & Phiếu tô đáp án A/B/C/D",
     vals: ["10 đề đã mở", true, true, true, true],
   },
   {
     label: "Đáp án & Lời giải chi tiết",
-    tooltip: "Xem trực tuyến: đọc đáp án ngay trên trình duyệt mà chưa tải file PDF về máy.",
+    tooltip: "Xem trực tuyến hoặc mở ngăn đối chiếu đáp án ngay trên điện thoại và máy tính.",
     vals: ["Xem đề đã mở", "Xem trực tuyến", "Xem + Tải PDF", "Xem + Tải PDF", "Xem + Tải PDF"],
+  },
+  {
+    label: "Luyện IELTS Studio (Viết AI, Từ vựng SM-2, Nghe chép)",
+    tooltip: "Đồng bộ tiến độ IELTS giữa máy tính và điện thoại.",
+    vals: ["Cơ bản", "Đồng bộ tài khoản", "Đồng bộ tài khoản", "Đồng bộ tài khoản", "Đồng bộ tài khoản"],
   },
   {
     label: "File nghe luyện tập (MP3)",
@@ -86,7 +84,7 @@ const FEATURE_MATRIX: MatrixRow[] = [
     vals: [false, false, false, true, true],
   },
   {
-    label: "Tải trọn bộ nhiều đề cùng lúc (ZIP)",
+    label: "Tải trọn bộ nhiều đề cùng lúc (ZIP cho lớp học)",
     vals: [false, false, false, "Tối đa 10 đề/lần", "Tối đa 30 đề/lần"],
   },
   {
@@ -207,34 +205,6 @@ export default function PricingPage() {
     );
   }
 
-  if (FREE_OPEN_ACCESS_MODE) {
-    return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc]">
-        <Navbar />
-        <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-16">
-          <div className="w-full rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
-              EngHub hiện đang mở miễn phí 100%
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Tất cả học viên đã đăng nhập đều có toàn quyền xem trọn trang PDF, tải Đề thi, Đáp án, File nghe MP3, xem song song Đề – Đáp án, đọc ban đêm và tải trọn bộ ZIP mà không cần đăng ký gói cước.
-            </p>
-            <Link
-              href="/"
-              className="eh-press mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
-            >
-              Vào kho đề ngay
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   const currentPlan = entitlements ? SUBSCRIPTION_PLANS[entitlements.effectivePlanId] : null;
 
   return (
@@ -242,18 +212,39 @@ export default function PricingPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+        {FREE_OPEN_ACCESS_MODE && (
+          <div className="mb-8 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 text-center shadow-2xs">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-600 text-white">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+            <h2 className="mt-3 text-xl font-extrabold text-slate-900">
+              EngHub hiện đang mở miễn phí 100% toàn bộ tính năng cao cấp
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+              Tất cả học viên &amp; giáo viên đã đăng nhập đều được tặng quyền lợi tương đương gói cao nhất: tải Đề thi, Đáp án PDF, File nghe MP3, đối chiếu đáp án di động, phiếu tô A/B/C/D, đồng bộ IELTS Studio và tải trọn bộ ZIP.
+            </p>
+            <Link
+              href="/"
+              className="eh-press mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+            >
+              Vào kho đề miễn phí ngay
+            </Link>
+          </div>
+        )}
+
         <div className="eh-animate-in text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700">
             <Crown className="h-3.5 w-3.5" />
-            Gói hiện tại: {currentPlan?.name}
-            {!entitlements?.isPaidActive &&
+            Gói hiện tại: {FREE_OPEN_ACCESS_MODE ? "Miễn phí 100% (Toàn quyền)" : currentPlan?.name}
+            {!FREE_OPEN_ACCESS_MODE &&
+              !entitlements?.isPaidActive &&
               ` · Còn ${entitlements?.freeDownloadsRemaining ?? 0}/10 lượt miễn phí`}
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
-            Chọn gói học tập phù hợp mục tiêu của bạn
+            Bảng quyền lợi học sinh &amp; giáo viên trên EngHub
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
-            Mỗi bậc gói mở khóa thêm công cụ luyện đề thực tế: xem đáp án trực tuyến, tải PDF &amp; file nghe về máy, xem song song Đề – Đáp án và tải trọn bộ nhiều đề cùng lúc.
+            Minh bạch, không tự động gia hạn ẩn. Thiết kế tối ưu cho mùa ôn thi vào 10, tốt nghiệp THPT và luyện IELTS mỗi ngày.
           </p>
         </div>
 
@@ -264,38 +255,39 @@ export default function PricingPage() {
         )}
 
         {/* Mandatory legal agreement checkbox before checkout */}
-        <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center">
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-2xs">
-            <input
-              type="checkbox"
-              checked={agreedTerms}
-              onChange={(e) => setAgreedTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600"
-            />
-            <span>
-              Tôi đã đọc và đồng ý với{" "}
-              <Link href="/legal?tab=refund" className="font-semibold text-blue-600 hover:underline">
-                Chính sách thanh toán &amp; hoàn tiền
-              </Link>
-              ,{" "}
-              <Link href="/legal?tab=terms" className="font-semibold text-blue-600 hover:underline">
-                Điều khoản sử dụng
-              </Link>{" "}
-              và{" "}
-              <Link href="/legal?tab=copyright" className="font-semibold text-blue-600 hover:underline">
-                Nguồn tài liệu
-              </Link>{" "}
-              của EngHub.
-            </span>
-          </label>
-        </div>
+        {!FREE_OPEN_ACCESS_MODE && (
+          <div className="mx-auto mt-6 flex max-w-2xl items-center justify-center">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-2xs">
+              <input
+                type="checkbox"
+                checked={agreedTerms}
+                onChange={(e) => setAgreedTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600"
+              />
+              <span>
+                Tôi đã đọc và đồng ý với{" "}
+                <Link href="/legal?tab=refund" className="font-semibold text-blue-600 hover:underline">
+                  Chính sách thanh toán &amp; hoàn tiền
+                </Link>
+                ,{" "}
+                <Link href="/legal?tab=terms" className="font-semibold text-blue-600 hover:underline">
+                  Điều khoản sử dụng
+                </Link>{" "}
+                và{" "}
+                <Link href="/legal?tab=copyright" className="font-semibold text-blue-600 hover:underline">
+                  Nguồn tài liệu
+                </Link>{" "}
+                của EngHub.
+              </span>
+            </label>
+          </div>
+        )}
 
         {/* Fixed horizontal alignment: floating top badges + uniform header rows */}
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch pt-2">
           {PAID_PLAN_LIST.map((plan, idx) => {
             const isPopular = plan.badge === "Phổ biến nhất";
             const isCurrent = entitlements?.effectivePlanId === plan.id && entitlements.isPaidActive;
-            const origPrice = ORIGINAL_PRICES[plan.id];
 
             return (
               <div
@@ -320,7 +312,7 @@ export default function PricingPage() {
                 )}
 
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 whitespace-nowrap">
+                  <h2 className="text-base font-bold text-slate-900">
                     {plan.name}
                   </h2>
 
@@ -328,16 +320,14 @@ export default function PricingPage() {
                     <span className="text-3xl font-extrabold tracking-tight text-slate-900">
                       {plan.priceVnd.toLocaleString("vi-VN")}đ
                     </span>
-                    {origPrice && (
-                      <span className="text-xs font-medium text-slate-400 line-through">
-                        {origPrice.toLocaleString("vi-VN")}đ
-                      </span>
-                    )}
+                    <span className="text-xs font-medium text-slate-500">
+                      / {plan.durationDays} ngày
+                    </span>
                   </div>
 
                   <p className="mt-1 text-xs font-semibold text-emerald-700 min-h-[18px]">
                     ~{plan.monthlyEquivalentVnd.toLocaleString("vi-VN")}đ/tháng
-                    {plan.savingsPercent > 0 ? ` · Tiết kiệm ${plan.savingsPercent}%` : " · Gói tiêu chuẩn"}
+                    {plan.savingsPercent > 0 ? ` · Tiết kiệm ${plan.savingsPercent}%` : " · Gói 30 ngày"}
                   </p>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-600 min-h-[36px]">
@@ -354,22 +344,31 @@ export default function PricingPage() {
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={creating !== null}
-                  onClick={() => handleCheckout(plan.id as PaidPlanId)}
-                  className={`eh-press mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
-                    isPopular
-                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
-                      : "border border-slate-300 bg-white text-slate-800 hover:border-blue-600 hover:bg-blue-50/40 hover:text-blue-700"
-                  }`}
-                >
-                  {creating === plan.id
-                    ? "Đang tạo mã QR..."
-                    : isCurrent
-                      ? "Gia hạn thêm"
-                      : "Đăng ký gói này"}
-                </button>
+                {FREE_OPEN_ACCESS_MODE ? (
+                  <Link
+                    href="/"
+                    className="eh-press mt-6 inline-flex w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    Đang mở miễn phí cho bạn
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={creating !== null}
+                    onClick={() => handleCheckout(plan.id as PaidPlanId)}
+                    className={`eh-press mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
+                      isPopular
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
+                        : "border border-slate-300 bg-white text-slate-800 hover:border-blue-600 hover:bg-blue-50/40 hover:text-blue-700"
+                    }`}
+                  >
+                    {creating === plan.id
+                      ? "Đang tạo mã QR..."
+                      : isCurrent
+                        ? "Gia hạn thêm"
+                        : "Đăng ký gói này"}
+                  </button>
+                )}
               </div>
             );
           })}

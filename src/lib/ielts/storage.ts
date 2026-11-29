@@ -72,6 +72,92 @@ export function saveIeltsProgress(uid: string, state: IeltsProgressState): void 
   }
 }
 
+export function mergeIeltsProgress(
+  local: IeltsProgressState,
+  remote: Partial<IeltsProgressState> | null | undefined,
+): IeltsProgressState {
+  if (!remote || typeof remote !== "object") return normalizeDaily(local);
+
+  const mergedSm2 = { ...local.sm2 };
+  if (remote.sm2 && typeof remote.sm2 === "object") {
+    for (const [cardId, remoteCard] of Object.entries(remote.sm2)) {
+      if (!remoteCard) continue;
+      const localCard = mergedSm2[cardId];
+      if (!localCard || (remoteCard.reps ?? 0) >= (localCard.reps ?? 0)) {
+        mergedSm2[cardId] = remoteCard;
+      }
+    }
+  }
+
+  const mergedHidden = Array.from(
+    new Set([
+      ...(Array.isArray(local.hiddenVocabIds) ? local.hiddenVocabIds : []),
+      ...(Array.isArray(remote.hiddenVocabIds) ? remote.hiddenVocabIds : []),
+    ]),
+  );
+
+  const mergedErrors = { ...local.errorMastery };
+  if (remote.errorMastery && typeof remote.errorMastery === "object") {
+    for (const [errKey, rErr] of Object.entries(remote.errorMastery)) {
+      if (!rErr) continue;
+      const lErr = mergedErrors[errKey];
+      if (!lErr) {
+        mergedErrors[errKey] = rErr;
+      } else {
+        const unionContexts = Array.from(
+          new Set([...(lErr.contextsPassed || []), ...(rErr.contextsPassed || [])]),
+        );
+        mergedErrors[errKey] = {
+          contextsPassed: unionContexts,
+          mastered: Boolean(lErr.mastered || rErr.mastered || unionContexts.length >= 3),
+          attempts: Math.max(lErr.attempts || 0, rErr.attempts || 0),
+        };
+      }
+    }
+  }
+
+  const mergedDictation = { ...local.dictationBestPct };
+  if (remote.dictationBestPct && typeof remote.dictationBestPct === "object") {
+    for (const [dictId, rPct] of Object.entries(remote.dictationBestPct)) {
+      if (typeof rPct === "number") {
+        mergedDictation[dictId] = Math.max(mergedDictation[dictId] ?? 0, rPct);
+      }
+    }
+  }
+
+  const mergedWriting = { ...local.writingHistory };
+  if (remote.writingHistory && typeof remote.writingHistory === "object") {
+    for (const [pId, rSub] of Object.entries(remote.writingHistory)) {
+      if (!rSub) continue;
+      const lSub = mergedWriting[pId];
+      if (!lSub || (rSub.updatedAtMs ?? 0) > (lSub.updatedAtMs ?? 0)) {
+        mergedWriting[pId] = rSub;
+      }
+    }
+  }
+
+  const today = getTodayIsoDate();
+  const lDaily = local.daily?.date === today ? local.daily : createDefaultProgress().daily;
+  const rDaily = remote.daily?.date === today ? remote.daily : createDefaultProgress().daily;
+
+  return normalizeDaily({
+    track: remote.track === "8.0" || local.track === "8.0" ? (local.track || "6.5") : "6.5",
+    ttsAccent: local.ttsAccent || (remote.ttsAccent === "en-US" ? "en-US" : "en-GB"),
+    sm2: mergedSm2,
+    hiddenVocabIds: mergedHidden,
+    errorMastery: mergedErrors,
+    dictationBestPct: mergedDictation,
+    writingHistory: mergedWriting,
+    daily: {
+      date: today,
+      vocabReviewed: Math.max(lDaily.vocabReviewed || 0, rDaily.vocabReviewed || 0),
+      drillsDone: Math.max(lDaily.drillsDone || 0, rDaily.drillsDone || 0),
+      dictationsDone: Math.max(lDaily.dictationsDone || 0, rDaily.dictationsDone || 0),
+      writingDone: Math.max(lDaily.writingDone || 0, rDaily.writingDone || 0),
+    },
+  });
+}
+
 export function recordVocabReview(
   state: IeltsProgressState,
   vocabId: string,

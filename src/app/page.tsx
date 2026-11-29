@@ -70,7 +70,9 @@ export default function HomePage() {
 
   const [level, setLevel] = useState<string>("");
   const [provinceCode, setProvinceCode] = useState<string>("");
+  const [teacher, setTeacher] = useState<string>("");
   const [year, setYear] = useState<string>("");
+  const [officialOnly, setOfficialOnly] = useState<boolean>(false);
   const [hasAnswer, setHasAnswer] = useState<boolean>(false);
   const [hasAudio, setHasAudio] = useState<boolean>(false);
   const [sort, setSort] = useState<string>("code");
@@ -129,7 +131,9 @@ export default function HomePage() {
       const qs = new URLSearchParams();
       if (level) qs.set("level", level);
       if (provinceCode) qs.set("provinceCode", provinceCode);
+      if (teacher) qs.set("teacher", teacher);
       if (year) qs.set("year", year);
+      if (officialOnly) qs.set("official", "true");
       if (hasAnswer) qs.set("hasAnswer", "true");
       if (hasAudio) qs.set("hasAudio", "true");
       if (sort !== "code") qs.set("sort", sort);
@@ -148,20 +152,22 @@ export default function HomePage() {
     } finally {
       setFetching(false);
     }
-  }, [profile, level, provinceCode, year, hasAnswer, hasAudio, sort, debouncedSearch, page, authFetch]);
+  }, [profile, level, provinceCode, teacher, year, officialOnly, hasAnswer, hasAudio, sort, debouncedSearch, page, authFetch]);
 
   useEffect(() => {
     void loadExams();
   }, [loadExams]);
 
   const hasActiveFilters = Boolean(
-    level || provinceCode || year || hasAnswer || hasAudio || debouncedSearch,
+    level || provinceCode || teacher || year || officialOnly || hasAnswer || hasAudio || debouncedSearch,
   );
 
   function resetAll() {
     setLevel("");
     setProvinceCode("");
+    setTeacher("");
     setYear("");
+    setOfficialOnly(false);
     setHasAnswer(false);
     setHasAudio(false);
     setSort("code");
@@ -461,6 +467,25 @@ export default function HomePage() {
               </select>
             )}
 
+            {(facets?.teachers?.length ?? 0) > 0 && (
+              <select
+                value={teacher}
+                onChange={(e) => {
+                  setTeacher(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Lọc theo thầy cô hoặc nguồn đề"
+                className={selectClass}
+              >
+                <option value="">Tất cả Thầy/Cô &amp; Nguồn</option>
+                {facets?.teachers.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <select
               value={year}
               onChange={(e) => {
@@ -478,6 +503,17 @@ export default function HomePage() {
               ))}
             </select>
 
+            <button
+              type="button"
+              aria-pressed={officialOnly}
+              onClick={() => {
+                setOfficialOnly((v) => !v);
+                setPage(1);
+              }}
+              className={chipClass(officialOnly)}
+            >
+              Đề chính thức
+            </button>
             <button
               type="button"
               aria-pressed={hasAnswer}

@@ -7,8 +7,10 @@ import {
   ArrowRight,
   ArrowUp,
   Bookmark,
+  Check,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   Columns2,
   Download,
@@ -18,6 +20,8 @@ import {
   FileText,
   Flag,
   Layers,
+  Lock,
+  LogIn,
   Maximize2,
   Minimize2,
   Moon,
@@ -26,6 +30,7 @@ import {
   RotateCcw,
   Sun,
   Timer,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -56,6 +61,13 @@ export interface ReadableExamItem {
 }
 
 type ViewTab = "exam" | "answer" | "combined" | "split";
+type ChoiceOption = "A" | "B" | "C" | "D";
+
+interface SavedSheetState {
+  totalQuestions: 40 | 50;
+  choices: Record<number, ChoiceOption>;
+  verdicts: Record<number, "correct" | "wrong">;
+}
 
 interface StitchedDocReaderProps {
   exam: ReadableExamItem;
@@ -89,6 +101,8 @@ const WIDTH_MODES = [
   { id: "standard", label: "100%", maxWidth: 860 },
   { id: "wide", label: "Rộng", maxWidth: 1040 },
 ] as const;
+
+const GUEST_PREVIEW_PAGES = 2;
 
 interface WebpPageSheetProps {
   url: string;
@@ -200,8 +214,10 @@ export function StitchedDocReader({
   onProgressChange,
   onSaveDetails,
 }: StitchedDocReaderProps) {
-  const { authFetch, entitlements, profile } = useAuth();
+  const { authFetch, entitlements, profile, signInGoogle } = useAuth();
   const { showToast } = useToast();
+
+  const isGuest = !profile;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -213,6 +229,18 @@ export function StitchedDocReader({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [downloadBusy, setDownloadBusy] = useState<boolean>(false);
   const [toolsOpen, setToolsOpen] = useState<boolean>(false);
+
+  // Mobile Answer Comparison Drawer (Bottom Sheet on phones/tablets)
+  const [mobileAnswerDrawerOpen, setMobileAnswerDrawerOpen] = useState<boolean>(false);
+
+  // Quick Answer Sheet (Phiếu tô đáp án A/B/C/D)
+  const [sheetOpen, setSheetOpen] = useState<boolean>(false);
+  const [gradingMode, setGradingMode] = useState<boolean>(false);
+  const [sheetState, setSheetState] = useState<SavedSheetState>({
+    totalQuestions: exam.level === "university" ? 50 : 40,
+    choices: {},
+    verdicts: {},
+  });
 
   // Study timer
   const defaultMinutes =
@@ -229,7 +257,7 @@ export function StitchedDocReader({
   const hasWebpExam = Boolean(exam.examPageCount && exam.examPageCount > 0);
   const hasWebpAnswer = Boolean(exam.hasAnswer && exam.answerPageCount && exam.answerPageCount > 0);
 
-  // Reset per-exam state when switching exams
+  // Load saved Quick Answer Sheet from localStorage per exam
   useEffect(() => {
     setViewTab("exam");
     setCurrentPage(1);
@@ -238,8 +266,73 @@ export function StitchedDocReader({
     setFallbackExamUrl(null);
     setFallbackExamBytes(null);
     setFallbackAnswerUrl(null);
+    setMobileAnswerDrawerOpen(false);
     pageRefs.current = [];
-  }, [exam.id, defaultMinutes]);
+
+    const defaultQ: 40 | 50 = exam.level === "university" ? 50 : 40;
+    try {
+      const raw = window.localStorage.getItem(`enghub_exam_scores_v1_${exam.id}`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<SavedSheetState>;
+        setSheetState({
+          totalQuestions: parsed.totalQuestions === 50 ? 50 : 40,
+          choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
+          verdicts: parsed.verdicts && typeof parsed.verdicts === "object" ? parsed.verdicts : {},
+        });
+        return;
+      }
+    } catch {
+      // ignore localStorage read issues
+    }
+    setSheetState({ totalQuestions: defaultQ, choices: {}, verdicts: {} });
+  }, [exam.id, exam.level, defaultMinutes]);
+
+  function persistSheetState(next: SavedSheetState) {
+    setSheetState(next);
+    try {
+      window.localStorage.setItem(`enghub_exam_scores_v1_${exam.id}`, JSON.stringify(next));
+    } catch {
+      // ignore localStorage write errors
+    }
+  }
+
+  function handleSelectChoice(qNum: number, opt: ChoiceOption) {
+    const current = sheetState.choices[qNum];
+    const nextChoices = { ...sheetState.choices };
+    if (current === opt) {
+      delete nextChoices[qNum];
+    } else {
+      nextChoices[qNum] = opt;
+    }
+    persistSheetState({ ...sheetState, choices: nextChoices });
+  }
+
+  function handleToggleVerdict(qNum: number) {
+    const current = sheetState.verdicts[qNum];
+    const nextVerdicts = { ...sheetState.verdicts };
+    if (!current) {
+      nextVerdicts[qNum] = "correct";
+    } else if (current === "correct") {
+      nextVerdicts[qNum] = "wrong";
+    } else {
+      delete nextVerdicts[qNum];
+    }
+    persistSheetState({ ...sheetState, verdicts: nextVerdicts });
+  }
+
+  function handleResetSheet() {
+    const defaultQ: 40 | 50 = sheetState.totalQuestions;
+    persistSheetState({ totalQuestions: defaultQ, choices: {}, verdicts: {} });
+    setGradingMode(false);
+  }
+
+  const answeredCount = Object.keys(sheetState.choices).length;
+  const correctCount = Object.values(sheetState.verdicts).filter((v) => v === "correct").length;
+  const gradedCount = Object.keys(sheetState.verdicts).length;
+  const computedScore10 =
+    gradedCount > 0
+      ? ((correctCount / sheetState.totalQuestions) * 10).toFixed(2)
+      : null;
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -257,7 +350,7 @@ export function StitchedDocReader({
 
   // Load fallback PDF only if this exam hasn't been converted to WebP yet
   useEffect(() => {
-    if (hasWebpExam) return;
+    if (hasWebpExam || isGuest) return;
     let cancelled = false;
     async function loadFallbackExam() {
       const res = await authFetch(`/api/exams/${exam.id}/preview`);
@@ -274,10 +367,10 @@ export function StitchedDocReader({
     return () => {
       cancelled = true;
     };
-  }, [exam.id, hasWebpExam, authFetch]);
+  }, [exam.id, hasWebpExam, isGuest, authFetch]);
 
   useEffect(() => {
-    if (!exam.hasAnswer || hasWebpAnswer) return;
+    if (!exam.hasAnswer || hasWebpAnswer || isGuest) return;
     if (viewTab !== "answer" && viewTab !== "split" && viewTab !== "combined") return;
     if (fallbackAnswerUrl) return;
     let cancelled = false;
@@ -296,7 +389,7 @@ export function StitchedDocReader({
     return () => {
       cancelled = true;
     };
-  }, [exam.id, exam.hasAnswer, hasWebpAnswer, viewTab, fallbackAnswerUrl, authFetch]);
+  }, [exam.id, exam.hasAnswer, hasWebpAnswer, isGuest, viewTab, fallbackAnswerUrl, authFetch]);
 
   const examUrls = useMemo(() => {
     if (!hasWebpExam || !exam.examPageCount) return [];
@@ -305,6 +398,13 @@ export function StitchedDocReader({
       url: buildRenderedPageUrl(exam.id, "exam", i + 1, exam.pagesVersion),
     }));
   }, [exam.id, exam.examPageCount, exam.pagesVersion, hasWebpExam]);
+
+  const visibleExamUrls = useMemo(() => {
+    if (!isGuest) return examUrls;
+    return examUrls.slice(0, GUEST_PREVIEW_PAGES);
+  }, [examUrls, isGuest]);
+
+  const hiddenGuestPageCount = Math.max(0, examUrls.length - visibleExamUrls.length);
 
   const answerUrls = useMemo(() => {
     if (!hasWebpAnswer || !exam.answerPageCount) return [];
@@ -333,17 +433,40 @@ export function StitchedDocReader({
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, [examUrls, answerUrls, viewTab, hasWebpExam]);
+  }, [visibleExamUrls, answerUrls, viewTab, hasWebpExam]);
 
   function scrollToPage(pageNum: number) {
-    const maxP = viewTab === "answer" ? answerUrls.length : examUrls.length;
+    const maxP = viewTab === "answer" ? answerUrls.length : visibleExamUrls.length;
     const clamped = Math.max(1, Math.min(maxP || 1, pageNum));
     setCurrentPage(clamped);
     const el = pageRefs.current[clamped - 1];
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  async function requireAuthAction(actionLabel: string): Promise<boolean> {
+    if (!isGuest) return true;
+    showToast(`Đăng nhập Google miễn phí để ${actionLabel}.`, "info");
+    try {
+      await signInGoogle();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function handleSelectViewTab(nextTab: ViewTab) {
+    if (nextTab !== "exam" && isGuest) {
+      await requireAuthAction("xem Đáp án & lời giải chi tiết");
+      return;
+    }
+    setViewTab(nextTab);
+  }
+
   async function handleDownloadPdf(kind: "exam" | "answer") {
+    if (isGuest) {
+      await requireAuthAction(kind === "answer" ? "tải file Đáp án PDF" : "tải file Đề thi PDF");
+      return;
+    }
     setDownloadBusy(true);
     try {
       const res = await authFetch(`/api/exams/${exam.id}/access`, {
@@ -367,6 +490,10 @@ export function StitchedDocReader({
   }
 
   async function handleDownloadZip() {
+    if (isGuest) {
+      await requireAuthAction("tải trọn bộ ZIP (Đề + Đáp án)");
+      return;
+    }
     setDownloadBusy(true);
     try {
       const res = await authFetch("/api/exams/bundle", {
@@ -506,7 +633,13 @@ export function StitchedDocReader({
             {onToggleSave && (
               <button
                 type="button"
-                onClick={onToggleSave}
+                onClick={() => {
+                  if (isGuest) {
+                    void requireAuthAction("lưu đề thi vào tủ sách cá nhân");
+                    return;
+                  }
+                  onToggleSave();
+                }}
                 className={`eh-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
                   isSaved
                     ? "border-amber-300 bg-amber-50 text-amber-800"
@@ -582,7 +715,7 @@ export function StitchedDocReader({
         )}
       </div>
 
-      {exam.hasAudio && (
+      {exam.hasAudio && !isGuest && (
         <AudioBar examId={exam.id} canStreamFull canDownloadAudio />
       )}
 
@@ -611,7 +744,7 @@ export function StitchedDocReader({
               >
                 <button
                   type="button"
-                  onClick={() => setViewTab("exam")}
+                  onClick={() => void handleSelectViewTab("exam")}
                   className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                     viewTab === "exam"
                       ? darkReader
@@ -630,7 +763,7 @@ export function StitchedDocReader({
                   <>
                     <button
                       type="button"
-                      onClick={() => setViewTab("answer")}
+                      onClick={() => void handleSelectViewTab("answer")}
                       className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "answer"
                           ? darkReader
@@ -641,13 +774,13 @@ export function StitchedDocReader({
                             : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
-                      <FileCheck2 className="h-3.5 w-3.5" />
+                      {isGuest ? <Lock className="h-3 w-3" /> : <FileCheck2 className="h-3.5 w-3.5" />}
                       Đáp án
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setViewTab("combined")}
+                      onClick={() => void handleSelectViewTab("combined")}
                       className={`eh-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "combined"
                           ? darkReader
@@ -664,7 +797,7 @@ export function StitchedDocReader({
 
                     <button
                       type="button"
-                      onClick={() => setViewTab("split")}
+                      onClick={() => void handleSelectViewTab("split")}
                       className={`eh-press hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         viewTab === "split"
                           ? darkReader
@@ -704,7 +837,7 @@ export function StitchedDocReader({
                   </span>
                   <button
                     type="button"
-                    disabled={currentPage >= totalPagesActive}
+                    disabled={currentPage >= (isGuest ? visibleExamUrls.length : totalPagesActive)}
                     onClick={() => scrollToPage(currentPage + 1)}
                     className="rounded p-0.5 hover:bg-slate-200/50 disabled:opacity-35"
                     title="Trang sau"
@@ -715,24 +848,51 @@ export function StitchedDocReader({
               )}
             </div>
 
-            {/* Reading tools are tucked away so the first screen stays simple */}
-            <button
-              type="button"
-              onClick={() => setToolsOpen((v) => !v)}
-              aria-expanded={toolsOpen}
-              title="Bấm giờ làm bài, đọc nền tối, phóng to chữ, toàn màn hình"
-              className={`eh-press ml-auto inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                darkReader
-                  ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              <Timer className="h-3.5 w-3.5" />
-              Công cụ đọc
-              <ChevronRight
-                className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? "rotate-90" : ""}`}
-              />
-            </button>
+            <div className="ml-auto flex items-center gap-1.5">
+              {/* Quick Answer Sheet Toggle */}
+              <button
+                type="button"
+                onClick={() => setSheetOpen((v) => !v)}
+                className={`eh-press inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                  sheetOpen
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : darkReader
+                      ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                Phiếu trả lời
+                {computedScore10 ? (
+                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 font-bold text-emerald-600 dark:text-emerald-300">
+                    {computedScore10}đ
+                  </span>
+                ) : answeredCount > 0 ? (
+                  <span className="tabular-nums opacity-75">
+                    ({answeredCount}/{sheetState.totalQuestions})
+                  </span>
+                ) : null}
+              </button>
+
+              {/* Reading tools are tucked away so the first screen stays simple */}
+              <button
+                type="button"
+                onClick={() => setToolsOpen((v) => !v)}
+                aria-expanded={toolsOpen}
+                title="Bấm giờ làm bài, đọc nền tối, phóng to chữ, toàn màn hình"
+                className={`eh-press inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                  darkReader
+                    ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Timer className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Công cụ đọc</span>
+                <ChevronRight
+                  className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? "rotate-90" : ""}`}
+                />
+              </button>
+            </div>
 
             {/* Right Reading Controls */}
             <div
@@ -878,9 +1038,150 @@ export function StitchedDocReader({
             </div>
           </div>
 
+          {/* Collapsible Quick Answer Sheet (Phiếu trả lời A/B/C/D) */}
+          {sheetOpen && (
+            <div
+              className={`border-b px-4 py-3.5 ${
+                darkReader
+                  ? "border-slate-800 bg-slate-900/90 text-slate-200"
+                  : "border-slate-200/80 bg-blue-50/40 text-slate-800"
+              }`}
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                    Phiếu tô đáp án nhanh
+                  </span>
+                  <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] font-semibold text-slate-700">
+                    {([40, 50] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() =>
+                          persistSheetState({ ...sheetState, totalQuestions: cnt })
+                        }
+                        className={`rounded-md px-2 py-0.5 ${
+                          sheetState.totalQuestions === cnt
+                            ? "bg-blue-600 text-white"
+                            : "hover:bg-slate-100"
+                        }`}
+                      >
+                        {cnt} câu
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGradingMode((v) => !v)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      gradingMode
+                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    }`}
+                  >
+                    {gradingMode ? "Đang chấm Đúng/Sai (bấm vào câu)" : "Tự chấm Đúng/Sai"}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-semibold">
+                    Đã chọn: <strong>{answeredCount}</strong>/{sheetState.totalQuestions}
+                  </span>
+                  {gradedCount > 0 && (
+                    <span className="rounded-lg bg-emerald-100 px-2.5 py-1 font-extrabold text-emerald-800">
+                      Điểm: {computedScore10}/10 ({correctCount} đúng)
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleResetSheet}
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    Xóa phiếu
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid max-h-56 grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5">
+                {Array.from({ length: sheetState.totalQuestions }, (_, idx) => {
+                  const qNum = idx + 1;
+                  const picked = sheetState.choices[qNum];
+                  const verdict = sheetState.verdicts[qNum];
+                  return (
+                    <div
+                      key={qNum}
+                      className={`flex items-center justify-between rounded-lg border px-2 py-1 text-xs ${
+                        verdict === "correct"
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                          : verdict === "wrong"
+                            ? "border-rose-300 bg-rose-50 text-rose-900"
+                            : darkReader
+                              ? "border-slate-700 bg-slate-800"
+                              : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => gradingMode && handleToggleVerdict(qNum)}
+                        title={
+                          gradingMode
+                            ? "Bấm để đánh dấu Đúng / Sai"
+                            : "Bật 'Tự chấm Đúng/Sai' để chấm điểm"
+                        }
+                        className="min-w-7 text-left font-bold tabular-nums"
+                      >
+                        {qNum}.
+                      </button>
+                      <div className="flex items-center gap-0.5">
+                        {(["A", "B", "C", "D"] as const).map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => handleSelectChoice(qNum, opt)}
+                            className={`h-5 w-5 rounded text-[11px] font-bold transition-colors ${
+                              picked === opt
+                                ? "bg-blue-600 text-white"
+                                : darkReader
+                                  ? "text-slate-300 hover:bg-slate-700"
+                                  : "text-slate-600 hover:bg-slate-100"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                        {gradingMode && (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleVerdict(qNum)}
+                            className={`ml-1 flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold ${
+                              verdict === "correct"
+                                ? "border-emerald-600 bg-emerald-600 text-white"
+                                : verdict === "wrong"
+                                  ? "border-rose-600 bg-rose-600 text-white"
+                                  : "border-slate-300 bg-slate-50 text-slate-500"
+                            }`}
+                            title="Đánh dấu Đúng (✓) hoặc Sai (✕)"
+                          >
+                            {verdict === "correct" ? (
+                              <Check className="h-3 w-3" />
+                            ) : verdict === "wrong" ? (
+                              <X className="h-3 w-3" />
+                            ) : (
+                              "?"
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Document Body */}
           <div key={exam.id} className="eh-doc-swap p-3 sm:p-5">
-            {viewTab === "split" && exam.hasAnswer ? (
+            {viewTab === "split" && exam.hasAnswer && !isGuest ? (
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-3">
                   <div
@@ -951,7 +1252,7 @@ export function StitchedDocReader({
               >
                 {(viewTab === "exam" || viewTab === "combined") && (
                   <div className="space-y-3.5">
-                    {examUrls.map((item, idx) => (
+                    {visibleExamUrls.map((item, idx) => (
                       <WebpPageSheet
                         key={`${exam.id}-e-${item.pageNum}`}
                         url={item.url}
@@ -966,10 +1267,37 @@ export function StitchedDocReader({
                         }}
                       />
                     ))}
+
+                    {/* Guest 2-Page Preview Gate Card */}
+                    {isGuest && (
+                      <div className="rounded-2xl border-2 border-blue-200 bg-gradient-to-b from-white to-blue-50/80 p-6 text-center shadow-sm">
+                        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
+                          <Lock className="h-5 w-5" />
+                        </div>
+                        <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                          {hiddenGuestPageCount > 0
+                            ? `Đăng nhập miễn phí để đọc tiếp ${hiddenGuestPageCount} trang còn lại & xem Đáp án`
+                            : "Đăng nhập miễn phí để xem Đáp án chi tiết & tải PDF"}
+                        </h3>
+                        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                          Bạn đang xem trước {visibleExamUrls.length} trang đầu của đề thi. Đăng nhập 1 chạm bằng Google để mở khóa toàn bộ đề, đáp án chi tiết và tải PDF không giới hạn.
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => void signInGoogle()}
+                            className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
+                          >
+                            <LogIn className="h-4 w-4" />
+                            Đăng nhập Google miễn phí (1 chạm)
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {(viewTab === "answer" || viewTab === "combined") && exam.hasAnswer && (
+                {(viewTab === "answer" || viewTab === "combined") && exam.hasAnswer && !isGuest && (
                   <div className="space-y-3.5">
                     <div
                       className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${
@@ -1103,7 +1431,7 @@ export function StitchedDocReader({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewTab("answer")}
+                  onClick={() => void handleSelectViewTab("answer")}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                     viewTab === "answer" ? "bg-white text-emerald-700 shadow-xs" : "text-slate-600"
                   }`}
@@ -1114,6 +1442,56 @@ export function StitchedDocReader({
             ) : undefined
           }
         />
+      )}
+
+      {/* Mobile Floating Button + Bottom Sheet for Answer Comparison */}
+      {exam.hasAnswer && hasWebpAnswer && !isGuest && viewTab === "exam" && (
+        <>
+          <div className="fixed bottom-4 right-4 z-30 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileAnswerDrawerOpen((v) => !v)}
+              className="eh-press inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-900/25 hover:bg-emerald-700"
+            >
+              <FileCheck2 className="h-4 w-4" />
+              {mobileAnswerDrawerOpen ? "Đóng ngăn Đáp án" : "Đối chiếu Đáp án"}
+            </button>
+          </div>
+
+          {mobileAnswerDrawerOpen && (
+            <div className="fixed inset-x-0 bottom-0 z-40 flex h-[52vh] flex-col rounded-t-2xl border-t-2 border-emerald-500 bg-white shadow-2xl lg:hidden">
+              <div className="flex items-center justify-between border-b border-slate-200 bg-emerald-50/90 px-4 py-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
+                  <FileCheck2 className="h-4 w-4 text-emerald-600" />
+                  Đáp án đối chiếu ({answerUrls.length} trang) — Cuộn đề phía trên, xem đáp án phía dưới
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileAnswerDrawerOpen(false)}
+                  className="rounded-lg border border-emerald-200 bg-white p-1 text-slate-600 hover:bg-slate-100"
+                  aria-label="Đóng ngăn đáp án"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 space-y-3 overflow-y-auto bg-slate-100 p-3">
+                {answerUrls.map((item) => (
+                  <WebpPageSheet
+                    key={`${exam.id}-mob-a-${item.pageNum}`}
+                    url={item.url}
+                    alt={`${exam.title} - Đáp án trang ${item.pageNum}`}
+                    pageNum={item.pageNum}
+                    totalPages={answerUrls.length}
+                    labelPrefix="Đáp án"
+                    tone="emerald"
+                    eager={item.pageNum === 1}
+                    darkReader={darkReader}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

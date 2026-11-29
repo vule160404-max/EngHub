@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
+import { getPublishedCatalogSafe, PublicExamItem } from "@/lib/catalog";
 import { getAdminDb } from "@/lib/firebase/admin";
 
 export async function OPTIONS(req: NextRequest) {
@@ -10,12 +11,12 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuthenticatedUser(req);
-  if (!auth.ok) return auth.response;
-
   const { id } = await context.params;
   const keyOrSlug = String(id || "").trim();
   if (!keyOrSlug) return apiJson(req, { ok: false, error: "INVALID_ID" }, 400);
+
+  const hasBearer = /^bearer\s+.+/i.test(req.headers.get("authorization") || "");
+  const auth = hasBearer ? await requireAuthenticatedUser(req) : null;
 
   const db = getAdminDb();
   let snap = await db.collection("exams").doc(keyOrSlug).get();
@@ -37,15 +38,57 @@ export async function GET(
   }
 
   const d = snap.data()!;
-  const userRef = db.collection("users").doc(auth.ctx.uid);
-  const [unlockSnap, savedSnap, foldersSnap] = await Promise.all([
-    userRef.collection("unlocked_exams").doc(snap.id).get(),
-    userRef.collection("saved_exams").doc(snap.id).get(),
-    userRef.collection("folders").orderBy("createdAtMs", "asc").limit(100).get(),
-  ]);
+  let isUnlocked = false;
+  let saved: Record<string, unknown> | null = null;
+  let folders: Array<Record<string, unknown>> = [];
+
+  if (auth && auth.ok) {
+    const userRef = db.collection("users").doc(auth.ctx.uid);
+    const [unlockSnap, savedSnap, foldersSnap] = await Promise.all([
+      userRef.collection("unlocked_exams").doc(snap.id).get(),
+      userRef.collection("saved_exams").doc(snap.id).get(),
+      userRef.collection("folders").orderBy("createdAtMs", "asc").limit(100).get(),
+    ]);
+    isUnlocked = unlockSnap.exists;
+    saved = savedSnap.exists ? { id: savedSnap.id, ...savedSnap.data() } : null;
+    folders = foldersSnap.docs.map((f) => ({ id: f.id, ...f.data() }));
+  }
+
+  // Compute adjacent (prev/next) and related exams from cached catalog
+  const catalog = await getPublishedCatalogSafe();
+  const sameTrackPool = catalog.exams.filter((e) => e.level === (d.level || "entrance_10"));
+  const currentIdx = sameTrackPool.findIndex((e) => e.id === snap.id);
+  const prevItem = currentIdx > 0 ? sameTrackPool[currentIdx - 1] : null;
+  const nextItem =
+    currentIdx >= 0 && currentIdx < sameTrackPool.length - 1
+      ? sameTrackPool[currentIdx + 1]
+      : null;
+
+  const relatedExams: PublicExamItem[] = [];
+  const targetProvince = d.provinceCode || null;
+  const targetTeacher = d.teacherName || null;
+
+  for (const cand of sameTrackPool) {
+    if (cand.id === snap.id) continue;
+    if (
+      (targetProvince && cand.provinceCode === targetProvince) ||
+      (targetTeacher && cand.teacherName === targetTeacher)
+    ) {
+      relatedExams.push(cand);
+      if (relatedExams.length >= 6) break;
+    }
+  }
+  if (relatedExams.length < 6) {
+    for (const cand of sameTrackPool) {
+      if (cand.id === snap.id || relatedExams.some((r) => r.id === cand.id)) continue;
+      relatedExams.push(cand);
+      if (relatedExams.length >= 6) break;
+    }
+  }
 
   return apiJson(req, {
     ok: true,
+    isGuestPreview: !(auth && auth.ok),
     exam: {
       id: snap.id,
       slug: String(d.slug || snap.id),
@@ -79,8 +122,11 @@ export async function GET(
       viewCount: Number(d.viewCount || 0),
       downloadCount: Number(d.downloadCount || 0),
     },
-    isUnlocked: unlockSnap.exists,
-    saved: savedSnap.exists ? { id: savedSnap.id, ...savedSnap.data() } : null,
-    folders: foldersSnap.docs.map((f) => ({ id: f.id, ...f.data() })),
+    prevExam: prevItem ? { id: prevItem.id, slug: prevItem.slug, title: prevItem.title } : null,
+    nextExam: nextItem ? { id: nextItem.id, slug: nextItem.slug, title: nextItem.title } : null,
+    relatedExams,
+    isUnlocked,
+    saved,
+    folders,
   });
 }

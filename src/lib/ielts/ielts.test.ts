@@ -3,7 +3,7 @@ import { IELTS_DATASET } from "./data";
 import { applySm2 } from "./srs";
 import { computeWordDiff, isErrorFixMatch } from "./diff";
 import { parseChartSpec, renderChartInnerHtml } from "./charts";
-import { createDefaultProgress, recordErrorDrillAttempt } from "./storage";
+import { createDefaultProgress, mergeIeltsProgress, recordDictationScore, recordErrorDrillAttempt, recordWritingPractice } from "./storage";
 
 describe("IELTS Studio core engines (ported from XD4T-1ELTS)", () => {
   it("loads complete seed dataset across both 6.5 and 8.0 tracks", () => {
@@ -69,5 +69,28 @@ describe("IELTS Studio core engines (ported from XD4T-1ELTS)", () => {
       const html = renderChartInnerHtml(spec!);
       expect(html.length).toBeGreaterThan(50);
     }
+  });
+
+  it("merges local and cloud IELTS progress without losing higher scores or latest essays", () => {
+    let local = createDefaultProgress("6.5");
+    local = recordDictationScore(local, "dict-1", 75);
+    local = recordWritingPractice(local, "w-1", "Local draft", 120, 6.5);
+
+    let remote = createDefaultProgress("8.0");
+    remote = recordDictationScore(remote, "dict-1", 92);
+    remote = recordDictationScore(remote, "dict-2", 88);
+    remote.writingHistory["w-1"] = {
+      promptId: "w-1",
+      essay: "Newer remote essay",
+      wordCount: 265,
+      updatedAtMs: local.writingHistory["w-1"].updatedAtMs + 5000,
+      overallBand: 7.5,
+    };
+
+    const merged = mergeIeltsProgress(local, remote);
+    expect(merged.dictationBestPct["dict-1"]).toBe(92);
+    expect(merged.dictationBestPct["dict-2"]).toBe(88);
+    expect(merged.writingHistory["w-1"].overallBand).toBe(7.5);
+    expect(merged.writingHistory["w-1"].essay).toBe("Newer remote essay");
   });
 });

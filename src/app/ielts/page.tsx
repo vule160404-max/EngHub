@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenCheck,
+  CheckCircle2,
+  ExternalLink,
   Headphones,
   KeyRound,
   Layers,
@@ -27,6 +29,7 @@ import {
   createDefaultProgress,
   loadIeltsProgress,
   loadLocalGeminiKey,
+  mergeIeltsProgress,
   recordDictationScore,
   recordErrorDrillAttempt,
   recordVocabReview,
@@ -39,18 +42,20 @@ import type { IeltsProgressState, IeltsTrack } from "@/lib/ielts/types";
 type StudioTab = "writing" | "vocab" | "errors" | "dictation";
 
 export default function IeltsStudioPage() {
-  const { profile } = useAuth();
+  const { profile, authFetch } = useAuth();
   const { showToast } = useToast();
   const uid = profile?.uid || "guest";
 
   const [tab, setTab] = useState<StudioTab>("writing");
   const [progress, setProgress] = useState<IeltsProgressState>(() => createDefaultProgress("6.5"));
   const [hydrated, setHydrated] = useState<boolean>(false);
+  const [cloudSynced, setCloudSynced] = useState<boolean>(false);
   const [geminiKey, setGeminiKey] = useState<string>("");
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [paraphraseOpen, setParaphraseOpen] = useState<boolean>(false);
   const [keyDraft, setKeyDraft] = useState<string>("");
   const [tipDismissed, setTipDismissed] = useState<boolean>(true);
+  const syncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     initTtsVoices();
@@ -67,15 +72,73 @@ export default function IeltsStudioPage() {
     setHydrated(true);
   }, [uid]);
 
+  // Fetch & merge cloud progress when user is logged in
+  useEffect(() => {
+    if (!profile) {
+      setCloudSynced(false);
+      return;
+    }
+    let cancelled = false;
+    async function syncFromCloud() {
+      try {
+        const res = await authFetch("/api/ielts/progress");
+        const data = await res.json();
+        if (cancelled || !res.ok || !data.ok) return;
+        const localNow = loadIeltsProgress(profile!.uid);
+        if (data.progress) {
+          const merged = mergeIeltsProgress(localNow, data.progress);
+          saveIeltsProgress(profile!.uid, merged);
+          setProgress(merged);
+        } else {
+          // First time on cloud: push local progress up
+          await authFetch("/api/ielts/progress", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ progress: localNow }),
+          });
+        }
+        if (!cancelled) setCloudSynced(true);
+      } catch {
+        // fallback gracefully to local progress
+      }
+    }
+    void syncFromCloud();
+    return () => {
+      cancelled = true;
+    };
+  }, [profile, authFetch]);
+
+  const scheduleCloudSave = useCallback(
+    (nextState: IeltsProgressState) => {
+      if (!profile) return;
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+      }
+      syncTimerRef.current = window.setTimeout(() => {
+        void authFetch("/api/ielts/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ progress: nextState }),
+        })
+          .then((res) => {
+            if (res.ok) setCloudSynced(true);
+          })
+          .catch(() => undefined);
+      }, 1200);
+    },
+    [profile, authFetch],
+  );
+
   const updateProgress = useCallback(
     (updater: (prev: IeltsProgressState) => IeltsProgressState) => {
       setProgress((prev) => {
         const next = updater(prev);
         saveIeltsProgress(uid, next);
+        scheduleCloudSave(next);
         return next;
       });
     },
-    [uid],
+    [uid, scheduleCloudSave],
   );
 
   // Alt+1..4 tab switching
@@ -180,7 +243,7 @@ export default function IeltsStudioPage() {
     saveLocalGeminiKey(keyDraft);
     setGeminiKey(keyDraft.trim());
     setSettingsOpen(false);
-    showToast("Đã lưu cài đặt IELTS Studio trên trình duyệt.", "success");
+    showToast("Đã lưu cài đặt chấm điểm AI trên trình duyệt của bạn.", "success");
   }
 
   function dismissTip() {
@@ -207,12 +270,20 @@ export default function IeltsStudioPage() {
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-                Luyện IELTS mỗi ngày
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+                  Luyện IELTS mỗi ngày
+                </h1>
+                {profile && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {cloudSynced ? "Đã đồng bộ tài khoản" : "Đang đồng bộ..."}
+                  </span>
+                )}
+              </div>
               <p className="mt-1.5 text-base text-slate-600">
-                Chọn một bài luyện bên dưới. Tiến độ tự lưu trên máy của bạn.
-                {dailyTotalActions > 0 ? ` Hôm nay bạn đã luyện ${dailyTotalActions} lượt.` : ""}
+                Chọn một kỹ năng bên dưới. Tiến độ học của bạn được tự động đồng bộ giữa máy tính và điện thoại.
+                {dailyTotalActions > 0 ? ` Hôm nay bạn đã hoàn thành ${dailyTotalActions} lượt luyện.` : ""}
               </p>
             </div>
 
@@ -249,10 +320,10 @@ export default function IeltsStudioPage() {
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
-                { id: "writing", label: "Viết bài", desc: "Làm đề Writing, AI chấm điểm cho bạn", count: trackWriting.length, unit: "đề", icon: PenTool, keyHint: "Alt+1" },
-                { id: "vocab", label: "Từ vựng", desc: "Học thẻ từ, tự nhắc ôn đúng lúc", count: trackVocab.length, unit: "thẻ", icon: Layers, keyHint: "Alt+2" },
-                { id: "errors", label: "Sửa lỗi sai", desc: "Luyện các lỗi ngữ pháp hay gặp", count: trackDrills.length, unit: "bài", icon: ShieldAlert, keyHint: "Alt+3" },
-                { id: "dictation", label: "Nghe chép", desc: "Nghe một câu rồi gõ lại cho đúng", count: trackDictations.length, unit: "câu", icon: Headphones, keyHint: "Alt+4" },
+                { id: "writing", label: "Viết bài", desc: "Làm đề Writing, AI chấm điểm 4 tiêu chí", count: trackWriting.length, unit: "đề", icon: PenTool, keyHint: "Alt+1" },
+                { id: "vocab", label: "Từ vựng", desc: "Học thẻ từ, tự nhắc ôn đúng lúc (SM-2)", count: trackVocab.length, unit: "thẻ", icon: Layers, keyHint: "Alt+2" },
+                { id: "errors", label: "Sửa lỗi sai", desc: "Luyện các lỗi ngữ pháp hay mất điểm", count: trackDrills.length, unit: "bài", icon: ShieldAlert, keyHint: "Alt+3" },
+                { id: "dictation", label: "Nghe chép", desc: "Nghe một câu rồi gõ lại chính xác", count: trackDictations.length, unit: "câu", icon: Headphones, keyHint: "Alt+4" },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -308,7 +379,7 @@ export default function IeltsStudioPage() {
               }`}
             >
               <Settings2 className="h-4 w-4" />
-              {geminiKey ? "Đã gắn khóa AI chấm bài" : "Cài đặt & khóa AI chấm bài"}
+              {geminiKey ? "Đã bật chấm điểm AI tự động" : "Cài đặt giọng đọc & chấm điểm AI"}
             </button>
           </div>
         </div>
@@ -393,7 +464,7 @@ export default function IeltsStudioPage() {
           >
             XD4T-1ELTS
           </a>{" "}
-          (MIT License, Copyright © 2026 XD4T). Toàn bộ tiến độ học lưu cục bộ trên trình duyệt của bạn.
+          (MIT License, Copyright © 2026 XD4T). Tiến độ học được đồng bộ an toàn theo tài khoản của bạn.
         </p>
       </main>
 
@@ -447,7 +518,7 @@ export default function IeltsStudioPage() {
         </div>
       )}
 
-      {/* Settings & BYOK Gemini Key Modal */}
+      {/* Student-Friendly AI Grading & Accent Settings Modal */}
       {settingsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
@@ -460,7 +531,7 @@ export default function IeltsStudioPage() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-base font-extrabold text-slate-900">
                 <KeyRound className="h-4 w-4 text-blue-600" />
-                Cài đặt IELTS Studio
+                Cài đặt chấm điểm AI &amp; giọng đọc
               </h2>
               <button
                 type="button"
@@ -472,26 +543,49 @@ export default function IeltsStudioPage() {
             </div>
 
             <form onSubmit={handleSaveSettings} className="mt-4 space-y-4">
+              <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs leading-relaxed text-slate-700">
+                <div className="font-bold text-blue-900">
+                  2 cách chấm điểm bài viết IELTS Writing hoàn toàn miễn phí:
+                </div>
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                  <li>
+                    <strong>Cách nhanh nhất (không cần mã):</strong> Bấm nút{" "}
+                    <strong>Copy câu lệnh chấm miễn phí</strong> dưới khung soạn bài rồi dán vào ChatGPT hoặc Gemini.
+                  </li>
+                  <li>
+                    <strong>Chấm tự động ngay trên web:</strong> Lấy mã Gemini miễn phí của Google tại{" "}
+                    <a
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-0.5 font-bold text-blue-700 underline"
+                    >
+                      Google AI Studio <ExternalLink className="h-3 w-3" />
+                    </a>{" "}
+                    rồi dán vào ô bên dưới.
+                  </li>
+                </ol>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700">
-                  Gemini API Key (BYOK · Miễn phí từ Google AI Studio)
+                  Mã Google Gemini miễn phí (tùy chọn)
                 </label>
                 <input
                   type="password"
                   value={keyDraft}
                   onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="AIzaSy..."
+                  placeholder="Dán mã bắt đầu bằng AIzaSy..."
                   className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-mono text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 />
                 <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                  Key chỉ lưu trực tiếp trong trình duyệt của bạn (`localStorage`), không gửi lên máy chủ EngHub. Không cần key bạn vẫn dùng được nút{" "}
-                  <strong>Copy Prompt (Miễn phí)</strong>.
+                  Mã này chỉ lưu riêng trên trình duyệt máy bạn, không gửi về máy chủ EngHub.
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700">
-                  Giọng đọc luyện nghe &amp; Flashcard
+                  Giọng đọc luyện nghe &amp; thẻ từ vựng
                 </label>
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
                   {(

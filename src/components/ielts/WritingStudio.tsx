@@ -361,7 +361,7 @@ export function WritingStudio({
                 className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-60"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                {grading ? "Đang chấm bằng Gemini..." : "Chấm AI (Gemini BYOK)"}
+                {grading ? "Đang chấm điểm bằng AI..." : "Chấm điểm AI tự động"}
               </button>
 
               <button
@@ -374,7 +374,7 @@ export function WritingStudio({
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
-                {copiedPrompt ? "Đã copy Prompt!" : "Copy Prompt (Miễn phí)"}
+                {copiedPrompt ? "Đã sao chép câu lệnh!" : "Copy câu lệnh chấm miễn phí"}
               </button>
 
               <button
@@ -391,10 +391,10 @@ export function WritingStudio({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                Gắn Gemini API Key miễn phí
+                Hướng dẫn bật chấm AI tự động (miễn phí)
               </button>
             )}
           </div>

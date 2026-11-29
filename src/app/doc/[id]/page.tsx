@@ -5,8 +5,16 @@ import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ExamCard } from "@/components/ExamCard";
 import { ReadableExamItem, StitchedDocReader } from "@/components/StitchedDocReader";
 import { useToast } from "@/components/ToastProvider";
+import type { PublicExamItem } from "@/lib/catalog";
+
+interface NavExamLink {
+  id: string;
+  slug: string;
+  title: string;
+}
 
 export default function DocumentPage() {
   const params = useParams<{ id: string }>();
@@ -16,12 +24,16 @@ export default function DocumentPage() {
     loading: authLoading,
     profile,
     entitlements,
+    savedIds,
     authFetch,
     setSavedLocal,
   } = useAuth();
   const { showToast } = useToast();
 
   const [exam, setExam] = useState<ReadableExamItem | null>(null);
+  const [prevExam, setPrevExam] = useState<NavExamLink | null>(null);
+  const [nextExam, setNextExam] = useState<NavExamLink | null>(null);
+  const [relatedExams, setRelatedExams] = useState<PublicExamItem[]>([]);
   const [folders, setFolders] = useState<Array<{ id: string; name: string }>>([]);
   const [savedFolderId, setSavedFolderId] = useState<string>("");
   const [note, setNote] = useState<string>("");
@@ -29,14 +41,8 @@ export default function DocumentPage() {
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!authLoading && !profile) {
-      router.replace("/login");
-    }
-  }, [authLoading, profile, router]);
-
   const loadMetadata = useCallback(async () => {
-    if (!profile || !idOrSlug) return;
+    if (authLoading || !idOrSlug) return;
     setErrorMsg(null);
     const res = await authFetch(`/api/exams/${encodeURIComponent(idOrSlug)}`);
     const data = await res.json();
@@ -45,6 +51,9 @@ export default function DocumentPage() {
       return;
     }
     setExam(data.exam);
+    setPrevExam(data.prevExam || null);
+    setNextExam(data.nextExam || null);
+    setRelatedExams(Array.isArray(data.relatedExams) ? data.relatedExams : []);
     setFolders(data.folders || []);
     if (data.saved) {
       setIsSaved(true);
@@ -66,14 +75,18 @@ export default function DocumentPage() {
     } catch {
       // ignore storage errors
     }
-  }, [profile, idOrSlug, authFetch]);
+  }, [authLoading, idOrSlug, authFetch]);
 
   useEffect(() => {
-    loadMetadata();
+    void loadMetadata();
   }, [loadMetadata]);
 
   async function handleSaveLibrary(toggleIfAlreadySaved = false) {
     if (!exam) return;
+    if (!profile) {
+      showToast("Hãy đăng nhập Google để lưu đề vào Thư viện của bạn.", "info");
+      return;
+    }
     if (toggleIfAlreadySaved && isSaved) {
       const del = await authFetch(`/api/library?type=saved&id=${encodeURIComponent(exam.id)}`, {
         method: "DELETE",
@@ -114,40 +127,98 @@ export default function DocumentPage() {
     showToast("Đã lưu tài liệu vào Thư viện của bạn.", "success");
   }
 
-  if (authLoading || !profile) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
-        Đang tải tài liệu...
-      </div>
-    );
+  async function handleQuickSaveRelated(targetExam: PublicExamItem) {
+    if (!profile) {
+      showToast("Hãy đăng nhập Google để lưu đề vào Thư viện.", "info");
+      return;
+    }
+    if (savedIds.has(targetExam.id)) {
+      const res = await authFetch(
+        `/api/library?type=saved&id=${encodeURIComponent(targetExam.id)}`,
+        { method: "DELETE" },
+      );
+      if (res.ok) {
+        setSavedLocal(targetExam.id, false);
+        showToast("Đã bỏ lưu đề khỏi Thư viện.", "info");
+      }
+      return;
+    }
+    const res = await authFetch("/api/library", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "save_exam",
+        examId: targetExam.id,
+        titleSnapshot: targetExam.title,
+      }),
+    });
+    if (res.ok) {
+      setSavedLocal(targetExam.id, true);
+      showToast("Đã lưu đề vào Thư viện của bạn.", "success");
+    }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
+    <div className="flex min-h-screen flex-col bg-slate-50">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
         {exam ? (
-          <StitchedDocReader
-            exam={exam}
-            isSaved={isSaved}
-            onToggleSave={() => handleSaveLibrary(true)}
-            backHref="/"
-            folders={folders}
-            savedFolderId={savedFolderId}
-            onSavedFolderChange={setSavedFolderId}
-            note={note}
-            onNoteChange={setNote}
-            progressStatus={progressStatus}
-            onProgressChange={setProgressStatus}
-            onSaveDetails={() => handleSaveLibrary(false)}
-          />
+          <>
+            <StitchedDocReader
+              exam={exam}
+              isSaved={isSaved}
+              onToggleSave={() => handleSaveLibrary(true)}
+              backHref="/"
+              onPrevExam={prevExam ? () => router.push(`/doc/${prevExam.slug}`) : null}
+              onNextExam={nextExam ? () => router.push(`/doc/${nextExam.slug}`) : null}
+              prevExamTitle={prevExam?.title ?? null}
+              nextExamTitle={nextExam?.title ?? null}
+              folders={folders}
+              savedFolderId={savedFolderId}
+              onSavedFolderChange={setSavedFolderId}
+              note={note}
+              onNoteChange={setNote}
+              progressStatus={progressStatus}
+              onProgressChange={setProgressStatus}
+              onSaveDetails={() => handleSaveLibrary(false)}
+            />
+
+            {relatedExams.length > 0 && (
+              <section className="mt-10">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-950">
+                      Đề thi liên quan để luyện tiếp
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Cùng tỉnh thành hoặc cùng cấp độ với đề bạn vừa xem
+                    </p>
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {relatedExams.map((rel, idx) => (
+                    <ExamCard
+                      key={rel.id}
+                      exam={rel}
+                      isSaved={savedIds.has(rel.id)}
+                      onToggleSave={handleQuickSaveRelated}
+                      staggerIndex={idx}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         ) : errorMsg ? (
-          <div className="rounded-xl border border-red-200 bg-white p-8 text-center text-sm text-red-700">
+          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center text-sm text-red-700">
             {errorMsg}
           </div>
         ) : (
-          <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-white" />
+          <div className="space-y-4">
+            <div className="eh-skeleton h-28 rounded-2xl border border-slate-200" />
+            <div className="eh-skeleton h-[560px] rounded-2xl border border-slate-200" />
+          </div>
         )}
       </main>
 
