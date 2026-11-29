@@ -2,7 +2,12 @@ import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
 import { getEffectivePermissions } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { extractOrderRefCode, parseSePayWebhookPayload } from "@/lib/payments/sepay";
+import { getPaymentGatewayConfig } from "@/lib/payments/config";
+import {
+  extractOrderRefCode,
+  parseSePayWebhookPayload,
+  verifyDestinationAccount,
+} from "@/lib/payments/sepay";
 import { settleBankTransactionInFirestore } from "@/lib/payments/settle";
 import { SUBSCRIPTION_PLANS } from "@/lib/plans";
 
@@ -107,11 +112,10 @@ export async function POST(req: NextRequest) {
 
   // 2) Fallback: scan recent webhook events in case refCode was embedded in raw description
   if (!candidate) {
-    const recentEventsSnap = await db
-      .collection("bank_webhook_events")
-      .orderBy("receivedAtMs", "desc")
-      .limit(20)
-      .get();
+    const [recentEventsSnap, gw] = await Promise.all([
+      db.collection("bank_webhook_events").orderBy("receivedAtMs", "desc").limit(20).get(),
+      getPaymentGatewayConfig(),
+    ]);
 
     for (const evDoc of recentEventsSnap.docs) {
       const evData = evDoc.data();
@@ -124,7 +128,8 @@ export async function POST(req: NextRequest) {
       if (
         parsed.isIncoming &&
         matchedCode === refCode &&
-        parsed.amountVnd >= Number(order.amountVnd)
+        parsed.amountVnd >= Number(order.amountVnd) &&
+        verifyDestinationAccount(parsed.destinationAccount, gw.accountNumber)
       ) {
         parsed.refCode = refCode;
         const txnKey =

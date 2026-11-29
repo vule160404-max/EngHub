@@ -8,36 +8,41 @@ import { FREE_OPEN_ACCESS_MODE } from "@/lib/plans";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6">
+    <footer className="mt-16 border-t border-[#E6E1D8] bg-[#FAF8F5]">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/">
               <BrandLogo size="sm" showTag />
             </Link>
-            <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-500">
-              Thư viện đề thi Tiếng Anh vào 10 các tỉnh, THPT Quốc Gia và đề kiểm tra theo chương trình Global Success lớp 6–12 kèm đáp án chi tiết & Audio luyện nghe.
+            <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#57544E]">
+              Kho lưu trữ đề thi Tiếng Anh vào 10 các tỉnh, THPT Quốc Gia, Global Success lớp 6–12 và phòng luyện IELTS AI kèm đáp án chi tiết &amp; Audio luyện nghe.
             </p>
           </div>
 
           <div className="md:col-span-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Điều hướng
+            <h4 className="eh-mono text-[11px] font-semibold uppercase tracking-wider text-[#858178]">
+              Không gian học
             </h4>
-            <ul className="mt-3 space-y-2 text-xs text-slate-600">
+            <ul className="mt-3 space-y-2 text-xs text-[#57544E]">
               <li>
-                <Link href="/" className="hover:text-blue-600 transition-colors">
+                <Link href="/" className="hover:text-[#141413] transition-colors">
                   Kho đề thi
                 </Link>
               </li>
               <li>
-                <Link href="/library" className="hover:text-blue-600 transition-colors">
+                <Link href="/ielts" className="hover:text-[#141413] transition-colors">
+                  Phòng luyện IELTS AI
+                </Link>
+              </li>
+              <li>
+                <Link href="/library" className="hover:text-[#141413] transition-colors">
                   Thư viện của tôi
                 </Link>
               </li>
               {!FREE_OPEN_ACCESS_MODE && (
                 <li>
-                  <Link href="/pricing" className="hover:text-blue-600 transition-colors">
+                  <Link href="/pricing" className="hover:text-[#141413] transition-colors">
                     Bảng giá nâng cấp
                   </Link>
                 </li>
@@ -46,51 +51,47 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Hỗ trợ & Bảo mật
+            <h4 className="eh-mono text-[11px] font-semibold uppercase tracking-wider text-[#858178]">
+              Hỗ trợ &amp; Đối soát
             </h4>
-            <ul className="mt-3 space-y-2 text-xs text-slate-600">
+            <ul className="mt-3 space-y-2 text-xs text-[#57544E]">
               <li className="flex items-center gap-2">
-                <MessageCircle className="h-3.5 w-3.5 text-[#0068FF]" />
+                <MessageCircle className="h-3.5 w-3.5 text-[#C6613F]" />
                 <a
                   href="https://zalo.me/0916045202"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0068FF] hover:underline"
+                  className="font-semibold text-[#141413] hover:underline"
                 >
-                  Zalo hỗ trợ nhanh: 0916 045 202
+                  Zalo hỗ trợ: 0916 045 202
                 </a>
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-blue-600" />
-                <span>Email hỗ trợ &amp; bản quyền: vule160404@gmail.com</span>
+                <Mail className="h-3.5 w-3.5 text-[#57544E]" />
+                <span>vule160404@gmail.com</span>
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>
-                  {FREE_OPEN_ACCESS_MODE
-                    ? "Mở miễn phí toàn bộ tính năng · Đăng nhập an toàn qua Google"
-                    : "Chuyển khoản mã QR tự động 24/7 · Đăng nhập an toàn qua Google"}
-                </span>
+                <ShieldCheck className="h-3.5 w-3.5 text-[#23633D]" />
+                <span>Kích hoạt VietQR tự động 24/7 · Xác thực Google</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 text-[11px] text-slate-500">
-          <span>© {new Date().getFullYear()} EngHub. Tổng hợp &amp; lưu trữ tài liệu ôn thi Tiếng Anh.</span>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1D8] pt-5 text-[11px] text-[#858178]">
+          <span>© {new Date().getFullYear()} EngHub.</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <Link href="/legal?tab=terms" className="hover:text-blue-600 transition-colors">
-              Điều khoản sử dụng
+            <Link href="/legal?tab=terms" className="hover:text-[#141413] transition-colors">
+              Điều khoản
             </Link>
-            <Link href="/legal?tab=privacy" className="hover:text-blue-600 transition-colors">
-              Chính sách bảo mật
+            <Link href="/legal?tab=privacy" className="hover:text-[#141413] transition-colors">
+              Bảo mật
             </Link>
-            <Link href="/legal?tab=refund" className="hover:text-blue-600 transition-colors">
+            <Link href="/legal?tab=refund" className="hover:text-[#141413] transition-colors">
               Thanh toán &amp; Hoàn tiền
             </Link>
-            <Link href="/legal?tab=copyright" className="hover:text-blue-600 transition-colors">
-              Bản quyền &amp; Nguồn tài liệu
+            <Link href="/legal?tab=copyright" className="hover:text-[#141413] transition-colors">
+              Nguồn tài liệu
             </Link>
           </div>
         </div>

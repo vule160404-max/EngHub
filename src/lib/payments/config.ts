@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { getServerEnv } from "@/lib/env";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { findBank } from "@/lib/payments/vietqr";
@@ -13,22 +14,18 @@ export interface PaymentGatewayConfig {
   payPersonalUrl: string;
 }
 
-const DEFAULT_DEV_WEBHOOK_SECRET = "enghub_pay_personal_secret_2026";
-
 export async function getPaymentGatewayConfig(): Promise<PaymentGatewayConfig> {
   const env = getServerEnv();
   let bankCode = env.sepayQrBank || "CAKE";
   let accountNumber = env.sepayQrAcc || "0916045202";
   let accountName = env.sepayAccountName || "VU LE";
-  let webhookSecret = env.bankWebhookSecret || DEFAULT_DEV_WEBHOOK_SECRET;
+  let webhookSecret = env.bankWebhookSecret || "";
   let payPersonalUrl = "";
 
   if (isFirebaseAdminConfigured()) {
     try {
-      const snap = await getAdminDb()
-        .collection("system_settings")
-        .doc("payment_config")
-        .get();
+      const docRef = getAdminDb().collection("system_settings").doc("payment_config");
+      const snap = await docRef.get();
       if (snap.exists) {
         const d = snap.data() || {};
         if (typeof d.bankCode === "string" && d.bankCode.trim()) {
@@ -47,12 +44,32 @@ export async function getPaymentGatewayConfig(): Promise<PaymentGatewayConfig> {
           payPersonalUrl = d.payPersonalUrl.trim();
         }
       }
+
+      // Security Hardening: Never fall back to a static predictable secret in source code.
+      // Auto-generate and persist a 256-bit cryptographically random secret on first boot.
+      if (!webhookSecret) {
+        webhookSecret = `eh_pp_${crypto.randomBytes(24).toString("hex")}`;
+        await docRef.set(
+          {
+            bankCode,
+            accountNumber,
+            accountName,
+            webhookSecret,
+            updatedAtMs: Date.now(),
+          },
+          { merge: true },
+        );
+      }
     } catch {
-      // Fallback to env defaults
+      if (!webhookSecret) {
+        webhookSecret = `eh_pp_${crypto.randomBytes(24).toString("hex")}`;
+      }
     }
+  } else if (!webhookSecret) {
+    webhookSecret = `eh_pp_${crypto.randomBytes(24).toString("hex")}`;
   }
 
-  const bank = findBank(bankCode) || findBank("MB")!;
+  const bank = findBank(bankCode) || findBank("CAKE")!;
   return {
     bankCode: bank.code,
     bankShortName: bank.shortName,

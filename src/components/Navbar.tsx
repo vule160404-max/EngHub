@@ -67,10 +67,10 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#E6E1D8] bg-[#FAF8F5]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
-          <Link href="/" className="eh-press shrink-0 rounded-xl">
+          <Link href="/" className="eh-press shrink-0 rounded-lg">
             <BrandLogo size="md" showTag={false} />
           </Link>
 
@@ -82,10 +82,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-[#141413] text-[#FAF8F5]"
+                      : "text-[#57544E] hover:bg-[#EFECE6] hover:text-[#141413]"
                   }`}
                 >
                   {item.label}
@@ -99,21 +99,21 @@ export function Navbar() {
           {!FREE_OPEN_ACCESS_MODE && entitlements && (
             <Link
               href="/pricing"
-              className={`eh-press hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold sm:inline-flex ${
+              className={`eh-press hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium sm:inline-flex ${
                 entitlements.isPaidActive
-                  ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  ? "border-[#D9C8A9] bg-[#F5EFE2] text-[#5C4722] hover:bg-[#EFE6D4]"
                   : isLowFreeQuota
-                    ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                    : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                    ? "border-[#E5C1B5] bg-[#FDF2EE] text-[#9E3F20] hover:bg-[#F9E5DE]"
+                    : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#C6613F]"
               }`}
             >
-              <Crown className="h-3.5 w-3.5" />
+              <Crown className="h-3.5 w-3.5 text-[#C6613F]" />
               <span>
                 {entitlements.isPaidActive
                   ? `${plan?.name}${daysLeft ? ` · ${daysLeft} ngày` : ""}`
                   : `Miễn phí · Còn ${entitlements.freeDownloadsRemaining}/10 lượt`}
               </span>
-              {!entitlements.isPaidActive && <ArrowRight className="h-3 w-3 opacity-75" />}
+              {!entitlements.isPaidActive && <ArrowRight className="h-3 w-3 opacity-70" />}
             </Link>
           )}
 
@@ -124,7 +124,7 @@ export function Navbar() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="eh-press flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2.5 hover:border-slate-300 hover:bg-slate-50"
+                className="eh-press flex items-center gap-2 rounded-full border border-[#E6E1D8] bg-white p-1 pr-2.5 hover:border-[#D4CEC3]"
               >
                 {profile.photoURL && !avatarFailed ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -133,18 +133,18 @@ export function Navbar() {
                     alt=""
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="h-8 w-8 rounded-full object-cover"
+                    className="h-7 w-7 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#141413] text-xs font-semibold text-[#FAF8F5]">
                     {profile.displayName.slice(0, 1).toUpperCase()}
                   </div>
                 )}
-                <span className="hidden max-w-[120px] truncate text-sm font-semibold text-slate-700 sm:inline">
+                <span className="hidden max-w-[120px] truncate text-xs font-semibold text-[#141413] sm:inline">
                   {profile.displayName}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-slate-400 transition-transform duration-150 ${
+                  className={`h-3.5 w-3.5 text-[#858178] transition-transform duration-150 ${
                     menuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -153,37 +153,37 @@ export function Navbar() {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="eh-pop-in absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                  className="eh-pop-in absolute right-0 mt-2 w-64 origin-top-right rounded-xl border border-[#E6E1D8] bg-white p-1.5 shadow-lg"
                 >
-                  <div className="border-b border-slate-100 px-3 py-2.5">
-                    <p className="truncate text-sm font-bold text-slate-900">{profile.displayName}</p>
-                    <p className="truncate text-xs text-slate-500">{profile.email}</p>
+                  <div className="border-b border-[#EFECE6] px-3 py-2.5">
+                    <p className="truncate text-sm font-semibold text-[#141413]">{profile.displayName}</p>
+                    <p className="eh-mono truncate text-[11px] text-[#858178]">{profile.email}</p>
                   </div>
 
-                  <div className="py-1 text-sm font-medium text-slate-700">
+                  <div className="py-1 text-sm font-medium text-[#57544E]">
                     <Link
                       href="/library"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-50"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FAF8F5] hover:text-[#141413]"
                     >
-                      <FolderHeart className="h-4 w-4 text-blue-600" />
+                      <FolderHeart className="h-4 w-4 text-[#C6613F]" />
                       Thư viện của tôi
                     </Link>
                     <Link
                       href="/ielts"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-50"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FAF8F5] hover:text-[#141413]"
                     >
-                      <GraduationCap className="h-4 w-4 text-violet-600" />
+                      <GraduationCap className="h-4 w-4 text-[#141413]" />
                       Luyện IELTS
                     </Link>
                     {!FREE_OPEN_ACCESS_MODE && (
                       <Link
                         href="/pricing"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-50"
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FAF8F5] hover:text-[#141413]"
                       >
-                        <Crown className="h-4 w-4 text-amber-600" />
+                        <Crown className="h-4 w-4 text-[#C6613F]" />
                         Quản lý gói cước
                       </Link>
                     )}
@@ -191,22 +191,22 @@ export function Navbar() {
                       <Link
                         href="/admin"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-50"
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FAF8F5] hover:text-[#141413]"
                       >
-                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                        <ShieldCheck className="h-4 w-4 text-emerald-700" />
                         Trang quản trị
                       </Link>
                     )}
                   </div>
 
-                  <div className="border-t border-slate-100 pt-1">
+                  <div className="border-t border-[#EFECE6] pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         logout();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#9E3F20] hover:bg-[#FDF2EE]"
                     >
                       <LogOut className="h-4 w-4" />
                       Đăng xuất
@@ -218,7 +218,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+              className="eh-press inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3.5 py-2 text-xs font-semibold text-[#FAF8F5] hover:bg-[#2C2B28]"
             >
               <UserCircle2 className="h-4 w-4" />
               Đăng nhập
@@ -227,9 +227,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Phone: the same links in a compact wrap row so no link is clipped on 390px */}
+      {/* Phone: compact wrap row */}
       <nav
-        className="flex flex-wrap items-center gap-1 border-t border-slate-100 px-3 py-1.5 md:hidden"
+        className="flex flex-wrap items-center gap-1 border-t border-[#EFECE6] px-3 py-1.5 md:hidden"
         aria-label="Menu chính (điện thoại)"
       >
         {links.map((item) => {
@@ -239,8 +239,8 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                active ? "bg-blue-50 text-blue-700" : "text-slate-600"
+              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                active ? "bg-[#141413] text-[#FAF8F5]" : "text-[#57544E]"
               }`}
             >
               {item.label}

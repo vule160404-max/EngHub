@@ -1,37 +1,100 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #ffffff;
-  --bg-subtle: #f8fafc;
-  --border-subtle: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --brand-navy: #0d3166;
-  --brand-gold: #bca061;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --m-bg: #ffffff;
-  --m-fg: #0f172a;
+  /* Warm Editorial Minimalist Palette (inspired by Claude Code / Anthropic workspace) */
+  --bg-page: #FFFFFF;
+  --bg-subtle: #FAF8F5;
+  --bg-well: #F3F0EA;
+  --border-subtle: #E6E1D8;
+  --border-strong: #D4CEC3;
+  --text-primary: #141413;
+  --text-secondary: #5C5A54;
+  --text-muted: #8C887F;
+  --brand-ink: #141413;
+  --brand-clay: #C6613F;
+  --brand-clay-hover: #AE5233;
+  --brand-navy: #141413;
+  --brand-gold: #C6613F;
+  --accent: #141413;
+  --accent-hover: #2C2B28;
+  --m-bg: #FFFFFF;
+  --m-fg: #141413;
 
   /* Emil Kowalski / UI Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --dur-press: 140ms;
-  --dur-ui: 200ms;
-  --dur-panel: 260ms;
+  --dur-press: 130ms;
+  --dur-ui: 180ms;
+  --dur-panel: 240ms;
 }
 
 body {
   background-color: var(--bg-subtle);
   color: var(--text-primary);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: -0.011em;
 }
 
-/* Smooth scrollbars */
+.eh-serif {
+  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+}
+
+.eh-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Harmonious Remapping of Legacy Cool Slate/Blue Utilities into Warm Minimalist Paper Palette */
+.bg-\[\#f8fafc\],
+.bg-\[\#f7f8fa\],
+.bg-slate-50 {
+  background-color: #FAF8F5 !important;
+}
+
+.bg-slate-100 {
+  background-color: #F2EFE9 !important;
+}
+
+.border-slate-100 {
+  border-color: #EFECE6 !important;
+}
+
+.border-slate-200,
+.border-slate-200\/90,
+.border-slate-200\/80,
+.border-gray-200 {
+  border-color: #E6E1D8 !important;
+}
+
+.border-slate-300 {
+  border-color: #D4CEC3 !important;
+}
+
+.text-slate-950,
+.text-slate-900,
+.text-gray-900 {
+  color: #141413 !important;
+}
+
+.text-slate-700,
+.text-slate-600,
+.text-gray-700,
+.text-gray-600 {
+  color: #57544E !important;
+}
+
+.text-slate-500,
+.text-slate-400,
+.text-gray-500 {
+  color: #858178 !important;
+}
+
+/* Smooth minimalist scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -39,30 +102,30 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #D5CFC4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #B5AEA0;
 }
 
 /* Purposeful GPU-composited motion primitives (transform + opacity only) */
 @keyframes eh-enter-up {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @keyframes eh-pop-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.975);
   }
   to {
     opacity: 1;
@@ -84,25 +147,34 @@ body {
 }
 
 .eh-pop-in {
-  animation: eh-pop-in 180ms var(--ease-out) both;
+  animation: eh-pop-in 170ms var(--ease-out) both;
 }
 
 .eh-press {
-  transition: transform var(--dur-press) var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 180ms ease;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 160ms ease;
 }
 
 .eh-press:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .eh-card {
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms ease;
+  transition:
+    transform 170ms var(--ease-out),
+    box-shadow 170ms var(--ease-out),
+    border-color 170ms ease,
+    background-color 170ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .eh-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 22px -12px rgba(20, 20, 19, 0.11);
   }
 }
 
@@ -120,13 +192,15 @@ body {
 }
 
 .eh-skeleton {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, #F2EFE9 25%, #E6E1D8 50%, #F2EFE9 75%);
   background-size: 200% 100%;
   animation: eh-shimmer 1.4s linear infinite;
 }
 
 .eh-paper-sheet {
-  box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.05);
+  box-shadow:
+    0 12px 32px -16px rgba(20, 20, 19, 0.16),
+    0 1px 2px rgba(20, 20, 19, 0.05);
 }
 
 /* Cambridge IELTS Task 1 SVG Chart styling */
@@ -138,7 +212,7 @@ body {
 .ielts-chart-box .chart-sub-title {
   font-size: 12px;
   font-weight: 700;
-  color: #1e293b;
+  color: #141413;
   margin-bottom: 8px;
 }
 .ielts-chart-box .chart-legend {
@@ -148,7 +222,7 @@ body {
   margin-top: 8px;
   font-size: 11px;
   font-weight: 600;
-  color: #475569;
+  color: #57544E;
 }
 .ielts-chart-box .chart-legend-item {
   display: inline-flex;
@@ -187,7 +261,7 @@ body {
 .ielts-chart-box .pie-panel-label {
   font-size: 11.5px;
   font-weight: 700;
-  color: #334155;
+  color: #141413;
 }
 .ielts-chart-box .map-panels-row {
   display: grid;
@@ -220,10 +294,9 @@ body {
   flex: 1 1 135px;
   min-width: 125px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid #E6E1D8;
+  border-radius: 10px;
   padding: 10px 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .ielts-chart-box .process-step-num {
   display: inline-flex;
@@ -232,20 +305,20 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #2563eb;
+  background: #141413;
   color: #ffffff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 4px;
 }
 .ielts-chart-box .process-step-title {
   font-size: 12px;
   font-weight: 700;
-  color: #0f172a;
+  color: #141413;
 }
 .ielts-chart-box .process-step-detail {
   font-size: 11px;
-  color: #475569;
+  color: #57544E;
   margin-top: 2px;
   line-height: 1.35;
 }
@@ -254,8 +327,8 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  font-weight: 800;
-  color: #2563eb;
+  font-weight: 700;
+  color: #C6613F;
   padding: 0 2px;
 }
 .ielts-chart-box .chart-table-wrap {
@@ -271,14 +344,14 @@ body {
 }
 .ielts-chart-box .chart-table th,
 .ielts-chart-box .chart-table td {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #E6E1D8;
   padding: 6px 10px;
   text-align: left;
 }
 .ielts-chart-box .chart-table th {
-  background: #f1f5f9;
+  background: #F2EFE9;
   font-weight: 700;
-  color: #0f172a;
+  color: #141413;
 }
 
 /* Accordion smooth height via grid rows */
@@ -298,7 +371,7 @@ body {
   overflow: hidden;
 }
 
-/* Toast transition (interruptible, no keyframes) */
+/* Toast transition */
 .eh-toast {
   transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
 }

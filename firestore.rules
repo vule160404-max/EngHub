@@ -92,6 +92,16 @@ rules_version = '2';
 //   - createdAtMs: int (> 0, immutable)
 //   - updatedAtMs: int (> 0)
 //
+// Subcollection: users/{userId}/meta
+// Document ID: {docId} (e.g., 'ielts_progress')
+// Access: Read-only by owner (isOwner(userId)); all writes strictly server-side
+//         via Next.js API routes (Firebase Admin SDK).
+//
+// Subcollection: users/{userId}/exam_attempts
+// Document ID: {examId}
+// Access: Read-only by owner (isOwner(userId)); all writes strictly server-side
+//         via Next.js API routes (Firebase Admin SDK).
+//
 // Collection: orders
 // Document ID: {refCode} (e.g., PM + 10 uppercase hex chars)
 // Access: Read-only by order owner (resource.data.uid == request.auth.uid) or admin;
@@ -110,6 +120,11 @@ rules_version = '2';
 //   - paidAtMs: int | null
 //
 // Collections: bank_transactions/{txnKey}, bank_webhook_events/{eventId}, audit_logs/{logId}
+// Access: Strictly denied for all clients (Admin SDK only).
+//
+// Collection: system_settings
+// Document ID: {settingId} (e.g., 'ai_grader' with NVIDIA/Gemini API keys,
+//              'payment_config' with bank account & webhookSecret)
 // Access: Strictly denied for all clients (Admin SDK only).
 //
 // Collection: exam_requests
@@ -223,6 +238,20 @@ service cloud.firestore {
         allow read: if isOwner(userId);
         allow write: if false;
       }
+
+      // User metadata (e.g., ielts_progress): owner read-only; all writes strictly
+      // server-side via Next.js API routes (Admin SDK).
+      match /meta/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      // User exam attempts and AI grading evaluations: owner read-only; all writes
+      // strictly server-side via Next.js API routes (Admin SDK).
+      match /exam_attempts/{examId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
     }
 
     // SePay checkout orders: readable only by the order owner or an admin;
@@ -243,6 +272,12 @@ service cloud.firestore {
     }
 
     match /audit_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Server-only sensitive system configuration (ai_grader NVIDIA/Gemini API keys,
+    // payment_config bank account & webhookSecret): strictly inaccessible to clients.
+    match /system_settings/{settingId} {
       allow read, write: if false;
     }
 

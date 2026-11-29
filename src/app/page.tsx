@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
+  ArrowUpRight,
   BookMarked,
   CheckSquare,
   ChevronLeft,
@@ -39,19 +39,21 @@ interface RecentExam {
 const GOALS = [
   {
     id: "entrance_10",
+    code: "01",
     title: "Thi vào lớp 10",
-    desc: "Đề các tỉnh, thành phố",
+    desc: "Đề các Sở GD&ĐT tỉnh, thành phố",
     icon: GraduationCap,
   },
   {
     id: "university",
-    title: "Thi tốt nghiệp THPT",
-    desc: "Đề thi thử và đề tham khảo",
+    code: "02",
+    title: "Tốt nghiệp THPT",
+    desc: "Đề chính thức & thi thử toàn quốc",
     icon: BookMarked,
   },
 ] as const;
 
-const SEARCH_HINTS = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng"];
+const SEARCH_HINTS = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Chuyên"];
 const PAGE_SIZE = 24;
 
 export default function HomePage() {
@@ -152,14 +154,34 @@ export default function HomePage() {
     } finally {
       setFetching(false);
     }
-  }, [profile, level, provinceCode, teacher, year, officialOnly, hasAnswer, hasAudio, sort, debouncedSearch, page, authFetch]);
+  }, [
+    profile,
+    level,
+    provinceCode,
+    teacher,
+    year,
+    officialOnly,
+    hasAnswer,
+    hasAudio,
+    sort,
+    debouncedSearch,
+    page,
+    authFetch,
+  ]);
 
   useEffect(() => {
     void loadExams();
   }, [loadExams]);
 
   const hasActiveFilters = Boolean(
-    level || provinceCode || teacher || year || officialOnly || hasAnswer || hasAudio || debouncedSearch,
+    level ||
+      provinceCode ||
+      teacher ||
+      year ||
+      officialOnly ||
+      hasAnswer ||
+      hasAudio ||
+      debouncedSearch,
   );
 
   function resetAll() {
@@ -255,14 +277,14 @@ export default function HomePage() {
 
   if (authLoading || !profile) {
     return (
-      <div className="flex min-h-screen flex-col bg-slate-50">
-        <div className="h-14 border-b border-slate-200 bg-white" />
+      <div className="flex min-h-screen flex-col bg-[#FAF8F5]">
+        <div className="h-14 border-b border-[#E6E1D8] bg-[#FAF8F5]" />
         <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8 sm:px-6">
-          <div className="eh-skeleton h-24 rounded-2xl" />
+          <div className="eh-skeleton h-24 rounded-xl" />
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="eh-skeleton h-28 rounded-2xl" />
-            <div className="eh-skeleton h-28 rounded-2xl" />
-            <div className="eh-skeleton h-28 rounded-2xl" />
+            <div className="eh-skeleton h-28 rounded-xl" />
+            <div className="eh-skeleton h-28 rounded-xl" />
+            <div className="eh-skeleton h-28 rounded-xl" />
           </div>
         </div>
       </div>
@@ -271,27 +293,27 @@ export default function HomePage() {
 
   const givenName = profile.displayName.trim().split(/\s+/).slice(-1)[0] || "bạn";
   const selectClass =
-    "h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
+    "h-10 rounded-lg border border-[#E6E1D8] bg-white px-3 text-xs font-medium text-[#141413] focus:border-[#141413] focus:outline-none";
   const chipClass = (on: boolean) =>
-    `eh-press inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
+    `eh-press inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold ${
       on
-        ? "border-blue-600 bg-blue-600 text-white"
-        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+        ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
+        : "border-[#E6E1D8] bg-white text-[#57544E] hover:border-[#C7C0B3] hover:text-[#141413]"
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5]">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-8 sm:px-6">
-        {/* 1. Welcome + search */}
-        <section>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-            Xin chào {givenName}, hôm nay bạn muốn ôn gì?
-          </h1>
-          <p className="mt-1.5 text-base text-slate-600">
-            Chọn mục tiêu bên dưới, hoặc gõ tên tỉnh/thành để tìm đề nhanh.
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-9 sm:px-6">
+        {/* 1. Editorial Minimalist Greeting + Command Search */}
+        <section className="max-w-2xl">
+          <p className="eh-mono text-[11px] font-medium uppercase tracking-widest text-[#858178]">
+            Không gian ôn luyện · EngHub Archive
           </p>
+          <h1 className="eh-serif mt-1.5 text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+            Xin chào {givenName}, hôm nay bạn muốn luyện đề nào?
+          </h1>
 
           <form
             onSubmit={(e) => {
@@ -299,29 +321,29 @@ export default function HomePage() {
               setDebouncedSearch(searchQuery.trim());
               setPage(1);
             }}
-            className="mt-5 flex max-w-2xl gap-2"
+            className="mt-5 flex gap-2"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#858178]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ví dụ: Hà Nội, Hồ Chí Minh, Vũ Mai Phương…"
+                placeholder="Tìm tỉnh/thành, trường chuyên, thầy cô (VD: Hà Nội, Vũ Mai Phương)…"
                 aria-label="Tìm đề thi"
-                className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100"
+                className="h-11 w-full rounded-lg border border-[#D4CEC3] bg-white pl-10 pr-4 text-sm text-[#141413] placeholder:text-[#858178] focus:border-[#141413] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="eh-press h-12 shrink-0 rounded-xl bg-blue-600 px-6 text-base font-bold text-white hover:bg-blue-700"
+              className="eh-press h-11 shrink-0 rounded-lg bg-[#141413] px-5 text-sm font-semibold text-[#FAF8F5] hover:bg-[#2C2B28]"
             >
               Tìm đề
             </button>
           </form>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-slate-500">Gợi ý:</span>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="eh-mono text-[11px] text-[#858178]">Gợi ý nhanh:</span>
             {SEARCH_HINTS.map((hint) => (
               <button
                 key={hint}
@@ -331,7 +353,7 @@ export default function HomePage() {
                   setDebouncedSearch(hint);
                   setPage(1);
                 }}
-                className="eh-press rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-medium text-slate-700 hover:border-blue-300 hover:text-blue-700"
+                className="eh-press rounded-md border border-[#E6E1D8] bg-white px-2.5 py-1 text-xs font-medium text-[#57544E] hover:border-[#141413] hover:text-[#141413]"
               >
                 {hint}
               </button>
@@ -339,12 +361,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 2. Goal cards */}
+        {/* 2. Minimalist Track Switcher */}
         <section className="mt-8" aria-labelledby="goal-heading">
-          <h2 id="goal-heading" className="text-sm font-bold uppercase tracking-wider text-slate-500">
-            Bạn đang ôn thi gì?
-          </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             {GOALS.map((goal) => {
               const Icon = goal.icon;
               const active = level === goal.id;
@@ -359,60 +378,73 @@ export default function HomePage() {
                     setProvinceCode("");
                     setPage(1);
                   }}
-                  className={`eh-press eh-card flex items-center gap-4 rounded-2xl border-2 p-5 text-left ${
+                  className={`eh-press eh-card flex items-start justify-between rounded-xl border p-4 text-left ${
                     active
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-transparent bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:border-slate-200"
+                      ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
+                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#C7C0B3]"
                   }`}
                 >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                      active ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"
-                    }`}
-                  >
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-lg font-extrabold text-slate-950">{goal.title}</span>
-                    <span className="block text-sm text-slate-600">
+                  <div>
+                    <span
+                      className={`eh-mono text-[11px] ${
+                        active ? "text-[#D4CEC3]" : "text-[#858178]"
+                      }`}
+                    >
+                      /{goal.code}
+                    </span>
+                    <span className="mt-1 block text-base font-semibold">
+                      {goal.title}
+                    </span>
+                    <span
+                      className={`mt-0.5 block text-xs ${
+                        active ? "text-[#E6E1D8]" : "text-[#57544E]"
+                      }`}
+                    >
                       {goal.desc}
                       {typeof count === "number" ? ` · ${count} đề` : ""}
                     </span>
-                  </span>
+                  </div>
+                  <Icon
+                    className={`h-5 w-5 shrink-0 ${
+                      active ? "text-[#C6613F]" : "text-[#858178]"
+                    }`}
+                  />
                 </button>
               );
             })}
 
             <Link
               href="/ielts"
-              className="eh-press eh-card flex items-center gap-4 rounded-2xl border-2 border-transparent bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:border-violet-200"
+              className="eh-press eh-card group flex items-start justify-between rounded-xl border border-[#E6E1D8] bg-white p-4 text-left hover:border-[#C6613F]"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                <Sparkles className="h-6 w-6" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-extrabold text-slate-950">Luyện IELTS</span>
-                <span className="block text-sm text-slate-600">Viết, từ vựng, nghe chép</span>
-              </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-violet-500" />
+              <div>
+                <span className="eh-mono text-[11px] text-[#C6613F]">/03 · AI STUDIO</span>
+                <span className="mt-1 block text-base font-semibold text-[#141413] group-hover:text-[#C6613F]">
+                  Phòng luyện IELTS
+                </span>
+                <span className="mt-0.5 block text-xs text-[#57544E]">
+                  Chấm Writing AI, từ vựng SM-2, sửa lỗi, nghe chép
+                </span>
+              </div>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-[#C6613F]" />
             </Link>
           </div>
         </section>
 
         {/* Continue where you left off */}
         {recentExams.length > 0 && (
-          <section className="mt-8">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-slate-500">
-              <Clock className="h-4 w-4" />
-              Tiếp tục xem
+          <section className="mt-7">
+            <h2 className="eh-mono flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#858178]">
+              <Clock className="h-3.5 w-3.5" />
+              Đọc gần đây
             </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-2">
               {recentExams.map((r) => (
                 <Link
                   key={r.id}
                   href={`/doc/${r.slug}`}
                   title={r.title}
-                  className="eh-press max-w-full truncate rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700 sm:max-w-sm"
+                  className="eh-press max-w-full truncate rounded-lg border border-[#E6E1D8] bg-white px-3.5 py-2 text-xs font-medium text-[#141413] hover:border-[#141413] sm:max-w-sm"
                 >
                   {r.title}
                 </Link>
@@ -422,14 +454,14 @@ export default function HomePage() {
         )}
 
         {/* 3. Filters + results */}
-        <section ref={resultsRef} className="mt-10" aria-labelledby="list-heading">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <section ref={resultsRef} className="mt-9" aria-labelledby="list-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E6E1D8] pb-3">
             <div>
-              <h2 id="list-heading" className="text-xl font-extrabold text-slate-950">
-                {debouncedSearch ? `Kết quả cho “${debouncedSearch}”` : "Danh sách đề"}
+              <h2 id="list-heading" className="eh-serif text-2xl font-semibold text-[#141413]">
+                {debouncedSearch ? `Kết quả cho “${debouncedSearch}”` : "Kho đề thi"}
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500">
-                {fetching && items.length === 0 ? "Đang tải…" : `Có ${total} đề`}
+              <p className="eh-mono mt-0.5 text-xs text-[#858178]">
+                {fetching && items.length === 0 ? "Đang tải dữ liệu…" : `${total} tài liệu`}
               </p>
             </div>
             {zipLimit > 0 && (
@@ -441,8 +473,8 @@ export default function HomePage() {
                 }}
                 className={chipClass(selectMode)}
               >
-                <CheckSquare className="h-4 w-4" />
-                {selectMode ? "Thoát chế độ chọn" : "Chọn nhiều đề để tải ZIP"}
+                <CheckSquare className="h-3.5 w-3.5" />
+                {selectMode ? "Thoát chọn ZIP" : "Tải gộp nhiều đề (ZIP)"}
               </button>
             )}
           </div>
@@ -512,7 +544,7 @@ export default function HomePage() {
               }}
               className={chipClass(officialOnly)}
             >
-              Đề chính thức
+              Chính thức
             </button>
             <button
               type="button"
@@ -548,7 +580,7 @@ export default function HomePage() {
             >
               <option value="code">Sắp xếp: Mặc định</option>
               <option value="newest">Mới nhất</option>
-              <option value="popular">Nhiều người xem</option>
+              <option value="popular">Phổ biến</option>
               <option value="title">Tên A → Z</option>
             </select>
 
@@ -556,9 +588,9 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="eh-press inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-red-600 hover:bg-red-50"
+                className="eh-press inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-[#9E3F20] hover:bg-[#FDF2EE]"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 Xóa lọc
               </button>
             )}
@@ -568,30 +600,32 @@ export default function HomePage() {
             {fetching && items.length === 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="eh-skeleton h-44 rounded-2xl" />
+                  <div key={i} className="eh-skeleton h-44 rounded-xl" />
                 ))}
               </div>
             ) : items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                <p className="text-lg font-bold text-slate-900">Chưa tìm thấy đề phù hợp</p>
-                <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                  Thử bỏ bớt bộ lọc, gõ ngắn hơn (ví dụ chỉ tên tỉnh), hoặc gửi yêu cầu để chúng mình bổ sung đề bạn cần.
+              <div className="rounded-xl border border-dashed border-[#D4CEC3] bg-white p-10 text-center">
+                <p className="eh-serif text-xl font-semibold text-[#141413]">
+                  Chưa tìm thấy đề phù hợp
                 </p>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#57544E]">
+                  Thử bỏ bớt bộ lọc, gõ ngắn hơn (ví dụ chỉ tên tỉnh), hoặc gửi yêu cầu để Admin bổ sung đề bạn cần.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                   {hasActiveFilters && (
                     <button
                       type="button"
                       onClick={resetAll}
-                      className="eh-press rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+                      className="eh-press rounded-lg bg-[#141413] px-4 py-2 text-xs font-semibold text-[#FAF8F5] hover:bg-[#2C2B28]"
                     >
                       Xóa tất cả bộ lọc
                     </button>
                   )}
                   <Link
                     href="/library"
-                    className="eh-press rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                    className="eh-press rounded-lg border border-[#E6E1D8] bg-white px-4 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F3F0EA]"
                   >
-                    Gửi yêu cầu bổ sung đề
+                    Yêu cầu bổ sung đề
                   </Link>
                 </div>
               </div>
@@ -623,21 +657,21 @@ export default function HomePage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => goToPage(Math.max(1, page - 1))}
-                className="eh-press inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="eh-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-white px-3.5 text-xs font-semibold text-[#141413] hover:bg-[#F3F0EA] disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
-                Trang trước
+                Trước
               </button>
-              <span className="text-sm font-semibold text-slate-600 tabular-nums">
-                Trang {page} / {totalPages}
+              <span className="eh-mono text-xs font-medium text-[#57544E] tabular-nums">
+                {page} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => goToPage(Math.min(totalPages, page + 1))}
-                className="eh-press inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="eh-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-white px-3.5 text-xs font-semibold text-[#141413] hover:bg-[#F3F0EA] disabled:opacity-40"
               >
-                Trang sau
+                Sau
                 <ChevronRight className="h-4 w-4" />
               </button>
             </nav>
@@ -648,15 +682,15 @@ export default function HomePage() {
       {/* Bulk download bar */}
       {selectMode && selectedIds.size > 0 && (
         <div className="eh-pop-in fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-          <div className="flex w-full max-w-xl items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
-            <span className="pl-2 text-sm font-bold text-slate-900 tabular-nums">
+          <div className="flex w-full max-w-xl items-center justify-between gap-3 rounded-xl border border-[#141413] bg-white p-3 shadow-xl">
+            <span className="eh-mono pl-2 text-xs font-semibold text-[#141413] tabular-nums">
               Đã chọn {selectedIds.size}/{zipLimit} đề
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-[#57544E] hover:bg-[#F3F0EA]"
               >
                 Bỏ chọn
               </button>
@@ -664,9 +698,9 @@ export default function HomePage() {
                 type="button"
                 disabled={bundleBusy}
                 onClick={handleDownloadBundle}
-                className="eh-press inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
+                className="eh-press inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-4 py-2 text-xs font-semibold text-[#FAF8F5] hover:bg-[#2C2B28] disabled:opacity-60"
               >
-                <FileArchive className="h-4 w-4" />
+                <FileArchive className="h-3.5 w-3.5" />
                 {bundleBusy ? "Đang nén…" : "Tải ZIP"}
               </button>
             </div>

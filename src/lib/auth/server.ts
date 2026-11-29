@@ -133,7 +133,7 @@ export async function requireAuthenticatedUser(
       const data = snap.data() || {};
       const dbRole = data.role === "admin" ? "admin" : "user";
       const effectiveRole: "user" | "admin" =
-        isEnvAdmin || isTokenAdmin || dbRole === "admin" ? "admin" : "user";
+        isEnvAdmin || isTokenAdmin ? "admin" : "user";
 
       if (effectiveRole !== dbRole) {
         await userRef.update({ role: effectiveRole, lastLoginAtMs: nowMs });

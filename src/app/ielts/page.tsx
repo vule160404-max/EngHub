@@ -315,32 +315,32 @@ export default function IeltsStudioPage() {
       <Navbar />
 
       {/* Studio Header */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-[#E6E1D8] bg-[#FAF8F5]">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-                  Luyện IELTS mỗi ngày
+                <h1 className="eh-serif text-2xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+                  Phòng luyện IELTS mỗi ngày
                 </h1>
                 {profile && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                  <span className="eh-mono inline-flex items-center gap-1 rounded-full border border-[#E6E1D8] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#23633D]">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    {cloudSynced ? "Đã đồng bộ tài khoản" : "Đang đồng bộ..."}
+                    {cloudSynced ? "Đã đồng bộ đám mây" : "Đang đồng bộ..."}
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 text-base text-slate-600">
-                Chọn một kỹ năng bên dưới. Tiến độ học của bạn được tự động đồng bộ giữa máy tính và điện thoại.
+              <p className="mt-1.5 text-sm text-[#57544E]">
+                Chọn một kỹ năng bên dưới. Tiến độ bài làm được tự động ghi nhớ và đồng bộ giữa máy tính và điện thoại.
                 {dailyTotalActions > 0 ? ` Hôm nay bạn đã hoàn thành ${dailyTotalActions} lượt luyện.` : ""}
               </p>
             </div>
 
             <div className="flex flex-col gap-1.5 sm:items-end">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Mục tiêu của bạn
+              <span className="eh-mono text-[11px] font-semibold uppercase tracking-wider text-[#858178]">
+                Mục tiêu Band
               </span>
-              <div className="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Chọn mục tiêu điểm IELTS">
+              <div className="inline-flex rounded-xl border border-[#E6E1D8] bg-[#F3F0EA] p-1" role="group" aria-label="Chọn mục tiêu điểm IELTS">
                 {(
                   [
                     { id: "6.5", label: "Band 6.5 – 7.0" },
@@ -352,10 +352,10 @@ export default function IeltsStudioPage() {
                     type="button"
                     aria-pressed={track === t.id}
                     onClick={() => handleTrackSwitch(t.id)}
-                    className={`eh-press rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                    className={`eh-press rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
                       track === t.id
-                        ? "bg-white text-blue-700 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[#141413] text-[#FAF8F5]"
+                        : "text-[#57544E] hover:text-[#141413]"
                     }`}
                   >
                     {t.label}
@@ -365,14 +365,15 @@ export default function IeltsStudioPage() {
             </div>
           </div>
 
-          {/* 4 big skill cards: each says what it does and shows completed count */}
+          {/* 4 minimalist skill cards */}
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
                 {
                   id: "writing" as const,
-                  label: "Viết bài",
-                  desc: "Làm đề Writing, AI chấm điểm 4 tiêu chí",
+                  code: "01",
+                  label: "Viết bài (Writing)",
+                  desc: "Làm đề Task 1 & 2, AI chấm 4 tiêu chí",
                   done: trackWriting.filter((w) => (progress.writingHistory[w.id]?.wordCount ?? 0) > 0).length,
                   count: trackWriting.length,
                   unit: "đề",
@@ -381,8 +382,9 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "vocab" as const,
-                  label: "Từ vựng",
-                  desc: "Học thẻ từ, tự nhắc ôn đúng lúc (SM-2)",
+                  code: "02",
+                  label: "Từ vựng (SM-2)",
+                  desc: "Thẻ từ học thuật, tự nhắc ôn đúng lúc",
                   done: trackVocab.filter((v) => (progress.sm2[v.id]?.reps ?? 0) >= 1).length,
                   count: trackVocab.length,
                   unit: "thẻ",
@@ -391,8 +393,9 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "errors" as const,
+                  code: "03",
                   label: "Sửa lỗi sai",
-                  desc: "Luyện các lỗi ngữ pháp hay mất điểm",
+                  desc: "Luyện 30 lỗi ngữ pháp hay mất điểm",
                   done: trackDrills.filter((d) => progress.drillResults?.[d.id]?.correct).length,
                   count: trackDrills.length,
                   unit: "bài",
@@ -401,8 +404,9 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "dictation" as const,
+                  code: "04",
                   label: "Nghe chép",
-                  desc: "Nghe một câu rồi gõ lại chính xác",
+                  desc: "Nghe câu chuẩn bản xứ rồi gõ lại",
                   done: trackDictations.filter((d) => (progress.dictationBestPct[d.id] ?? 0) > 0).length,
                   count: trackDictations.length,
                   unit: "câu",
@@ -420,26 +424,27 @@ export default function IeltsStudioPage() {
                   aria-pressed={active}
                   title={`Phím tắt ${item.keyHint}`}
                   onClick={() => handleTabChange(item.id)}
-                  className={`eh-press flex items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition-colors ${
+                  className={`eh-press flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
                     active
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
+                      : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#C7C0B3]"
                   }`}
                 >
-                  <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                      active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-base font-extrabold text-slate-950">{item.label}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-slate-600">{item.desc}</span>
-                    <span className="mt-1.5 flex items-center gap-1.5 text-xs font-bold tabular-nums">
-                      <span className={item.done > 0 ? "text-emerald-700" : "text-slate-500"}>
-                        Đã làm {item.done}/{item.count} {item.unit}
-                      </span>
+                  <div className="flex w-full items-center justify-between">
+                    <span className={`eh-mono text-[11px] ${active ? "text-[#C6613F]" : "text-[#858178]"}`}>
+                      /{item.code}
+                    </span>
+                    <Icon className={`h-4 w-4 ${active ? "text-[#C6613F]" : "text-[#858178]"}`} />
+                  </div>
+                  <div className="mt-2.5">
+                    <span className="block text-sm font-semibold">{item.label}</span>
+                    <span className={`mt-0.5 block text-xs leading-snug ${active ? "text-[#D4CEC3]" : "text-[#57544E]"}`}>
+                      {item.desc}
+                    </span>
+                  </div>
+                  <span className="eh-mono mt-3 block text-[11px] font-medium tabular-nums">
+                    <span className={active ? "text-[#FAF8F5]" : item.done > 0 ? "text-[#23633D]" : "text-[#858178]"}>
+                      Đã hoàn thành {item.done}/{item.count} {item.unit}
                     </span>
                   </span>
                 </button>
@@ -451,38 +456,38 @@ export default function IeltsStudioPage() {
             <button
               type="button"
               onClick={() => handleTabChange("history")}
-              className={`eh-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold ${
+              className={`eh-press inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold ${
                 tab === "history"
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-[#141413] bg-[#141413] text-[#FAF8F5]"
+                  : "border-[#E6E1D8] bg-white text-[#141413] hover:border-[#141413]"
               }`}
             >
-              <History className="h-4 w-4" />
+              <History className="h-3.5 w-3.5" />
               Nhật ký ôn tập ({Object.keys(progress.writingHistory).length + (progress.activityLog?.length || 0)})
             </button>
             <button
               type="button"
               onClick={() => setParaphraseOpen(true)}
-              className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413]"
             >
-              <BookOpenCheck className="h-4 w-4 text-emerald-600" />
+              <BookOpenCheck className="h-3.5 w-3.5 text-[#23633D]" />
               Bảng từ đồng nghĩa (Reading)
             </button>
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413]"
             >
-              <Volume2 className="h-4 w-4 text-blue-600" />
+              <Volume2 className="h-3.5 w-3.5 text-[#C6613F]" />
               Giọng đọc ({progress.ttsAccent === "en-US" ? "Anh – Mỹ" : "Anh – Anh"})
             </button>
             {profile?.role === "admin" && (
               <Link
                 href="/admin?tab=ai"
-                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-[#E5C1B5] bg-[#FDF2EE] px-3.5 py-2 text-xs font-semibold text-[#9E3F20]"
               >
-                <Settings2 className="h-4 w-4" />
-                Quản lý khóa AI chấm điểm (Admin)
+                <Settings2 className="h-3.5 w-3.5" />
+                Khóa AI chấm điểm (Admin)
               </Link>
             )}
           </div>

@@ -609,8 +609,8 @@ export function StitchedDocReader({
               </div>
 
               <h1
-                className={`mt-2 text-lg font-extrabold tracking-tight sm:text-[21px] sm:leading-snug ${
-                  darkReader ? "text-white" : "text-slate-900"
+                className={`eh-serif mt-2 text-xl font-semibold tracking-tight sm:text-2xl sm:leading-snug ${
+                  darkReader ? "text-white" : "text-[#141413]"
                 }`}
               >
                 {exam.title}
@@ -623,9 +623,9 @@ export function StitchedDocReader({
               type="button"
               disabled={downloadBusy}
               onClick={() => handleDownloadPdf("exam")}
-              className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs shadow-blue-600/20 hover:bg-blue-700 disabled:opacity-60"
+              className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-[#141413] px-3.5 py-2 text-xs font-semibold text-[#FAF8F5] hover:bg-[#2C2B28] disabled:opacity-60"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5 text-[#C6613F]" />
               Tải Đề PDF
             </button>
 
@@ -634,9 +634,9 @@ export function StitchedDocReader({
                 type="button"
                 disabled={downloadBusy}
                 onClick={() => handleDownloadPdf("answer")}
-                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/90 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-[#C6DEC9] bg-[#EEF5F0] px-3 py-2 text-xs font-semibold text-[#23633D] hover:bg-[#E2EFE6] disabled:opacity-60"
               >
-                <FileCheck2 className="h-3.5 w-3.5 text-emerald-600" />
+                <FileCheck2 className="h-3.5 w-3.5 text-[#23633D]" />
                 Tải Đáp án
               </button>
             )}
@@ -646,9 +646,9 @@ export function StitchedDocReader({
                 type="button"
                 disabled={downloadBusy}
                 onClick={handleDownloadZip}
-                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
+                className="eh-press inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-3 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413] disabled:opacity-60"
               >
-                <FileArchive className="h-3.5 w-3.5 text-blue-600" />
+                <FileArchive className="h-3.5 w-3.5 text-[#C6613F]" />
                 ZIP
               </button>
             )}
@@ -752,7 +752,7 @@ export function StitchedDocReader({
           className={`rounded-2xl border transition-colors ${
             darkReader
               ? "border-slate-800 bg-[#0f172a]"
-              : "border-slate-200/90 bg-[#eef2f7]"
+              : "border-[#E6E1D8] bg-[#F2EFE9]"
           }`}
         >
           {/* Sticky Reading Toolbar */}

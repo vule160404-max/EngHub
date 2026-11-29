@@ -32,9 +32,45 @@ function collectDiagnosticHeaders(req: NextRequest): Record<string, string> {
   return out;
 }
 
+const MAX_WEBHOOK_BODY_BYTES = 128 * 1024;
+const AUTH_FAIL_WINDOW_MS = 60_000;
+const MAX_AUTH_FAILS_PER_IP = 12;
+const ipAuthFailures = new Map<string, { count: number; resetAtMs: number }>();
+
+function checkWebhookIpRateLimit(ip: string, nowMs: number): boolean {
+  const entry = ipAuthFailures.get(ip);
+  if (!entry || nowMs > entry.resetAtMs) return true;
+  return entry.count < MAX_AUTH_FAILS_PER_IP;
+}
+
+function recordWebhookIpAuthFailure(ip: string, nowMs: number): void {
+  const entry = ipAuthFailures.get(ip);
+  if (!entry || nowMs > entry.resetAtMs) {
+    ipAuthFailures.set(ip, { count: 1, resetAtMs: nowMs + AUTH_FAIL_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
 export async function POST(req: NextRequest) {
   if (!isFirebaseAdminConfigured()) {
     return NextResponse.json({ ok: false, error: "FIREBASE_ADMIN_NOT_CONFIGURED" }, { status: 500 });
+  }
+
+  const nowMs = Date.now();
+  const clientIp =
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+
+  if (!checkWebhookIpRateLimit(clientIp, nowMs)) {
+    return NextResponse.json({ ok: false, error: "TOO_MANY_FAILED_ATTEMPTS" }, { status: 429 });
+  }
+
+  const declaredLen = Number(req.headers.get("content-length") || 0);
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_WEBHOOK_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "PAYLOAD_TOO_LARGE" }, { status: 413 });
   }
 
   const gw = await getPaymentGatewayConfig();
@@ -47,6 +83,10 @@ export async function POST(req: NextRequest) {
     rawBody = await req.text();
   } catch {
     return NextResponse.json({ ok: false, error: "INVALID_BODY" }, { status: 400 });
+  }
+
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_WEBHOOK_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "PAYLOAD_TOO_LARGE" }, { status: 413 });
   }
 
   // Authenticate via either Bearer / X-Api-Key token OR ptn1411/pay-personal HMAC-SHA256 signature
@@ -72,6 +112,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (!tokenAuthenticated && !hmacAuthenticated) {
+    recordWebhookIpAuthFailure(clientIp, nowMs);
     return NextResponse.json({ ok: false, error: "UNAUTHORIZED" }, { status: 401 });
   }
 
@@ -97,7 +138,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "EMPTY_BODY" }, { status: 400 });
   }
 
-  const nowMs = Date.now();
   const parsed = parseSePayWebhookPayload(payload, nowMs);
   const txnKey = `${parsed.provider}_${parsed.providerTxnId}`.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
   const db = getAdminDb();
