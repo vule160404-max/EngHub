@@ -1,8 +1,13 @@
-import { NextRequest } from "next/server";
-import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
+import { NextRequest, NextResponse } from "next/server";
+import { apiJson, corsHeadersFor, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
 import { evaluateExamAccess, getVietnamDateKey, UserEntitlementProfile } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { createR2SignedGetUrl, resolveR2ObjectKey } from "@/lib/r2/client";
+import {
+  buildContentDisposition,
+  createR2SignedGetUrl,
+  readR2ObjectBytes,
+  resolveR2ObjectKey,
+} from "@/lib/r2/client";
 import { FREE_OPEN_ACCESS_MODE, FREE_QUOTA_LIMIT } from "@/lib/plans";
 
 export async function OPTIONS(req: NextRequest) {
@@ -20,7 +25,7 @@ export async function POST(
   const examId = String(id || "").trim();
   if (!examId) return apiJson(req, { ok: false, error: "INVALID_EXAM_ID" }, 400);
 
-  let body: { kind?: string; disposition?: string } = {};
+  let body: { kind?: string; disposition?: string; stream?: boolean } = {};
   try {
     body = await req.json();
   } catch {
@@ -30,6 +35,8 @@ export async function POST(
   const kind = body.kind === "answer" || body.kind === "audio" ? body.kind : "exam";
   const disposition: "inline" | "attachment" =
     body.disposition === "inline" ? "inline" : "attachment";
+  const streamBinary =
+    body.stream === true || req.nextUrl.searchParams.get("stream") === "1";
 
   const db = getAdminDb();
   const examRef = db.collection("exams").doc(examId);
@@ -155,7 +162,31 @@ export async function POST(
     return apiJson(req, { ok: false, error: "R2_OBJECT_NOT_FOUND" }, 404);
   }
 
-  const fileName = resolvedKey.split("/").pop() || `${txResult.title}.pdf`;
+  const ext = kind === "audio" ? ".mp3" : ".pdf";
+  const fileName = resolvedKey.split("/").pop() || `${txResult.title}${ext}`;
+
+  if (streamBinary) {
+    try {
+      const bytes = await readR2ObjectBytes(resolvedKey);
+      const contentType =
+        kind === "audio"
+          ? "audio/mpeg"
+          : "application/pdf";
+      return new NextResponse(Buffer.from(bytes), {
+        status: 200,
+        headers: {
+          ...corsHeadersFor(req),
+          "Content-Type": contentType,
+          "Content-Disposition": buildContentDisposition(disposition, fileName),
+          "X-File-Name": encodeURIComponent(fileName),
+          "X-Newly-Unlocked": txResult.newlyUnlocked ? "1" : "0",
+        },
+      });
+    } catch {
+      return apiJson(req, { ok: false, error: "R2_READ_FAILED" }, 502);
+    }
+  }
+
   const url = await createR2SignedGetUrl({
     objectKey: resolvedKey,
     fileName,

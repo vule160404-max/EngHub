@@ -60,17 +60,27 @@ export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarPr
     setBusy(true);
     setError(null);
     try {
-      const res = await authFetch(`/api/exams/${examId}/access`, {
+      const res = await authFetch(`/api/exams/${examId}/access?stream=1`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "audio", disposition: "attachment" }),
+        body: JSON.stringify({ kind: "audio", disposition: "attachment", stream: true }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        setError("Cần nâng cấp gói Focus (79k) trở lên để tải MP3.");
+      const ct = res.headers.get("content-type") || "";
+      if (!res.ok || ct.includes("application/json")) {
+        setError("Cần nâng cấp gói Plus (79k) trở lên để tải MP3.");
         return;
       }
-      window.open(data.url, "_blank", "noopener,noreferrer");
+      const rawName = res.headers.get("x-file-name");
+      const fileName = rawName ? decodeURIComponent(rawName) : `${examId}.mp3`;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 3000);
     } finally {
       setBusy(false);
     }

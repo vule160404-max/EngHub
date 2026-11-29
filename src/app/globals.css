@@ -197,6 +197,22 @@ body {
   animation: eh-shimmer 1.4s linear infinite;
 }
 
+@keyframes eh-loader-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  50% {
+    transform: translateX(75%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.eh-loader-bar {
+  animation: eh-loader-slide 1.35s var(--ease-in-out) infinite;
+}
+
 .eh-paper-sheet {
   box-shadow:
     0 12px 32px -16px rgba(20, 20, 19, 0.16),

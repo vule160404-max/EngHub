@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/components/AuthProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Footer } from "@/components/Footer";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 
 const BENEFITS = [
   {
@@ -38,22 +39,27 @@ const BENEFITS = [
 ];
 
 export default function LoginPage() {
-  const { firebaseReady, loading, signingIn, profile, authError, signInGoogle } = useAuth();
+  const { firebaseReady, loading, signingIn, bootstrapPending, profile, authError, signInGoogle } = useAuth();
   const router = useRouter();
-  const authBusy = loading || signingIn || Boolean(profile);
+  const authBusy = loading || signingIn || bootstrapPending || Boolean(profile);
 
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [redirectingAfterLogin, setRedirectingAfterLogin] = useState(false);
 
   useEffect(() => {
     router.prefetch("/");
   }, [router]);
 
   useEffect(() => {
-    if (!loading && profile) {
-      router.replace("/");
+    if (!loading && profile && !bootstrapPending) {
+      setRedirectingAfterLogin(true);
+      const t = window.setTimeout(() => {
+        router.replace("/");
+      }, 650);
+      return () => window.clearTimeout(t);
     }
-  }, [loading, profile, router]);
+  }, [loading, profile, bootstrapPending, router]);
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -68,6 +74,20 @@ export default function LoginPage() {
     } catch {
       // ignore clipboard errors
     }
+  }
+
+  if (signingIn || bootstrapPending || profile || redirectingAfterLogin) {
+    return (
+      <WorkspaceLoader
+        title={
+          profile
+            ? `Xin chào ${profile.displayName.trim().split(/\s+/).slice(-1)[0] || "bạn"}`
+            : "Đang xác thực tài khoản Google"
+        }
+        subtitle="Đang đồng bộ kho đề thi, tủ sách cá nhân & tiến độ IELTS của bạn..."
+        stepText={profile ? "WORKSPACE · READY" : "AUTH · VERIFYING"}
+      />
+    );
   }
 
   return (

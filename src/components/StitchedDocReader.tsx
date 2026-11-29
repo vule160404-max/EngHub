@@ -439,38 +439,58 @@ export function StitchedDocReader({
     }
     if (kind === "answer" && !canDownloadAnswerPdf) {
       setUpgradePromptReason(
-        "Tải file Đáp án PDF về máy tự động mở khóa từ gói Bứt Phá 3 Tháng (79.000đ — chỉ 870đ/ngày)",
+        "Tải file Đáp án PDF về máy tự động mở khóa từ gói Plus 3 Tháng (79.000đ — chỉ 870đ/ngày)",
       );
       return;
     }
     setDownloadBusy(true);
     try {
-      const res = await authFetch(`/api/exams/${exam.id}/access`, {
+      const res = await authFetch(`/api/exams/${exam.id}/access?stream=1`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, disposition: "attachment" }),
+        body: JSON.stringify({ kind, disposition: "attachment", stream: true }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
+
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok || contentType.includes("application/json")) {
+        const data = await res.json().catch(() => ({}));
         if (res.status === 403) {
           setUpgradePromptReason(
             kind === "answer"
-              ? "Tải file Đáp án PDF về máy tự động mở khóa từ gói Bứt Phá 3 Tháng (79.000đ — chỉ 870đ/ngày)"
-              : "Bạn đã dùng hết 10 lượt tải đề miễn phí đầu tiên. Nâng cấp để tải tới 60 đề/ngày kèm Đáp án PDF & Audio MP3",
+              ? "Tải file Đáp án PDF về máy tự động mở khóa từ gói Plus 3 Tháng (79.000đ — chỉ 870đ/ngày)"
+              : "Bạn đã dùng hết 10 lượt tải đề miễn phí đầu tiên. Nâng cấp gói để tải tới 60 đề/ngày kèm Đáp án PDF & Audio MP3",
           );
           return;
         }
-        showToast(data.error || "Không tạo được liên kết tải PDF.", "warning");
+        showToast(data.error || "Không tải được file PDF lúc này.", "warning");
         return;
       }
-      if (data.newlyUnlocked) {
-        await refreshProfile();
+
+      if (res.headers.get("x-newly-unlocked") === "1") {
+        void refreshProfile();
       }
+
+      const rawHeaderName = res.headers.get("x-file-name");
+      const fallbackName =
+        kind === "answer" ? `${exam.slug}-dap-an.pdf` : `${exam.slug}-de-thi.pdf`;
+      const downloadName = rawHeaderName
+        ? decodeURIComponent(rawHeaderName)
+        : fallbackName;
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+
       showToast(
-        kind === "answer" ? "Đang tải xuống file Đáp án PDF..." : "Đang tải xuống file Đề thi PDF...",
+        kind === "answer" ? "Đã tải xuống file Đáp án PDF!" : "Đã tải xuống file Đề thi PDF!",
         "success",
       );
-      window.open(data.url, "_blank", "noopener,noreferrer");
     } finally {
       setDownloadBusy(false);
     }

@@ -19,6 +19,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ExamCard } from "@/components/ExamCard";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { useToast } from "@/components/ToastProvider";
 import type { PublicExamItem } from "@/lib/catalog";
 
@@ -275,17 +276,11 @@ export default function HomePage() {
 
   if (authLoading || !profile) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#FAF8F5]">
-        <div className="h-14 border-b border-[#E6E1D8] bg-[#FAF8F5]" />
-        <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8 sm:px-6">
-          <div className="eh-skeleton h-24 rounded-xl" />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="eh-skeleton h-28 rounded-xl" />
-            <div className="eh-skeleton h-28 rounded-xl" />
-            <div className="eh-skeleton h-28 rounded-xl" />
-          </div>
-        </div>
-      </div>
+      <WorkspaceLoader
+        title="Đang mở không gian học của bạn"
+        subtitle="Đồng bộ kho đề thi, thư viện cá nhân & tiến độ IELTS"
+        stepText="ARCHIVE · SYNCING"
+      />
     );
   }
 
