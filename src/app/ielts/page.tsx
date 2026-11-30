@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   BookOpenCheck,
   CheckCircle2,
@@ -10,7 +9,6 @@ import {
   History,
   Layers,
   PenTool,
-  Settings2,
   ShieldAlert,
   Sparkles,
   Volume2,
@@ -194,7 +192,7 @@ export default function IeltsStudioPage() {
 
   const handleTrackSwitch = (nextTrack: IeltsTrack) => {
     updateProgress((prev) => ({ ...prev, track: nextTrack }));
-    showToast(`Đã chuyển lộ trình IELTS sang Aim ${nextTrack}`, "info");
+    showToast(`Đã chuyển lộ trình IELTS sang Mục tiêu ${nextTrack}+`, "info");
   };
 
   const handleVocabReview = useCallback(
@@ -371,7 +369,7 @@ export default function IeltsStudioPage() {
               [
                 {
                   id: "writing" as const,
-                  label: "Writing AI",
+                  label: "Luyện viết",
                   desc: "Task 1 & 2 · Chấm 4 tiêu chí",
                   done: trackWriting.filter((w) => (progress.writingHistory[w.id]?.wordCount ?? 0) > 0).length,
                   count: trackWriting.length,
@@ -381,7 +379,7 @@ export default function IeltsStudioPage() {
                 },
                 {
                   id: "vocab" as const,
-                  label: "Từ vựng SM-2",
+                  label: "Từ vựng học thuật",
                   desc: "Thẻ từ học thuật theo chủ đề",
                   done: trackVocab.filter((v) => (progress.sm2[v.id]?.reps ?? 0) >= 1).length,
                   count: trackVocab.length,
@@ -472,15 +470,6 @@ export default function IeltsStudioPage() {
               <Volume2 className="h-3.5 w-3.5 text-[#C6613F]" />
               Giọng đọc ({progress.ttsAccent === "en-US" ? "Anh – Mỹ" : "Anh – Anh"})
             </button>
-            {profile?.role === "admin" && (
-              <Link
-                href="/admin?tab=ai"
-                className="eh-press inline-flex items-center gap-1.5 rounded-lg border border-[#E5C1B5] bg-[#FDF2EE] px-3.5 py-2 text-xs font-semibold text-[#9E3F20]"
-              >
-                <Settings2 className="h-3.5 w-3.5" />
-                Khóa AI chấm điểm (Admin)
-              </Link>
-            )}
           </div>
         </div>
       </section>
@@ -574,7 +563,7 @@ export default function IeltsStudioPage() {
                     </div>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <div className="text-xs font-semibold text-slate-500">Từ vựng đã ôn (SM-2)</div>
+                    <div className="text-xs font-semibold text-slate-500">Từ vựng đã ôn</div>
                     <div className="mt-1 text-2xl font-extrabold text-blue-700 tabular-nums">
                       {Object.keys(progress.sm2).length}
                     </div>
@@ -620,7 +609,14 @@ export default function IeltsStudioPage() {
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                   <span className="mr-2 rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
-                                    Track {promptMeta?.track || track} · {promptMeta?.mode?.toUpperCase() || "WRITING"}
+                                    Mục tiêu {promptMeta?.track || track}+ ·{" "}
+                                    {promptMeta?.mode === "paragraph_90"
+                                      ? "Đoạn 90 từ"
+                                      : promptMeta?.mode === "task1"
+                                        ? "Task 1"
+                                        : promptMeta?.mode === "task2"
+                                          ? "Task 2"
+                                          : "Bài viết"}
                                   </span>
                                   <span className="text-sm font-extrabold text-slate-900">
                                     {promptMeta?.title || sub.promptId}
@@ -647,7 +643,7 @@ export default function IeltsStudioPage() {
 
                               {sub.gradeResult?.summaryVi && (
                                 <div className="mt-2 rounded-lg border border-blue-100 bg-blue-50/70 p-2.5 text-xs text-slate-800">
-                                  <strong className="text-blue-900">Nhận xét AI ({sub.gradedModel || "AI"}): </strong>
+                                  <strong className="text-blue-900">Nhận xét chi tiết: </strong>
                                   {sub.gradeResult.summaryVi}
                                 </div>
                               )}
@@ -681,7 +677,7 @@ export default function IeltsStudioPage() {
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-                                Track {act.track}
+                                Mục tiêu {act.track}+
                               </span>
                               <span className="font-bold text-slate-900">{act.title}</span>
                               {act.scoreLabel && (
@@ -690,7 +686,9 @@ export default function IeltsStudioPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 truncate text-slate-500">{act.detail}</p>
+                            <p className="mt-0.5 truncate text-slate-500">
+                              {(act.detail || "").replace(/\s*·\s*Chấm bởi.*$/i, " · Đã chấm điểm").replace(/Mastery/g, "Tiến độ")}
+                            </p>
                           </div>
                           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 tabular-nums">
                             <Clock className="h-3 w-3" />
@@ -705,20 +703,6 @@ export default function IeltsStudioPage() {
             )}
           </div>
         )}
-
-        {/* MIT Attribution Note */}
-        <p className="mt-8 text-center text-[11px] text-slate-400">
-          Kho bài học &amp; thuật toán luyện tập IELTS (SM-2, SVG Task 1, Word Diff, Error Drills) được chuyển thể từ dự án mã nguồn mở{" "}
-          <a
-            href={IELTS_DATASET.meta.sourceRepo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-slate-500 underline hover:text-blue-600"
-          >
-            XD4T-1ELTS
-          </a>{" "}
-          (MIT License, Copyright © 2026 XD4T). Tiến độ học được đồng bộ an toàn theo tài khoản của bạn.
-        </p>
       </main>
 
       <Footer />
@@ -732,14 +716,14 @@ export default function IeltsStudioPage() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={`Bảng Paraphrase Reading (Track ${track})`}
+            aria-label={`Bảng từ đồng nghĩa Reading (Mục tiêu ${track}+)`}
             className="eh-pop-in max-h-[85vh] w-full max-w-3xl overflow-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900">
-                  Bảng Paraphrase Reading (Track {track})
+                  Bảng từ đồng nghĩa Reading (Mục tiêu {track}+)
                 </h2>
                 <p className="text-xs text-slate-500">
                   Cặp từ đồng nghĩa &amp; bẫy thường gặp trong Cambridge IELTS
@@ -811,8 +795,8 @@ export default function IeltsStudioPage() {
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "en-GB", label: "Anh – Anh (en-GB)" },
-                      { id: "en-US", label: "Anh – Mỹ (en-US)" },
+                      { id: "en-GB", label: "Anh – Anh" },
+                      { id: "en-US", label: "Anh – Mỹ" },
                     ] as const
                   ).map((opt) => (
                     <button

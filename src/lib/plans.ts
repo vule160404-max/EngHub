@@ -102,7 +102,7 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
     highlights: [
       "Đọc trọn đề & xem Đáp án trên web",
       "Tải 30 đề PDF/ngày · Nghe trọn Audio",
-      "Chấm điểm IELTS Writing AI tự động",
+      "Chấm điểm bài viết IELTS tự động",
     ],
     capabilities: {
       fullPreview: true,
@@ -143,7 +143,7 @@ export const SUBSCRIPTION_PLANS: Record<PlanId, SubscriptionPlan> = {
       "Tải file Đề PDF, Đáp án PDF & Audio MP3",
       "Tải 60 đề/ngày · Chế độ đọc Tập trung",
       "Lưu đề không giới hạn & 10 thư mục riêng",
-      "Trọn quyền phòng luyện IELTS AI",
+      "Trọn quyền phòng luyện IELTS",
     ],
     capabilities: {
       fullPreview: true,

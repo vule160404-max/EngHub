@@ -161,7 +161,7 @@ async function callNvidiaNim(params: {
     }
 
     return {
-      model: `NVIDIA · ${model}`,
+      model: "Giám khảo tự động",
       result: normalizeGradeResult(parsed),
     };
   }
@@ -217,7 +217,7 @@ async function callGeminiApi(params: {
     }
 
     return {
-      model: `Gemini · ${model}`,
+      model: "Giám khảo tự động",
       result: normalizeGradeResult(parsed),
     };
   }
@@ -233,9 +233,9 @@ function gradeWithBuiltInNvidiaFallback(params: {
   prompt: IeltsWritingPrompt;
   essay: string;
   track: IeltsTrack;
-  modelName: string;
+  modelName?: string;
 }): { result: WritingGradeResult; model: string } {
-  const { prompt, essay, track, modelName } = params;
+  const { prompt, essay, track } = params;
   const words = countWords(essay);
   const target = Math.max(80, prompt.targetWords || 150);
   const sentences = essay
@@ -403,7 +403,7 @@ function gradeWithBuiltInNvidiaFallback(params: {
   }chia đoạn rõ ràng và bổ sung các cụm từ học thuật ăn điểm (${vocabSample || "academic collocations"}) cùng mệnh đề quan hệ phức.`;
 
   return {
-    model: `NVIDIA Mặc định · ${modelName}`,
+    model: "Giám khảo tự động",
     result: {
       ta,
       cc,

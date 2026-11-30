@@ -29,11 +29,6 @@ export function BrandLogo({ size = "md", showTag = true }: BrandLogoProps) {
         <span className={`eh-serif ${textSize} font-bold tracking-tight text-[#141413]`}>
           EngHub
         </span>
-        {showTag && (
-          <span className="eh-mono hidden sm:inline-flex rounded border border-[#E6E1D8] bg-[#F3F0EA] px-1.5 py-0.5 text-[10px] font-medium text-[#57544E]">
-            archive
-          </span>
-        )}
       </span>
     </span>
   );

@@ -141,8 +141,8 @@ export function ErrorDrillStudio({
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: "all", label: `Tất cả (${drills.length})` },
-            { id: "GRAMMAR_MCQ", label: "Ngữ pháp MCQ" },
-            { id: "MINI_CASE", label: "Bẫy Reading" },
+            { id: "GRAMMAR_MCQ", label: "Trắc nghiệm ngữ pháp" },
+            { id: "MINI_CASE", label: "Đọc hiểu" },
             { id: "TYPING", label: "Gõ chính xác" },
           ].map((m) => (
             <button
@@ -238,7 +238,7 @@ export function ErrorDrillStudio({
                 : "bg-amber-50 text-amber-800"
             }`}
           >
-            {state.mastered ? "✅ Đã trị dứt điểm" : `Mastery ${state.contextsPassed.length}/3`}
+            {state.mastered ? "✅ Đã trị dứt điểm" : `Tiến độ ${state.contextsPassed.length}/3`}
           </span>
         </div>
 

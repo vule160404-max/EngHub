@@ -279,7 +279,7 @@ export default function HomePage() {
       <WorkspaceLoader
         title="Đang mở không gian học của bạn"
         subtitle="Đồng bộ kho đề thi, thư viện cá nhân & tiến độ IELTS"
-        stepText="ARCHIVE · SYNCING"
+        stepText="Đang đồng bộ dữ liệu"
       />
     );
   }
@@ -405,11 +405,11 @@ export default function HomePage() {
                     Luyện IELTS
                   </span>
                   <span className="eh-mono rounded bg-[#FDF2EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#9E3F20] whitespace-nowrap">
-                    AI Studio
+                    4 kỹ năng
                   </span>
                 </div>
                 <span className="mt-0.5 block truncate text-xs text-[#858178]">
-                  Writing AI · Từ vựng · Sửa lỗi · Nghe chép
+                  Luyện viết · Từ vựng · Sửa lỗi · Nghe chép
                 </span>
               </div>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C6613F]" />

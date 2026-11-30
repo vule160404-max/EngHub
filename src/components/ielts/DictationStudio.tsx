@@ -217,12 +217,12 @@ export function DictationStudio({
               </button>
               <div>
                 <div className="text-sm font-bold text-slate-900">
-                  Nghe câu mẫu ({accent}) · Tốc độ {rate}x
+                  Nghe câu mẫu · Tốc độ {rate}x
                 </div>
                 <div className="text-xs text-slate-500">
                   {isTtsSupported()
                     ? "Bấm loa để nghe và gõ lại nguyên văn câu tiếng Anh bên dưới."
-                    : "Trình duyệt hiện tại không hỗ trợ Web Speech TTS."}
+                    : "Trình duyệt hiện tại chưa hỗ trợ phát giọng đọc tự động."}
                 </div>
               </div>
             </div>
@@ -252,7 +252,7 @@ export function DictationStudio({
                   type="submit"
                   className="eh-press rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700"
                 >
-                  Chấm từng từ (Word Diff)
+                  Kiểm tra đáp án
                 </button>
                 <button
                   type="button"

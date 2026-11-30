@@ -340,7 +340,7 @@ export function recordErrorDrillAttempt(
         track: fresh.track,
         itemId: meta?.drillId || errorKey,
         title: meta?.rightText ? `Sửa lỗi: ${meta.rightText}` : `Sửa lỗi: ${errorKey}`,
-        detail: `${meta?.category || "Ngữ pháp"} · Ngữ cảnh: ${contextTag} · Mastery ${contextsPassed.length}/3`,
+        detail: `${meta?.category || "Ngữ pháp"} · Ngữ cảnh: ${contextTag} · Tiến độ ${contextsPassed.length}/3`,
         scoreLabel: mastered ? "Đã thuộc (3/3)" : correct ? `Đúng (${contextsPassed.length}/3)` : "Cần ôn lại",
       }),
     },
@@ -424,7 +424,7 @@ export function recordWritingPractice(
           track: fresh.track,
           itemId: promptId,
           title: meta?.title ? `Viết bài: ${meta.title}` : `Viết bài #${promptId}`,
-          detail: `${wordCount} từ${meta?.gradedModel ? ` · Chấm bởi ${meta.gradedModel}` : " · Đã lưu bản nháp"}`,
+          detail: `${wordCount} từ · ${nextBand ? "Đã chấm điểm" : "Đã lưu bản nháp"}`,
           scoreLabel: nextBand ? `Band ${nextBand.toFixed(1)}` : `${wordCount} từ`,
         }),
   };

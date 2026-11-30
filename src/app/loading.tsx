@@ -5,7 +5,7 @@ export default function Loading() {
     <WorkspaceLoader
       title="Đang mở không gian học của bạn"
       subtitle="Đang chuẩn bị kho đề thi & phòng luyện IELTS"
-      stepText="ENGHUB · LOADING"
+      stepText="Đang tải dữ liệu"
     />
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Check,
   CheckCircle2,
@@ -11,7 +10,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Settings2,
   Sparkles,
   Timer,
   X,
@@ -49,9 +47,19 @@ interface WritingStudioProps {
 
 const MODE_LABEL: Record<string, string> = {
   all: "Tất cả",
-  paragraph_90: "Body 90 từ",
+  paragraph_90: "Đoạn văn 90 từ",
   task1: "Task 1 (Biểu đồ)",
-  task2: "Task 2 (Essay)",
+  task2: "Task 2 (Nghị luận)",
+};
+
+const CHART_TYPE_LABEL: Record<string, string> = {
+  line: "Biểu đồ đường",
+  bar: "Biểu đồ cột",
+  pie: "Biểu đồ tròn",
+  table: "Bảng số liệu",
+  process: "Sơ đồ quy trình",
+  map: "Bản đồ quy hoạch",
+  mixed: "Biểu đồ kết hợp",
 };
 
 export function WritingStudio({
@@ -85,7 +93,6 @@ export function WritingStudio({
   const [chartZoomOpen, setChartZoomOpen] = useState<boolean>(false);
   const [grading, setGrading] = useState<boolean>(false);
   const [gradeResult, setGradeResult] = useState<WritingGradeResult | null>(null);
-  const [gradedModel, setGradedModel] = useState<string>("");
   const [copiedPrompt, setCopiedPrompt] = useState<boolean>(false);
 
   const defaultSecs =
@@ -105,7 +112,6 @@ export function WritingStudio({
     if (!activePrompt) return;
     setEssay(savedRecForActive?.essay || "");
     setGradeResult(savedRecForActive?.gradeResult || null);
-    setGradedModel(savedRecForActive?.gradedModel || "");
     setTimerRunning(false);
     const secs =
       activePrompt.mode === "task2" ? 40 * 60 : activePrompt.mode === "task1" ? 20 * 60 : 10 * 60;
@@ -154,7 +160,7 @@ export function WritingStudio({
     try {
       await navigator.clipboard.writeText(fullPrompt);
       setCopiedPrompt(true);
-      showToast("Đã copy Prompt chấm bài — dán thẳng vào ChatGPT / Gemini web!", "success");
+      showToast("Đã sao chép đề & bài viết vào khay nhớ tạm!", "success");
       window.setTimeout(() => setCopiedPrompt(false), 2000);
     } catch {
       showToast("Không truy cập được clipboard trình duyệt.", "warning");
@@ -199,9 +205,8 @@ export function WritingStudio({
         return;
       }
       const result = data.result as WritingGradeResult;
-      const model = String(data.model || "NVIDIA AI");
+      const model = "Giám khảo tự động";
       setGradeResult(result);
-      setGradedModel(model);
       onSaveSubmission(activePrompt.id, essay, words, result.overall, {
         title: activePrompt.title,
         gradeResult: result,
@@ -257,7 +262,7 @@ export function WritingStudio({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-                      {p.mode === "paragraph_90" ? "Body 90" : p.mode.toUpperCase()}
+                      {p.mode === "paragraph_90" ? "Đoạn 90 từ" : p.mode.toUpperCase()}
                     </span>
                     {rec ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 tabular-nums">
@@ -283,7 +288,7 @@ export function WritingStudio({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
-                Track {track}
+                Mục tiêu {track}+
               </span>
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                 {activePrompt.topic}
@@ -326,12 +331,12 @@ export function WritingStudio({
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{activePrompt.prompt}</p>
 
-          {/* Task 1 Cambridge SVG Visual */}
+          {/* Task 1 Visual */}
           {chartHtml && (
             <div className="mt-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Biểu đồ Task 1 ({chartSpec?.type})
+                  {CHART_TYPE_LABEL[chartSpec?.type || ""] || "Biểu đồ Task 1"}
                 </span>
                 <button
                   type="button"
@@ -421,7 +426,7 @@ export function WritingStudio({
                 className="eh-press inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-60"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                {grading ? "Đang chấm điểm bằng AI..." : "Chấm điểm AI tự động"}
+                {grading ? "Đang chấm bài..." : "Chấm điểm tự động"}
               </button>
 
               <button
@@ -434,7 +439,7 @@ export function WritingStudio({
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
-                {copiedPrompt ? "Đã sao chép câu lệnh!" : "Copy câu lệnh chấm miễn phí"}
+                {copiedPrompt ? "Đã sao chép!" : "Chép đề & bài viết"}
               </button>
 
               <button
@@ -446,20 +451,10 @@ export function WritingStudio({
                 Lưu bài viết
               </button>
             </div>
-
-            {profile?.role === "admin" && (
-              <Link
-                href="/admin?tab=ai"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
-              >
-                <Settings2 className="h-3.5 w-3.5" />
-                Cấu hình khóa NVIDIA / Gemini (Admin)
-              </Link>
-            )}
           </div>
         </div>
 
-        {/* AI Grading Result */}
+        {/* Grading Result */}
         {gradeResult && (
           <div className="eh-animate-in space-y-4 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -467,7 +462,7 @@ export function WritingStudio({
                 <h3 className="text-sm font-extrabold text-slate-900">
                   Kết quả chấm IELTS Writing
                 </h3>
-                <p className="text-[11px] text-slate-500">Chấm qua {gradedModel}</p>
+                <p className="text-[11px] text-slate-500">Đánh giá theo 4 tiêu chí chấm thi IELTS</p>
               </div>
               <div className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-sm font-extrabold text-white tabular-nums">
                 Overall {gradeResult.overall.toFixed(1)}

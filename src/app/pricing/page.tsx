@@ -60,7 +60,7 @@ const FEATURE_MATRIX: MatrixRow[] = [
     vals: ["Nghe thử 30s", "Nghe trọn bài", "Nghe + Tải MP3", "Nghe + Tải MP3", "Nghe + Tải MP3"],
   },
   {
-    label: "Phòng luyện IELTS AI (Chấm Writing, Từ vựng SM-2)",
+    label: "Phòng luyện IELTS (Chấm bài viết, Từ vựng, Nghe chép)",
     vals: ["Cơ bản", true, true, true, true],
   },
   {
@@ -80,7 +80,7 @@ const FEATURE_MATRIX: MatrixRow[] = [
 const FAQ_ITEMS = [
   {
     q: "Chuyển khoản xong bao lâu thì tài khoản được mở khóa?",
-    a: "Tự động 100% qua cổng VietQR & Pay-Personal 24/7. Ngay khi bạn quét mã QR chuyển khoản đúng số tiền và nội dung, tài khoản tự động kích hoạt đúng gói của bạn sau 5–15 giây.",
+    a: "Tự động 100% qua mã chuyển khoản VietQR 24/7. Ngay khi bạn quét mã QR chuyển khoản đúng số tiền và nội dung, tài khoản tự động kích hoạt đúng gói của bạn sau 5–15 giây.",
   },
   {
     q: "Có bị tự động trừ tiền gia hạn hàng tháng không?",
@@ -574,7 +574,7 @@ export default function PricingPage() {
                           href="/admin?tab=orders"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3.5 py-2 font-semibold text-white"
                         >
-                          Cấu hình Số tài khoản &amp; Pay-Personal
+                          Cấu hình Số tài khoản nhận tiền
                         </Link>
                       ) : (
                         <a

@@ -240,7 +240,7 @@ export function FlashcardStudio({
               className="eh-press inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700"
             >
               <Volume2 className="h-3.5 w-3.5" />
-              Nghe ({accent})
+              Nghe phát âm
             </button>
             <button
               type="button"

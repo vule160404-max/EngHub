@@ -33,8 +33,8 @@ const BENEFITS = [
   {
     code: "03",
     icon: GraduationCap,
-    title: "Luyện IELTS AI",
-    desc: "Chấm Writing tự động, thẻ từ SM-2, sửa lỗi & nghe chép.",
+    title: "Phòng luyện IELTS",
+    desc: "Chấm bài viết tự động, thẻ từ học thuật, sửa lỗi & nghe chép.",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function LoginPage() {
             : "Đang xác thực tài khoản Google"
         }
         subtitle="Đang đồng bộ kho đề thi, tủ sách cá nhân & tiến độ IELTS của bạn..."
-        stepText={profile ? "WORKSPACE · READY" : "AUTH · VERIFYING"}
+        stepText={profile ? "Đã sẵn sàng" : "Đang xác thực"}
       />
     );
   }

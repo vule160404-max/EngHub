@@ -121,10 +121,10 @@ function LegalContent() {
                   Để giữ tốc độ tải nhanh, ổn định cho toàn bộ học sinh và ngăn công cụ tự động cào dữ liệu, các gói trả phí áp dụng hạn mức tải rất rộng rãi theo ngày (tự làm mới vào 00:00 mỗi ngày theo giờ Việt Nam):
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li><strong>Gói Khởi Động (1 tháng):</strong> Tối đa 30 đề/ngày.</li>
-                  <li><strong>Gói Vượt Vũ Môn (3 tháng):</strong> Tối đa 60 đề/ngày.</li>
-                  <li><strong>Gói Tăng Tốc (6 tháng):</strong> Tối đa 120 đề/ngày (tải gộp file nén ZIP tối đa 10 đề/lần).</li>
-                  <li><strong>Gói Toàn Diện &amp; Giáo Viên (1 năm):</strong> Tối đa 300 đề/ngày (tải gộp tối đa 30 đề/lần).</li>
+                  <li><strong>Gói Standard (1 tháng):</strong> Tối đa 30 đề/ngày.</li>
+                  <li><strong>Gói Plus (3 tháng):</strong> Tối đa 60 đề/ngày.</li>
+                  <li><strong>Gói Pro (6 tháng):</strong> Tối đa 120 đề/ngày (tải gộp file nén ZIP tối đa 10 đề/lần).</li>
+                  <li><strong>Gói Max (1 năm):</strong> Tối đa 300 đề/ngày (tải gộp tối đa 30 đề/lần).</li>
                 </ul>
               </section>
 
@@ -207,10 +207,6 @@ function LegalContent() {
               <div>
                 <h2 className="text-xl font-bold text-slate-900">3. Chính sách Thanh toán, Nâng cấp &amp; Hoàn tiền</h2>
                 <p className="mt-1 text-xs text-slate-500">Minh bạch chi phí — không tự động gia hạn ẩn</p>
-              </div>
-
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs leading-relaxed text-emerald-950">
-                <strong>Thông báo ưu đãi hiện tại:</strong> EngHub đang mở <strong>Miễn phí 100% toàn bộ tính năng cao cấp</strong> cho mọi học viên và giáo viên đăng nhập bằng Google. Các quy định thanh toán &amp; hoàn tiền dưới đây áp dụng khi cổng nâng cấp gói cước tự nguyện được kích hoạt.
               </div>
 
               <section className="space-y-2">

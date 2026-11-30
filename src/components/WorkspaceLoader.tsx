@@ -17,7 +17,7 @@ interface WorkspaceLoaderProps {
 export function WorkspaceLoader({
   title = "Đang mở không gian học của bạn",
   subtitle = "Đồng bộ kho đề, thư viện cá nhân & tiến độ IELTS",
-  stepText = "WORKSPACE · READY",
+  stepText = "Đang tải dữ liệu",
 }: WorkspaceLoaderProps) {
   return (
     <div

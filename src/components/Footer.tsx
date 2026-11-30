@@ -18,7 +18,7 @@ export function Footer() {
               <BrandLogo size="sm" showTag />
             </Link>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#57544E]">
-              Kho lưu trữ đề thi Tiếng Anh vào 10 các tỉnh, THPT Quốc Gia, Global Success lớp 6–12 và phòng luyện IELTS AI kèm đáp án chi tiết &amp; Audio luyện nghe.
+              Kho lưu trữ đề thi Tiếng Anh vào 10 các tỉnh, THPT Quốc Gia, Global Success lớp 6–12 và phòng luyện IELTS kèm đáp án chi tiết &amp; Audio luyện nghe.
             </p>
           </div>
 
@@ -34,7 +34,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/ielts" className="hover:text-[#141413] transition-colors">
-                  Phòng luyện IELTS AI
+                  Phòng luyện IELTS
                 </Link>
               </li>
               <li>
