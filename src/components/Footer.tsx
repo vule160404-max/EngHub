@@ -3,10 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { useAuth } from "./AuthProvider";
 import { BrandLogo } from "./BrandLogo";
 import { FREE_OPEN_ACCESS_MODE } from "@/lib/plans";
 
 export function Footer() {
+  const { profile } = useAuth();
   return (
     <footer className="mt-16 border-t border-[#E6E1D8] bg-[#FAF8F5]">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -40,7 +42,7 @@ export function Footer() {
                   Thư viện của tôi
                 </Link>
               </li>
-              {!FREE_OPEN_ACCESS_MODE && (
+              {!FREE_OPEN_ACCESS_MODE && profile && (
                 <li>
                   <Link href="/pricing" className="hover:text-[#141413] transition-colors">
                     Bảng giá nâng cấp

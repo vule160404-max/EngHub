@@ -58,7 +58,7 @@ export function Navbar() {
     { href: "/", label: "Đề thi", match: (p: string) => p === "/" || p.startsWith("/doc/") },
     { href: "/ielts", label: "Luyện IELTS", match: (p: string) => p.startsWith("/ielts") },
     { href: "/library", label: "Thư viện của tôi", match: (p: string) => p === "/library" },
-    ...(!FREE_OPEN_ACCESS_MODE
+    ...(!FREE_OPEN_ACCESS_MODE && profile
       ? [{ href: "/pricing", label: "Bảng giá", match: (p: string) => p === "/pricing" }]
       : []),
     ...(profile?.role === "admin"

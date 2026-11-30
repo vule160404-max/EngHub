@@ -116,6 +116,12 @@ export default function PricingPage() {
   const [showCompare, setShowCompare] = useState<boolean>(false);
   const [remainingSec, setRemainingSec] = useState<number>(1800);
 
+  useEffect(() => {
+    if (!authLoading && !profile) {
+      router.replace("/login");
+    }
+  }, [authLoading, profile, router]);
+
   const checkOrderStatus = useCallback(
     async (refCode: string) => {
       setRechecking(true);
@@ -191,7 +197,7 @@ export default function PricingPage() {
     showToast(`Đã sao chép ${label}!`, "success");
   }
 
-  if (authLoading) {
+  if (authLoading || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-sm text-[#858178]">
         Đang tải bảng giá...

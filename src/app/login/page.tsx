@@ -93,14 +93,8 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-[#141413]">
       <header className="border-b border-[#E6E1D8]">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-4 sm:px-6">
           <BrandLogo size="md" showTag />
-          <Link
-            href="/pricing"
-            className="eh-press rounded-lg border border-[#E6E1D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#141413] hover:border-[#141413]"
-          >
-            Xem bảng giá
-          </Link>
         </div>
       </header>
 
