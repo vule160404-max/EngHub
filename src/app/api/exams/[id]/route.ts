@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiJson, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
 import { getPublishedCatalogSafe, PublicExamItem } from "@/lib/catalog";
+import { computeDisplayDownloadCount } from "@/lib/download-stats";
 import { getAdminDb } from "@/lib/firebase/admin";
 
 export async function OPTIONS(req: NextRequest) {
@@ -120,7 +121,12 @@ export async function GET(
         typeof d.answerPageCount === "number" && d.answerPageCount > 0 ? d.answerPageCount : null,
       pagesVersion: typeof d.pagesVersion === "number" ? d.pagesVersion : null,
       viewCount: Number(d.viewCount || 0),
-      downloadCount: Number(d.downloadCount || 0),
+      downloadCount: computeDisplayDownloadCount({
+        examId: snap.id,
+        isOfficial: d.isOfficial === true,
+        realDownloadCount: Number(d.downloadCount || 0),
+        createdAtMs: typeof d.createdAtMs === "number" ? d.createdAtMs : null,
+      }),
     },
     prevExam: prevItem ? { id: prevItem.id, slug: prevItem.slug, title: prevItem.title } : null,
     nextExam: nextItem ? { id: nextItem.id, slug: nextItem.slug, title: nextItem.title } : null,

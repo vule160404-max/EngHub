@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { computeDisplayDownloadCount } from "@/lib/download-stats";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { ExamCategory, ExamLevel, ExamPeriod, SourceGroup } from "./r2/parser";
 
@@ -31,11 +32,16 @@ export interface PublicExamItem {
   searchText: string;
 }
 
+interface CachedExamItem extends PublicExamItem {
+  rawDownloadCount: number;
+  createdAtMs: number | null;
+}
+
 const fetchCatalogFromFirestore = unstable_cache(
-  async (): Promise<PublicExamItem[]> => {
+  async (): Promise<CachedExamItem[]> => {
     const db = getAdminDb();
     const snap = await db.collection("exams").where("isPublished", "==", true).get();
-    const list: PublicExamItem[] = snap.docs.map((doc) => {
+    const list: CachedExamItem[] = snap.docs.map((doc) => {
       const d = doc.data();
       const examPageCount =
         typeof d.examPageCount === "number" && d.examPageCount > 0 ? d.examPageCount : null;
@@ -43,6 +49,8 @@ const fetchCatalogFromFirestore = unstable_cache(
         typeof d.answerPageCount === "number" && d.answerPageCount > 0 ? d.answerPageCount : null;
       const pageCount =
         typeof d.pageCount === "number" && d.pageCount > 0 ? d.pageCount : examPageCount;
+      const rawDownloadCount = Number(d.downloadCount || 0);
+      const createdAtMs = typeof d.createdAtMs === "number" ? d.createdAtMs : null;
       return {
         id: doc.id,
         slug: String(d.slug || doc.id),
@@ -69,7 +77,9 @@ const fetchCatalogFromFirestore = unstable_cache(
         answerPageCount,
         pagesVersion: typeof d.pagesVersion === "number" ? d.pagesVersion : null,
         viewCount: Number(d.viewCount || 0),
-        downloadCount: Number(d.downloadCount || 0),
+        downloadCount: rawDownloadCount,
+        rawDownloadCount,
+        createdAtMs,
         searchText: String(d.searchText || ""),
       };
     });
@@ -77,7 +87,7 @@ const fetchCatalogFromFirestore = unstable_cache(
     list.sort((a, b) => a.examSortOrder - b.examSortOrder || a.title.localeCompare(b.title));
     return list;
   },
-  ["exams-catalog-v1"],
+  ["exams-catalog-v2"],
   { tags: ["exams-catalog"], revalidate: 300 },
 );
 
@@ -88,6 +98,17 @@ export async function getPublishedCatalogSafe(): Promise<{
   if (!isFirebaseAdminConfigured()) {
     return { configured: false, exams: [] };
   }
-  const exams = await fetchCatalogFromFirestore();
+  const cached = await fetchCatalogFromFirestore();
+  const nowMs = Date.now();
+  const exams: PublicExamItem[] = cached.map(({ rawDownloadCount, createdAtMs, ...item }) => ({
+    ...item,
+    downloadCount: computeDisplayDownloadCount({
+      examId: item.id,
+      isOfficial: item.isOfficial,
+      realDownloadCount: rawDownloadCount,
+      createdAtMs,
+      nowMs,
+    }),
+  }));
   return { configured: true, exams };
 }

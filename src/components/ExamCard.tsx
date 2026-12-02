@@ -7,6 +7,7 @@ import {
   Bookmark,
   CheckCircle2,
   Clock,
+  Download,
   FileText,
   Headphones,
 } from "lucide-react";
@@ -214,6 +215,12 @@ export function ExamCard({
             <Clock className="h-3 w-3" />
             {defaultDurationMinutes(exam.level)} phút
           </span>
+          {exam.downloadCount > 0 && (
+            <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+              <Download className="h-3 w-3" />
+              {exam.downloadCount.toLocaleString("vi-VN")} lượt tải
+            </span>
+          )}
         </div>
       </div>
 

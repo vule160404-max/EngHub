@@ -9,9 +9,15 @@ interface AudioBarProps {
   examId: string;
   canStreamFull: boolean;
   canDownloadAudio: boolean;
+  onDownloaded?: (nextDownloadCount?: number) => void;
 }
 
-export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarProps) {
+export function AudioBar({
+  examId,
+  canStreamFull,
+  canDownloadAudio,
+  onDownloaded,
+}: AudioBarProps) {
   const { authFetch } = useAuth();
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [isPreviewOnly, setIsPreviewOnly] = useState<boolean>(false);
@@ -70,6 +76,7 @@ export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarPr
         setError("Cần nâng cấp gói Plus (79k) trở lên để tải MP3.");
         return;
       }
+      const hdrCount = Number(res.headers.get("x-download-count") || 0);
       const rawName = res.headers.get("x-file-name");
       const fileName = rawName ? decodeURIComponent(rawName) : `${examId}.mp3`;
       const blob = await res.blob();
@@ -81,6 +88,7 @@ export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarPr
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+      onDownloaded?.(hdrCount > 0 ? hdrCount : undefined);
     } finally {
       setBusy(false);
     }
@@ -96,7 +104,7 @@ export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarPr
           <div className="text-sm font-semibold text-gray-900">Audio luyện nghe đi kèm</div>
           <div className="text-xs text-gray-600">
             {isPreviewOnly
-              ? "Đang nghe thử 30 giây đầu · Mở khóa hoặc dùng gói Starter (49k)+ để nghe trọn bài"
+              ? "Đang nghe thử 30 giây đầu · Mở khóa hoặc dùng gói Standard (49k)+ để nghe trọn bài"
               : "Đang phát toàn bộ bài nghe chất lượng gốc"}
           </div>
         </div>
@@ -125,7 +133,7 @@ export function AudioBar({ examId, canStreamFull, canDownloadAudio }: AudioBarPr
             className="inline-flex items-center gap-1.5 rounded-lg border border-violet-300 bg-white px-3 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-100"
           >
             <Lock className="h-3.5 w-3.5" />
-            Tải MP3 (Gói Focus 79k+)
+            Tải MP3 (Gói Plus 79k+)
           </Link>
         )}
       </div>

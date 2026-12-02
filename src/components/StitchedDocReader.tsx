@@ -57,6 +57,7 @@ export interface ReadableExamItem {
   examPageCount: number | null;
   answerPageCount: number | null;
   pagesVersion: number | null;
+  downloadCount?: number;
 }
 
 type ViewTab = "exam" | "answer" | "combined" | "split";
@@ -227,6 +228,7 @@ export function StitchedDocReader({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [downloadBusy, setDownloadBusy] = useState<boolean>(false);
+  const [liveDownloadCount, setLiveDownloadCount] = useState<number>(exam.downloadCount ?? 0);
   const [toolsOpen, setToolsOpen] = useState<boolean>(false);
 
   // Mobile Answer Comparison Drawer (Bottom Sheet on phones/tablets)
@@ -248,6 +250,10 @@ export function StitchedDocReader({
 
   const hasWebpExam = Boolean(exam.examPageCount && exam.examPageCount > 0);
   const hasWebpAnswer = Boolean(exam.hasAnswer && exam.answerPageCount && exam.answerPageCount > 0);
+
+  useEffect(() => {
+    setLiveDownloadCount(exam.downloadCount ?? 0);
+  }, [exam.id, exam.downloadCount]);
 
   // Reset per-exam state when switching exams
   useEffect(() => {
@@ -469,6 +475,10 @@ export function StitchedDocReader({
       if (res.headers.get("x-newly-unlocked") === "1") {
         void refreshProfile();
       }
+      const hdrDownloadCount = Number(res.headers.get("x-download-count") || 0);
+      setLiveDownloadCount((prev) =>
+        hdrDownloadCount > 0 ? Math.max(prev + 1, hdrDownloadCount) : prev + 1,
+      );
 
       const rawHeaderName = res.headers.get("x-file-name");
       const fallbackName =
@@ -531,6 +541,7 @@ export function StitchedDocReader({
       a.download = `${exam.slug}.zip`;
       a.click();
       URL.revokeObjectURL(url);
+      setLiveDownloadCount((prev) => prev + 1);
       showToast("Đang tải trọn bộ (Đề + Đáp án) dạng ZIP.", "success");
     } finally {
       setDownloadBusy(false);
@@ -626,6 +637,11 @@ export function StitchedDocReader({
                 <span className="inline-flex items-center gap-0.5 tabular-nums">
                   · <Clock className="h-3 w-3" /> {defaultMinutes} phút
                 </span>
+                {liveDownloadCount > 0 && (
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    · <Download className="h-3 w-3" /> {liveDownloadCount.toLocaleString("vi-VN")} lượt tải
+                  </span>
+                )}
               </div>
 
               <h1
@@ -763,6 +779,11 @@ export function StitchedDocReader({
           examId={exam.id}
           canStreamFull={canStreamFullAudio}
           canDownloadAudio={canDownloadAudioMp3}
+          onDownloaded={(nextCount) =>
+            setLiveDownloadCount((prev) =>
+              typeof nextCount === "number" && nextCount > 0 ? Math.max(prev + 1, nextCount) : prev + 1,
+            )
+          }
         />
       )}
 

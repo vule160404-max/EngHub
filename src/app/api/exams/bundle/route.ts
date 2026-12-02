@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import JSZip from "jszip";
 import { apiJson, corsHeadersFor, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
@@ -88,6 +89,9 @@ export async function POST(req: NextRequest) {
           answerObjectKey: d.answerObjectKey ? String(d.answerObjectKey) : null,
           audioObjectKey: d.audioObjectKey ? String(d.audioObjectKey) : null,
         });
+        tx.update(snap.ref, {
+          downloadCount: Number(d.downloadCount || 0) + 1,
+        });
       }
     }
 
@@ -106,6 +110,12 @@ export async function POST(req: NextRequest) {
 
   if (!txCheck.ok) {
     return apiJson(req, { ok: false, error: txCheck.error }, txCheck.status);
+  }
+
+  try {
+    revalidateTag("exams-catalog");
+  } catch {
+    // ignore outside Next.js cache runtime
   }
 
   const zip = new JSZip();

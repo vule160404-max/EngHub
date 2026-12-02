@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { apiJson, corsHeadersFor, handleOptions, requireAuthenticatedUser } from "@/lib/auth/server";
+import { computeDisplayDownloadCount } from "@/lib/download-stats";
 import { evaluateExamAccess, getVietnamDateKey, UserEntitlementProfile } from "@/lib/entitlements";
 import { getAdminDb } from "@/lib/firebase/admin";
 import {
@@ -139,22 +141,43 @@ export async function POST(
       });
     }
 
+    const prevRealDownloads = Number(exam.downloadCount || 0);
+    const nextRealDownloads =
+      disposition === "attachment" ? prevRealDownloads + 1 : prevRealDownloads;
+
     if (disposition === "attachment") {
       tx.update(examRef, {
-        downloadCount: Number(exam.downloadCount || 0) + 1,
+        downloadCount: nextRealDownloads,
       });
     }
+
+    const displayDownloadCount = computeDisplayDownloadCount({
+      examId,
+      isOfficial: exam.isOfficial === true,
+      realDownloadCount: nextRealDownloads,
+      createdAtMs: typeof exam.createdAtMs === "number" ? exam.createdAtMs : null,
+      nowMs,
+    });
 
     return {
       ok: true as const,
       rawKey,
       title: String(exam.title || "tai-lieu"),
       newlyUnlocked: !isUnlockedByUser,
+      displayDownloadCount,
     };
   });
 
   if (!txResult.ok) {
     return apiJson(req, { ok: false, error: txResult.code, code: txResult.code }, txResult.status);
+  }
+
+  if (disposition === "attachment") {
+    try {
+      revalidateTag("exams-catalog");
+    } catch {
+      // ignore outside Next.js cache runtime
+    }
   }
 
   const resolvedKey = await resolveR2ObjectKey(txResult.rawKey);
@@ -180,6 +203,7 @@ export async function POST(
           "Content-Disposition": buildContentDisposition(disposition, fileName),
           "X-File-Name": encodeURIComponent(fileName),
           "X-Newly-Unlocked": txResult.newlyUnlocked ? "1" : "0",
+          "X-Download-Count": String(txResult.displayDownloadCount),
         },
       });
     } catch {
@@ -202,5 +226,6 @@ export async function POST(
     disposition,
     expiresIn: 300,
     newlyUnlocked: txResult.newlyUnlocked,
+    downloadCount: txResult.displayDownloadCount,
   });
 }

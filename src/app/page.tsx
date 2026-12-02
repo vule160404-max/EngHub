@@ -268,6 +268,13 @@ export default function HomePage() {
       a.download = `enghub-${selectedIds.size}-de.zip`;
       a.click();
       URL.revokeObjectURL(url);
+      setItems((prev) =>
+        prev.map((it) =>
+          selectedIds.has(it.id)
+            ? { ...it, downloadCount: (it.downloadCount || 0) + 1 }
+            : it,
+        ),
+      );
       showToast(`Đang tải ${selectedIds.size} đề (ZIP).`, "success");
     } finally {
       setBundleBusy(false);
